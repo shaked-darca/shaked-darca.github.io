@@ -300,3 +300,11 @@ html[data-fs="2"]{font-size:125%}
 
 /* באפליקציה המותקנת באייפון: התוכן לא נכנס מתחת לשעון ולסוללה */
 body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:30}
+
+/* phone: the type filter and the month/list switch each get a full line, nothing is cut off */
+@media (max-width:640px){
+  .controls .row:has(.seg){flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0;row-gap:8px}
+  .controls .row:has(.seg) .spacer{display:none}
+  .controls .row:has(.seg) .seg{flex:1 1 100%;display:flex}
+  .controls .row:has(.seg) .seg button{flex:1 1 0;padding-inline:6px;white-space:nowrap}
+}
