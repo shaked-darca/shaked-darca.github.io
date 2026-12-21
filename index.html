@@ -756,6 +756,9 @@ table.bus{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 table.bus th,table.bus td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
 table.bus thead th{font-size:.85rem;color:var(--muted);font-weight:600}
 table.bus td{font-size:1.1rem;font-weight:700}
+table.bus.am td{font-size:1rem;font-weight:400}
+table.bus.am td.t{font-weight:700;white-space:nowrap}
+.par-card h4{margin:18px 0 6px;font-size:1.05rem}
 table.bus tr.today{background:var(--sunk)}
 table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
 .par-card ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
@@ -2231,12 +2234,19 @@ function guidesHtml(){
 /* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
 function parentsView(){
   const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:00","16:30"],["רביעי","13:30","16:30"],["חמישי","15:00","16:30"]];
+  const AM=[["6:55","הושעיה"],["7:00","בית רימון, יונתן"],["7:10","גן נר"],["7:15","שדה יעקב"],["7:20","גדעונה, מולדת, ניר יפה, חמדת"],["7:40","רותם, בית אלפא, עין חרוד, פרזון, מירב (+מיטל)"],["7:45","חמדיה, ירדנה, בית יוסף, בית השיטה, גבעת סלעית"],["8:00","בית שאן, ש. מחולה, שלפים, שלוחות, רחוב, רוויה, ש. תרומות, מעג״ל"],["8:05","מחולה, תל תאומים"],["8:10","טירת צבי"],["8:15","עין הנצי״ב"]];
+  const LINES=["הושעיה – נטופה – לביא – הזורעים","בית רימון – שדה אילן","שדה יעקב","יונתן – נטור – נוב"];
   const wd=new Date().getDay();
   const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
   return `<div class="masthead"><h2>מידע להורים</h2><p>הסעות וקפיטריה</p></div><div class="par">
-  <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות הביתה</h3>
-    <p class="lead">שעות היציאה של ההסעות מבית הספר. בכל יום יש הסעה מוקדמת והסעה מאוחרת.</p>
+  <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות</h3>
+    <p class="lead">זמני ההסעות לשנת תשפ״ז: איסוף בבוקר מהיישובים, ובצהריים הסעה מוקדמת והסעה מאוחרת הביתה.</p>
+    <h4>הלוך: זמני האיסוף בבוקר</h4>
+    <table class="bus am"><thead><tr><th>שעה</th><th>יישוב</th></tr></thead><tbody>${AM.map(([t,p])=>`<tr><td class="t">${t}</td><td>${p}</td></tr>`).join("")}</tbody></table>
+    <h4>קווי איסוף</h4>
+    <ul>${LINES.map(l=>`<li>${l}</li>`).join("")}</ul>
+    <h4>חזור: יציאה מבית הספר</h4>
     <table class="bus"><thead><tr><th>יום</th><th>הסעה מוקדמת</th><th>הסעה מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
   </section>
   <section class="par-card" id="cafeteria"><h3><span aria-hidden="true">🍽️</span>הקפיטריה</h3>
