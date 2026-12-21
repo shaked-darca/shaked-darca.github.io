@@ -2260,8 +2260,8 @@ function parentsView(){
     </div>`:"";
   const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
-  return `<div class="masthead"><h2>מידע להורים</h2><p>הסעות וקפיטריה</p></div><div class="par">
-  <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות</h3>
+  return `<div class="masthead"><h2>מידע להורים</h2><p>קפיטריה</p></div><div class="par">
+  <section class="par-card" id="buses" hidden><!-- מוסתר לבקשת עידן עד שזמני ההסעות יאושרו; למחוק את hidden כדי להחזיר --><h3><span aria-hidden="true">🚌</span>הסעות</h3>
     <label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${towns.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
     ${mine}
     <h4>האוטובוסים בבוקר</h4>
