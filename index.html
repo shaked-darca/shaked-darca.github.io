@@ -747,6 +747,19 @@ nav.tabs a[aria-expanded="true"] .chev{transform:rotate(180deg)}
 @media (max-width:560px){.ct-who .ct-det{display:none}}
 /* guides */
 .guides{display:grid;gap:10px;max-width:760px}
+/* parents page */
+.par{display:grid;gap:16px;max-width:760px}
+.par-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.par-card h3{margin:0 0 6px;font-size:1.2rem;display:flex;gap:8px;align-items:center}
+.par-card .lead{margin:0 0 12px;color:var(--muted)}
+table.bus{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.bus th,table.bus td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
+table.bus thead th{font-size:.85rem;color:var(--muted);font-weight:600}
+table.bus td{font-size:1.1rem;font-weight:700}
+table.bus tr.today{background:var(--sunk)}
+table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
+.par-card ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.par-card .lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);scroll-margin-top:12px}
 .guide[open]{border-color:var(--palm)}
 .guide summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px;font-weight:700;font-size:1.1rem;min-height:56px}
@@ -1136,6 +1149,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
       <a href="#staff" data-area="staff">צוות</a>
       <a href="#links" data-area="links">קישורים</a>
       <a href="#guides" data-area="guides">מדריכים</a>
+      <a href="#parents" data-area="parents">להורים</a>
       <a href="#contacts" data-area="contacts">צור קשר</a>
     </nav>
     <button class="edit-link" id="editToggle" hidden>מצב עריכה</button>
@@ -1233,9 +1247,10 @@ const VIEWS = {
   staff:{area:"staff",label:"הזמנת מחשבים"}, computers:{area:"staff",label:"הזמנת מחשבים"},
   links:{area:"links",label:"קישורים חשובים"}, me:{area:"me",label:"האזור שלי"},
   guides:{area:"guides",label:"מדריכים"},
+  parents:{area:"parents",label:"מידע להורים"},
   contacts:{area:"contacts",label:"צור קשר"}
 };
-const SUB = {home:[], students:["students","placements"], staff:[], links:[], guides:[], contacts:[], me:[]};
+const SUB = {home:[], students:["students","placements"], staff:[], links:[], guides:[], parents:[], contacts:[], me:[]};
 const tab = ()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"home"};
 window.addEventListener("hashchange",()=>{S.openForm=null;render()});
 /* dropdown menus under the אירועים שכבתיים / צוות tabs */
@@ -2213,6 +2228,29 @@ function guidesHtml(){
   </div></details>`;
 }
 
+/* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
+function parentsView(){
+  const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:00","16:30"],["רביעי","13:30","16:30"],["חמישי","15:00","16:30"]];
+  const wd=new Date().getDay();
+  const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
+  const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
+  return `<div class="masthead"><h2>מידע להורים</h2><p>הסעות וקפיטריה</p></div><div class="par">
+  <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות הביתה</h3>
+    <p class="lead">שעות היציאה של ההסעות מבית הספר. בכל יום יש הסעה מוקדמת והסעה מאוחרת.</p>
+    <table class="bus"><thead><tr><th>יום</th><th>הסעה מוקדמת</th><th>הסעה מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
+  </section>
+  <section class="par-card" id="cafeteria"><h3><span aria-hidden="true">🍽️</span>הקפיטריה</h3>
+    <p class="lead">את הקפיטריה מפעילה חברת הקייטרינג <b>בראשית אירועים</b> (אימרי בכרמל בע״מ). כשר למהדרין, בהשגחת הרב יוסף יצחק לסרי.</p>
+    <ul>
+      <li>התשלום על הארוחות של הילדים נעשה בהוראת חיוב בכרטיס אשראי.</li>
+      <li>ממלאים את טופס ההרשאה ושולחים אותו למייל <a href="mailto:${MAIL}" dir="ltr">${MAIL}</a>. אפשר לרשום בטופס אחד עד שלושה ילדים.</li>
+      <li>אין מכירה בהקפה, ואי אפשר לחייב כרטיס דיינרס.</li>
+      <li>החלפתם כרטיס, פג תוקף או שהכרטיס אבד? צריך לעדכן את משרדי בראשית.</li>
+    </ul>
+    <div class="lbtns"><a class="btn" href="media/cafeteria-form.jpg" target="_blank" rel="noopener">לטופס ההרשאה</a><a class="btn" href="mailto:${MAIL}">שליחת מייל</a><a class="btn" href="tel:${TEL}">בר: 050-9359870</a></div>
+  </section></div>`;
+}
+
 /* ---------- render ---------- */
 function render(){
   const t=tab(), area=VIEWS[t].area;
@@ -2220,7 +2258,7 @@ function render(){
   const note = DATA.sample?`<div class="sample-note"><b>תוכן לדוגמה.</b> השוקדים והעדכונים כאן להמחשה עד שיוזן התוכן האמיתי. האירועים בלוח השנה אמיתיים.</div>`:"";
   closeMenu();
   const sub = SUB[area].length?`<p class="crumb">${AREA_NAME[area]} · <b>${t==="students"?(S.type==="staff"?"צוות · כל האירועים":gAll()?"לוח כללי":esc(gradesLabel())):VIEWS[t].label}</b></p>`:"";
-  const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:guidesView,contacts:contactsView,me:meView}[t]();
+  const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:guidesView,parents:parentsView,contacts:contactsView,me:meView}[t]();
   $("#view").innerHTML = `<div class="view">${note}${body}</div>`;
   if(t==="me") mountNotify(document.getElementById("ntHost")); else ntDraft=null;
   $("#editbar").innerHTML = S.editing?`<div class="edit-bar"><b>מצב עריכה</b><span>${S.dirty?"יש שינויים שעוד לא פורסמו":"כל השינויים פורסמו"}</span><span class="spacer"></span>${DATA.sample?`<button class="btn" data-clear-sample>הסרת התוכן לדוגמה</button>`:""}<button class="btn" data-publish ${S.dirty?"":"disabled"}>פרסום השינויים</button><span class="msg" id="pubMsg" role="status" style="color:inherit"></span></div>`:"";
@@ -2499,9 +2537,10 @@ const ICO={
   shokdim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>',
   gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
   guides:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></svg>',
+  parents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg>',
   contacts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 };
-const MORE=[["me","האזור שלי"],["shokdim","שוקדים"],["gallery","תמונות"],["guides","מדריכים"],["contacts","צור קשר"]];
+const MORE=[["me","האזור שלי"],["shokdim","שוקדים"],["gallery","תמונות"],["parents","מידע להורים"],["guides","מדריכים"],["contacts","צור קשר"]];
 let sheet=null;
 function sheetHtml(){
   const seg=(key,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-pro-${key}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</span>`;
