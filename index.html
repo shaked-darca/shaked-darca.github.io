@@ -720,6 +720,8 @@ nav.tabs a[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .lhelp .lico{--ts:var(--water-soft);--tc:var(--water)}
 .lhelp h3{margin:0;font-size:1.2rem}
 .lhelp-h p{margin:0;color:var(--muted);font-size:.92rem}
+.guides-h{margin:22px 0 10px;font-size:1.2rem;color:var(--palm)}
+.guide .legend{margin:0}
 /* contact page */
 .ct{display:grid;gap:22px;max-width:860px}
 .ct-offices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -2161,7 +2163,9 @@ function linksView(){
   return `<div class="masthead"><h2>קישורים חשובים</h2><p>המערכות שמשתמשים בהן ביום-יום</p></div>
   <div class="links"><div class="lcards">${cards}</div>
   <section class="lhelp"><div class="lhelp-h"><span class="lico">${LI.help}</span><div><h3>לא מצליחים להיכנס?</h3><p>מדריכים קצרים, צעד אחר צעד</p></div></div>
-  <div class="guides">${guidesHtml()}</div></section></div>`;
+  <div class="guides">${guidesHtml()}</div></section>
+  <section class="lhelp"><div class="lhelp-h"><span class="lico t-ms">${LI.grades}</span><div><h3>מדריכים למשו״ב</h3><p>אישור טיול, הצדקת היעדרות ועוד</p></div></div>
+  <div class="guides">${mashovGuidesHtml()}</div></section></div>`;
 }
 /* contact page. To change a person: edit their line below (name, role, phone, email). */
 const CONTACT_OFFICES=[
@@ -2203,7 +2207,52 @@ function contactsView(){
 /* link from another page straight to an open guide */
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-guide]");if(!a)return;ev.preventDefault();location.hash="guides";setTimeout(()=>{const el=document.getElementById(a.dataset.guide);if(!el)return;el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"})},60)});
 function guidesView(){
-  return `<div class="masthead"><h2>מדריכים</h2><p>לוחצים על מדריך כדי לפתוח אותו</p></div><div class="guides">${guidesHtml()}</div>`;
+  return `<div class="masthead"><h2>מדריכים</h2><p>לוחצים על מדריך כדי לפתוח אותו</p></div><div class="guides">${guidesHtml()}</div>
+  <h3 class="guides-h">משו״ב</h3><div class="guides">${mashovGuidesHtml()}</div>`;
+}
+/* Mashov how-to guides, based on Mashov's own help center (mashovhelp.zendesk.com) */
+function mashovGuidesHtml(){
+  const src=u=>`<p class="legend">מקור: <a href="https://mashovhelp.zendesk.com/hc/he/articles/${u}" target="_blank" rel="noopener">מרכז העזרה של משו״ב</a></p>`;
+  return `<details class="guide" id="g-ms-trip" name="guides"><summary><span class="gt">אישור טיול או פעילות</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody">
+    <p class="lead">כשבית הספר מבקש אישור הורים לטיול או לפעילות, ההורה מאשר במשו״ב.</p>
+    <ol class="steps">
+      <li>נכנסים למשו״ב <b>עם תעודת הזהות שלכם</b>, ההורה, ולא עם זו של הילד.</li>
+      <li>מחפשים את הבקשה לאישור הפעילות ומאשרים.</li>
+    </ol>
+    <p class="tip">לא רואים את האפשרות לאשר? כמעט תמיד זה כי נכנסתם עם תעודת הזהות של הילד. התנתקו והיכנסו עם שלכם. אין לכם סיסמה? פנו למזכירות בית הספר.</p>
+    ${src("6374499738140")}
+  </div></details>
+
+  <details class="guide" id="g-ms-absence" name="guides"><summary><span class="gt">הצדקת היעדרות או איחור</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody">
+    <p class="lead">תלמיד או הורה יכולים לבקש להצדיק חיסור, איחור או אירוע משמעת אחר שהמורה רשם.</p>
+    <ol class="steps">
+      <li>בתפריט בוחרים <b>בקשת הצדקה</b>. שם רואים את הבקשות שעוד מחכות למחנך.</li>
+      <li>לוחצים <b>בקשת הצדקה חדשה</b> וממלאים את הטופס.</li>
+      <li>אפשר לצרף קובץ, למשל אישור רפואי.</li>
+      <li>שולחים. המחנך מקבל את הבקשה ומטפל בה.</li>
+    </ol>
+    ${src("360003069514")}
+  </div></details>
+
+  <details class="guide" id="g-ms-push" name="guides"><summary><span class="gt">לא מקבלים התראות מהאפליקציה</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody">
+    <ol class="steps">
+      <li>נכנסים ל<b>פרופיל אישי</b>, ובחלק של ההתראות מסמנים את מה שרוצים לקבל ושומרים.</li>
+      <li>עדיין לא מגיע? לוחצים על סימן השאלה בפס הירוק למעלה, ואז <b>מידע מורחב לתמיכה</b>.</li>
+      <li>גוללים לסוף ולוחצים <b>בדיקת הודעות פוש</b>.</li>
+      <li>הגיעה התראה תוך דקה? הכול תקין, פשוט לא נשלח לכם עדיין משהו. לא הגיעה? מוחקים את האפליקציה ומתקינים אותה מחדש.</li>
+    </ol>
+    ${src("7894574774940")}
+  </div></details>
+
+  <details class="guide" id="g-ms-kids" name="guides"><summary><span class="gt">ילדים בכמה בתי ספר</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody">
+    <p class="lead">אפשר לעבור בין ילדים שלומדים בבתי ספר שונים בלי להתנתק.</p>
+    <ol class="steps">
+      <li>בכניסה הראשונה נפתח חלון לקישור בית ספר נוסף. מקלידים את פרטי הכניסה של בית הספר השני ולוחצים <b>אישור</b>.</li>
+      <li>כדי לעבור ילד, לוחצים על הכפתור עם שם הילד שמוצג עכשיו.</li>
+      <li>ברשימה מופיעים גם הילדים בבית הספר השני, תחת שם בית הספר. בוחרים ועוברים.</li>
+    </ol>
+    ${src("115002197885")}
+  </div></details>`;
 }
 /* the guides themselves: shown on the guides page and inside the links page */
 function guidesHtml(){
