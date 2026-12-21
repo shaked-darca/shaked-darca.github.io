@@ -526,6 +526,24 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 /* staff events */
 :root{--staff:#6a48a8;--staff-soft:#ece5f7}
 .t-staff{--c:var(--staff);--cs:var(--staff-soft)}
+/* grade colors: in a grade view, every event takes its grade's color (holidays and staff keep theirs) */
+:root{--g1:#1d5fc4;--g1s:#dde8fb;--g2:#c2337a;--g2s:#fae0ee;--g3:#0e8074;--g3s:#d6f0ec;--g4:#c4541a;--g4s:#fce6d9;--g5:#4c7d14;--g5s:#e5f1d4;--g6:#a8241d;--g6s:#f8dcda;--g0:#536370;--g0s:#e5eaee}
+:root[data-theme="dark"]{--g1:#8db8ff;--g1s:#1b2c4a;--g2:#f39ac6;--g2s:#46203a;--g3:#6fd8c9;--g3s:#123b36;--g4:#f5ac7c;--g4s:#45281a;--g5:#b4dc7c;--g5s:#2c3a19;--g6:#f59a92;--g6s:#4a1f1c;--g0:#aab8c3;--g0s:#26313a}
+.gc{--c:var(--ga);--cs:var(--gas);--cd:var(--ga)}
+.gc.gm{--cs:linear-gradient(to left,var(--gas) 0 50%,var(--gbs) 50%);--cd:linear-gradient(to left,var(--ga) 0 50%,var(--gb) 50%)}
+.ga0{--ga:var(--g0);--gas:var(--g0s)}.ga1{--ga:var(--g1);--gas:var(--g1s)}.ga2{--ga:var(--g2);--gas:var(--g2s)}.ga3{--ga:var(--g3);--gas:var(--g3s)}.ga4{--ga:var(--g4);--gas:var(--g4s)}.ga5{--ga:var(--g5);--gas:var(--g5s)}.ga6{--ga:var(--g6);--gas:var(--g6s)}
+.gb1{--gb:var(--g1);--gbs:var(--g1s)}.gb2{--gb:var(--g2);--gbs:var(--g2s)}.gb3{--gb:var(--g3);--gbs:var(--g3s)}.gb4{--gb:var(--g4);--gbs:var(--g4s)}.gb5{--gb:var(--g5);--gbs:var(--g5s)}.gb6{--gb:var(--g6);--gbs:var(--g6s)}
+.gc.gm .bar,.dot.gc.gm{background:var(--cd)}
+.mini.gc.t-exam{background:var(--cd);color:var(--surface)}
+:root[data-theme="dark"] .mini.gc.t-exam{color:#0e1714}
+.tag.gt{background:var(--gas);color:var(--ga);font-weight:700}
+.glegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font-size:.85rem;color:var(--muted)}
+.glegend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.glegend i{width:12px;height:12px;border-radius:3px;background:var(--ga)}
+.glegend i.ex{background:none;border:2px solid var(--muted);width:auto;height:auto;padding:0 4px;font-style:normal;font-size:.7rem;font-weight:700;border-radius:3px;color:var(--muted)}
+.chip[data-grade] .sw{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ga);margin-inline-end:5px;vertical-align:1px}
+.chip[data-grade][aria-pressed="true"] .sw{box-shadow:0 0 0 1.5px var(--surface)}
+@media (max-width:640px){.glegend{font-size:.75rem;gap:4px 8px}.glegend i{width:9px;height:9px}}
 .staff-legend{display:flex;align-items:center;gap:6px;margin:0}
 .staff-legend .sw{width:12px;height:12px;border-radius:3px;background:var(--staff)}
 .controls .legend{margin:0}
@@ -1270,9 +1288,25 @@ function visible(e){
   return gHas(e);
 }
 function isStaff(e){return e.grades.length===1&&e.grades[0]==="staff"}
-function cls(e){return isStaff(e)?"staff":e.type}
+const GCI={"זחבנים":1,"זחבנות":2,"ט":3,"י":4,"יא":5,"יב":6};
+/* grade colors are on whenever the board shows grades (a grade, several grades, or the teachers' view) */
+const gMode=()=>!gAll()||S.type==="staff";
+function gCls(e){
+  if(!gMode()||isStaff(e)||e.type==="holiday") return "";
+  if(e.grades.includes("all")) return " gc ga0";
+  const ix=e.grades.map(g=>GCI[g]).filter(Boolean);
+  if(!ix.length) return "";
+  /* an event of several grades: two-tone (first and last grade) */
+  return ix.length>1?` gc gm ga${ix[0]} gb${ix[ix.length-1]}`:` gc ga${ix[0]}`;
+}
+function cls(e){return (isStaff(e)?"staff":e.type)+gCls(e)}
+function gLegend(){
+  if(!gMode()) return "";
+  const gs=S.type==="staff"||gAll()?DATA.grades:S.grades;
+  return `<p class="glegend">${gs.filter(g=>GCI[g]).map(g=>`<span class="ga${GCI[g]}"><i></i>${esc(GL[g])}</span>`).join("")}<span class="ga0"><i></i>כל בית הספר</span><span><i class="ex">מבחן</i>מבחנים בצבע מלא</span></p>`;
+}
 function sorted(){return DATA.events.slice().sort((a,b)=>a.date.localeCompare(b.date))}
-function gradeTags(e){return e.grades.map(g=>`<span class="tag">${esc(GL[g]||g)}</span>`).join("")}
+function gradeTags(e){return e.grades.map(g=>`<span class="tag${GCI[g]?` gt ga${GCI[g]}`:""}">${esc(GL[g]||g)}</span>`).join("")}
 function evRow(e){
   const d=pd(e.date);
   return `<div class="ev t-${cls(e)} ${d<today?"past":""}">
@@ -1365,12 +1399,13 @@ function calendarView(){
   const soon = new Date(today); soon.setDate(today.getDate()+14);
   const exams = sorted().filter(e=>e.type==="exam"&&visible(e)&&pd(e.date)>=today&&pd(e.date)<=soon);
   let h = `<div class="controls">
-    <div class="row" role="group" aria-label="בחירת שכבה"><span class="label">שכבה</span>${g.map(x=>`<button class="chip" data-grade="${x}" aria-pressed="${x==="all"?gAll():S.grades.includes(x)}">${x==="all"?"לוח כללי":esc(GL[x])}</button>`).join("")}<span class="ghint">אפשר לבחור כמה שכבות</span></div>
+    <div class="row" role="group" aria-label="בחירת שכבה"><span class="label">שכבה</span>${g.map(x=>`<button class="chip" data-grade="${x}" aria-pressed="${x==="all"?gAll():S.grades.includes(x)}">${x==="all"?"לוח כללי":`<span class="sw ga${GCI[x]||0}"></span>`+esc(GL[x])}</button>`).join("")}<span class="ghint">אפשר לבחור כמה שכבות</span></div>
     <div class="row"><div class="seg" role="group" aria-label="סוג">${[["all","הכל"],["exam","מבחנים"],["events","חברתי"],["staff","צוות"]].map(([k,l])=>`<button data-type="${k}" aria-pressed="${S.type===k}">${l}</button>`).join("")}</div>
     <span class="spacer"></span><div class="seg" role="group" aria-label="תצוגה">${[["month","לוח חודשי"],["list","רשימת אירועים"]].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("")}</div></div>
     ${S.type==="events"?`<div class="subtags" role="group" aria-label="סוג אירוע חברתי">${[["all","הכל"]].concat(socList()).map(([k,l])=>`<button class="chip" data-soc="${k}" aria-pressed="${S.soc===k}">${l}</button>`).join("")}</div>`:""}
   </div>
 ${S.type==="staff"?`<p class="legend staff-legend"><span class="sw"></span>תצוגת מורים: כל האירועים של כל השכבות, ואירועי הצוות (ישיבות מחנכים, ימי עיון) מסומנים בסגול</p>`:(gAll()?`<p class="legend">הלוח הכללי של שק״ד דרכא. לבחינות ולאירועים של שכבה, בחרו שכבה.</p>`:"")}`;
+  h += gLegend();
   h += S.mode==="list" ? listView(evs) : monthView(evs);
   h += bagrutList() + armySigList();
   if(S.type==="exam") h += `<section class="focus"><h2>מבחנים קרובים${gAll()?"":" · "+esc(gradesLabel())}</h2>
