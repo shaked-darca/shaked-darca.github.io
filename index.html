@@ -759,6 +759,27 @@ table.bus td{font-size:1.1rem;font-weight:700}
 table.bus.am td{font-size:1rem;font-weight:400}
 table.bus.am td.t{font-weight:700;white-space:nowrap}
 .par-card h4{margin:18px 0 6px;font-size:1.05rem}
+.bus-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-weight:700}
+.bus-pick select{font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;min-width:190px;flex:1;max-width:320px}
+.bus-me{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bus-me>div{background:var(--sunk);border-radius:var(--r);padding:12px 14px}
+.bus-me small{display:block;color:var(--muted);font-size:.85rem}
+.bus-me b{font-size:1.45rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bus-me b span{font-size:1rem;font-weight:400;color:var(--muted)}
+.route,.lines{list-style:none;margin:0;padding:0}
+.route li{display:grid;grid-template-columns:3.4em 1fr;gap:12px;position:relative;padding:0 0 14px}
+.route li span{position:relative;padding-inline-start:24px}
+.route li span::before{content:"";position:absolute;inset-inline-start:1px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--palm);z-index:1}
+.route li::after{content:"";position:absolute;inset-inline-start:calc(3.4em + 19px);top:1.1em;bottom:-.4em;border-inline-start:2px solid var(--line)}
+.route li.end::after{display:none}
+.route li.end span::before{background:var(--palm)}
+.route li b{font-variant-numeric:tabular-nums;text-align:end}
+.route li.me span{font-weight:700;color:var(--palm)}
+.route li.end span{font-weight:700}
+.lines{display:grid;gap:8px}
+.lines li{display:flex;gap:10px;align-items:baseline;background:var(--sunk);border-radius:10px;padding:8px 12px}
+.lines li b{white-space:nowrap}
+.lines li i{font-style:normal;color:var(--muted);margin:0 2px}
 table.bus tr.today{background:var(--sunk)}
 table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
 .par-card ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
@@ -2234,20 +2255,29 @@ function guidesHtml(){
 /* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
 function parentsView(){
   const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:00","16:30"],["רביעי","13:30","16:30"],["חמישי","15:00","16:30"]];
-  const AM=[["6:55","הושעיה"],["7:00","בית רימון, יונתן"],["7:10","גן נר"],["7:15","שדה יעקב"],["7:20","גדעונה, מולדת, ניר יפה, חמדת"],["7:40","רותם, בית אלפא, עין חרוד, פרזון, מירב (+מיטל)"],["7:45","מנחמיה, ירדנה, בית יוסף, בית השיטה, גבעת סלעית"],["8:00","בית שאן, ש. מחולה, שלפים, שלוחות, רחוב, רוויה, ש. תרומות, מעג״ל"],["8:05","מחולה, תל תאומים"],["8:10","טירת צבי"],["8:15","עין הנצי״ב"]];
+  const AM=[["6:55","הושעיה"],["7:00","בית רימון, יונתן"],["7:10","גן נר"],["7:15","שדה יעקב"],["7:20","גדעונה, מולדת, ניר יפה, חמדת"],["7:40","רותם, בית אלפא, עין חרוד, פרזון, מירב"],["7:45","מנחמיה, ירדנה, בית יוסף, בית השיטה, גבעת סלעית"],["8:00","בית שאן, שדמות מחולה, שלפים, שלוחות, רחוב, רוויה, שדי תרומות, מעג״ל"],["8:05","מחולה, תל תאומים"],["8:10","טירת צבי"],["8:15","עין הנצי״ב"]];
   const LINES=["הושעיה – נטופה – לביא – הזורעים","בית רימון – שדה אילן","שדה יעקב","יונתן – נטור – נוב"];
-  const wd=new Date().getDay();
+  const TOWN={}, LINE={}; AM.forEach(([t,p])=>p.split(", ").forEach(n=>TOWN[n]=t));
+  LINES.forEach((l,i)=>l.split(" – ").forEach(n=>{ if(!(n in LINE)) LINE[n]=i+1; }));
+  const towns=[...new Set([...Object.keys(TOWN),...Object.keys(LINE)])].sort((a,b)=>a.localeCompare(b,"he"));
+  const my=store.get("parTown",""), wd=new Date().getDay();
+  const today=BUS[wd]||null, next=today||BUS[0];
+  const mine=(TOWN[my]||LINE[my])?`<div class="bus-me">
+      <div><small>${TOWN[my]?"איסוף בבוקר מ"+esc(my):esc(my)+" בבוקר"}</small><b>${TOWN[my]||"קו איסוף "+LINE[my]}</b></div>
+      <div><small>${today?"הסעות הביתה היום":"הסעות הביתה ביום ראשון"}</small><b>${next[1]} <span>או</span> ${next[2]}</b></div>
+    </div>`:"";
   const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
   return `<div class="masthead"><h2>מידע להורים</h2><p>הסעות וקפיטריה</p></div><div class="par">
   <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות</h3>
-    <p class="lead">זמני ההסעות לשנת תשפ״ז: איסוף בבוקר מהיישובים, ובצהריים הסעה מוקדמת והסעה מאוחרת הביתה.</p>
-    <h4>הלוך: זמני האיסוף בבוקר</h4>
-    <table class="bus am"><thead><tr><th>שעה</th><th>יישוב</th></tr></thead><tbody>${AM.map(([t,p])=>`<tr><td class="t">${t}</td><td>${p}</td></tr>`).join("")}</tbody></table>
+    <label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${towns.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    ${mine}
+    <h4>מסלול האוטובוס בבוקר</h4>
+    <ol class="route">${AM.map(([t,p])=>`<li${TOWN[my]===t?' class="me"':""}><b>${t}</b><span>${p}</span></li>`).join("")}<li class="end"><b></b><span>בית הספר</span></li></ol>
     <h4>קווי איסוף</h4>
-    <ul>${LINES.map(l=>`<li>${l}</li>`).join("")}</ul>
-    <h4>חזור: יציאה מבית הספר</h4>
-    <table class="bus"><thead><tr><th>יום</th><th>הסעה מוקדמת</th><th>הסעה מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
+    <ol class="lines">${LINES.map((l,i)=>`<li><b>קו ${i+1}</b><span>${l.split(" – ").map(esc).join(' <i aria-hidden="true">←</i> ')}</span></li>`).join("")}</ol>
+    <h4>הביתה: יציאה מבית הספר</h4>
+    <table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
   </section>
   <section class="par-card" id="cafeteria"><h3><span aria-hidden="true">🍽️</span>הקפיטריה</h3>
     <p class="lead">את הקפיטריה מפעילה חברת הקייטרינג <b>בראשית אירועים</b> (אימרי בכרמל בע״מ). כשר למהדרין, בהשגחת הרב יוסף יצחק לסרי.</p>
@@ -2260,6 +2290,8 @@ function parentsView(){
     <div class="lbtns"><a class="btn" href="media/cafeteria-form.jpg" target="_blank" rel="noopener">לטופס ההרשאה</a><a class="btn" href="mailto:${MAIL}">שליחת מייל</a><a class="btn" href="tel:${TEL}">בר: 050-9359870</a></div>
   </section></div>`;
 }
+
+document.addEventListener("change",e=>{if(e.target.id==="parTown"){store.set("parTown",e.target.value);render();}});
 
 /* ---------- render ---------- */
 function render(){
