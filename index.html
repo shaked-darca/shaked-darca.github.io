@@ -695,13 +695,31 @@ nav.tabs a[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .dropmenu a[aria-current="page"]{background:var(--palm-soft);color:var(--palm)}
 .dropmenu a[aria-current="page"]::after{content:" ✓"}
 /* important links */
-.links{display:grid;gap:12px;max-width:760px}
-.lcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px}
-.lcard h3{margin:0;display:flex;align-items:center;gap:10px;font-size:1.15rem;color:var(--ink)}
+.links{display:grid;gap:22px;max-width:760px}
+.lcards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.lcard{--tc:var(--water);--ts:var(--water-soft);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -10px rgba(0,0,0,.18)}
+.lcard.t-palm{--tc:var(--palm);--ts:var(--palm-soft)}
+.lcard::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--tc)}
+.lhead,.lhelp-h{display:flex;align-items:center;gap:12px}
+.lico{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--ts,var(--sunk));color:var(--tc,var(--ink))}
+.lico svg{width:24px;height:24px}
+.lcard h3{margin:0;font-size:1.3rem;color:var(--ink);line-height:1.2}
+.lwho{font-size:.85rem;color:var(--tc);font-weight:700}
 .lcard p{margin:0;color:var(--muted)}
-.lcard .lbtns{display:flex;flex-wrap:wrap;gap:8px}
-.lcard .lbtns .btn{min-height:46px}
-.links-help{margin:4px 0 0;color:var(--muted)}
+.lcard .lmain{background:var(--tc);justify-content:center;gap:8px;min-height:50px;font-size:1.05rem;margin-top:auto}
+.lcard .lmain svg{width:18px;height:18px}
+.lstores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lcard .lmain+.lstores{margin-top:0}
+.lcard>p+.lstores{margin-top:auto}
+.lstore{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.1;transition:border-color .15s,background-color .15s}
+.lstore:hover{border-color:var(--tc);background:var(--ts)}
+.lstore svg{width:22px;height:22px;flex:0 0 auto}
+.lstore span{display:grid;text-align:start}
+.lstore small{font-size:.72rem;font-weight:500;color:var(--muted)}
+.lhelp{display:grid;gap:12px}
+.lhelp .lico{--ts:var(--water-soft);--tc:var(--water)}
+.lhelp h3{margin:0;font-size:1.2rem}
+.lhelp-h p{margin:0;color:var(--muted);font-size:.92rem}
 /* contact page */
 .ct{display:grid;gap:22px;max-width:860px}
 .ct-offices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -954,7 +972,7 @@ html[data-fs="2"]{font-size:125%}
 .chip:hover{border-color:var(--palm)}
 .field input:focus,.field select:focus,.field textarea:focus,.sig-head input:focus{outline:3px solid color-mix(in srgb,var(--water) 35%,transparent);outline-offset:0;border-color:var(--water)}
 /* סמלי אימוג׳י בכותרות: יורדים, הכותרת מדברת בעד עצמה */
-.lcard h3>span[aria-hidden="true"],.guide .gi{display:none}
+.guide .gi{display:none}
 .lcard{padding:18px 20px}
 .ct-office{border-top-width:1px;position:relative;overflow:hidden}
 .ct-office::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--palm)}
@@ -2080,25 +2098,39 @@ function placementsView(){
 }
 
 function linksView(){
-  /* to add a link: copy one card and change the texts and addresses */
+  /* to add a link: copy one card in LINK_CARDS and change the texts and addresses */
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const android=/Android/i.test(navigator.userAgent);
-  const go=(u,l,ghost)=>`<a class="btn${ghost?" ghost":""}" href="${u}" target="_blank" rel="noopener">${l}</a>`;
-  /* app-store buttons: the visitor's own phone first; ghost=true makes them all light */
-  const stores=(iosU,andU,ghost)=> ios ? go(iosU,"הורדה לאייפון",ghost)+go(andU,"לאנדרואיד",1)
-               : android ? go(andU,"הורדה לאנדרואיד",ghost)+go(iosU,"לאייפון",1)
-               : go(iosU,"אפליקציה לאייפון",ghost)+go(andU,"אפליקציה לאנדרואיד",ghost);
-  const MASHOV_IOS="https://apps.apple.com/il/app/id683777271", MASHOV_ANDROID="https://play.google.com/store/apps/details?id=com.mashov.main";
-  const SHAHAF_IOS="https://apps.apple.com/il/app/id1368425766", SHAHAF_ANDROID="https://play.google.com/store/apps/details?id=com.shahafsoft.timetableapp";
-  return `<div class="masthead"><h2>קישורים חשובים</h2><p>המערכות שמשתמשים בהן ביום-יום</p></div><div class="links">
-  <section class="lcard"><h3><span aria-hidden="true">📊</span>משו״ב</h3>
-    <p>ציונים, מבחנים, נוכחות והודעות מהצוות. לתלמידים ולהורים.</p>
-    <div class="lbtns">${go("https://web.mashov.info/students/login","כניסה למשו״ב")}${stores(MASHOV_IOS,MASHOV_ANDROID,1)}</div></section>
-  <section class="lcard"><h3><span aria-hidden="true">🕘</span>אפליקציית שחף</h3>
-    <p>מערכת השעות של הכיתה, שינויים במערכת ולוח מבחנים.</p>
-    <div class="lbtns">${stores(SHAHAF_IOS,SHAHAF_ANDROID)}</div></section>
-  <p class="links-help">לא מצליחים להיכנס? <a href="#guides" data-guide="g-login">מדריך כניסה למשו״ב ולשחף</a></p>
-  </div>`;
+  const LI={
+    apple:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.8a4.9 4.9 0 0 0-4.1 2.5c-1.8 3-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5s1.7-.8 3.3-.8 2 .8 3.3.8 2.2-1.2 3-2.4a10 10 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.7-4.2zM14 5.2a4.3 4.3 0 0 0 1-3.2 4.5 4.5 0 0 0-2.9 1.5 4.1 4.1 0 0 0-1 3.1A3.7 3.7 0 0 0 14 5.2z"/></svg>',
+    android:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 9.4 19.2 6.5a.4.4 0 0 0-.7-.4l-1.7 3A10.4 10.4 0 0 0 12 8a10.4 10.4 0 0 0-4.8 1.1l-1.7-3a.4.4 0 0 0-.7.4l1.7 2.9A9.3 9.3 0 0 0 2 17h20a9.3 9.3 0 0 0-4.5-7.6zM7.5 14.2a1 1 0 1 1 1-1 1 1 0 0 1-1 1zm9 0a1 1 0 1 1 1-1 1 1 0 0 1-1 1z"/></svg>',
+    out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    grades:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 13h3M8 17h6"/></svg>',
+    help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>'
+  };
+  const a=(u,inner,cls)=>`<a class="${cls}" href="${u}" target="_blank" rel="noopener">${inner}</a>`;
+  /* app-store buttons: the visitor's own phone first */
+  const store=(u,os)=>a(u,`${LI[os]}<span><small>להורדה</small>${os==="apple"?"אייפון":"אנדרואיד"}</span>`,"lstore");
+  const stores=(iosU,andU)=>android?store(andU,"android")+store(iosU,"apple"):store(iosU,"apple")+store(andU,"android");
+  const LINK_CARDS=[
+    {name:"משו״ב", tone:"water", icon:"grades", who:"לתלמידים ולהורים",
+     text:"ציונים, מבחנים, נוכחות והודעות מהצוות.",
+     web:["https://web.mashov.info/students/login","כניסה למשו״ב באתר"],
+     ios:"https://apps.apple.com/il/app/id683777271", android:"https://play.google.com/store/apps/details?id=com.mashov.main"},
+    {name:"שחף", tone:"palm", icon:"clock", who:"מערכת שעות",
+     text:"מערכת השעות של הכיתה, שינויים במערכת ולוח מבחנים.",
+     ios:"https://apps.apple.com/il/app/id1368425766", android:"https://play.google.com/store/apps/details?id=com.shahafsoft.timetableapp"}
+  ];
+  const cards=LINK_CARDS.map(c=>`<section class="lcard t-${c.tone}">
+    <div class="lhead"><span class="lico">${LI[c.icon]}</span><div><h3>${c.name}</h3><span class="lwho">${c.who}</span></div></div>
+    <p>${c.text}</p>
+    ${c.web?a(c.web[0],`<span>${c.web[1]}</span>${LI.out}`,"btn lmain"):""}
+    <div class="lstores">${stores(c.ios,c.android)}</div></section>`).join("");
+  return `<div class="masthead"><h2>קישורים חשובים</h2><p>המערכות שמשתמשים בהן ביום-יום</p></div>
+  <div class="links"><div class="lcards">${cards}</div>
+  <section class="lhelp"><div class="lhelp-h"><span class="lico">${LI.help}</span><div><h3>לא מצליחים להיכנס?</h3><p>מדריכים קצרים, צעד אחר צעד</p></div></div>
+  <div class="guides">${guidesHtml()}</div></section></div>`;
 }
 /* contact page. To change a person: edit their line below (name, role, phone, email). */
 const CONTACT_OFFICES=[
@@ -2140,11 +2172,13 @@ function contactsView(){
 /* link from another page straight to an open guide */
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-guide]");if(!a)return;ev.preventDefault();location.hash="guides";setTimeout(()=>{const el=document.getElementById(a.dataset.guide);if(!el)return;el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"})},60)});
 function guidesView(){
+  return `<div class="masthead"><h2>מדריכים</h2><p>לוחצים על מדריך כדי לפתוח אותו</p></div><div class="guides">${guidesHtml()}</div>`;
+}
+/* the guides themselves: shown on the guides page and inside the links page */
+function guidesHtml(){
   const MOE_PHONE="https://apps2.education.gov.il/Idm.SelfServices/update-select", MOE_RESET="https://apps2.education.gov.il/EduLogin/selfreset.aspx";
   const btn=(u,l)=>`<div><a class="btn" href="${u}" target="_blank" rel="noopener">${l}</a></div>`;
-  return `<div class="masthead"><h2>מדריכים</h2><p>לוחצים על מדריך כדי לפתוח אותו</p></div><div class="guides">
-
-  <details class="guide" id="g-login" name="guides"><summary><span class="gi" aria-hidden="true">🔐</span><span class="gt">כניסה למשוב, שחף, המייל ההתיישבותי וקלאסרום</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody">
+  return `<details class="guide" id="g-login" name="guides"><summary><span class="gi" aria-hidden="true">🔐</span><span class="gt">כניסה למשוב, שחף, המייל ההתיישבותי וקלאסרום</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody">
     <p class="lead">הכניסה תמיד נעשית דרך <b>הזדהות משרד החינוך</b>. יש שתי דרכים להתחבר. מורים והורים – אפשר לעזור בזה לתלמידים שמתקשים.</p>
     <div class="opt"><h4>📲 דרך א׳: תעודת זהות וטלפון</h4>
       <p>מקלידים תעודת זהות ומקבלים קוד לטלפון.</p>
@@ -2176,7 +2210,7 @@ function guidesView(){
     </ol>
     ${btn(MOE_RESET,"איפוס סיסמה")}
     <p class="legend">שכחתם שוב? חוזרים לכאן ומאפסים מחדש.</p>
-  </div></details></div>`;
+  </div></details>`;
 }
 
 /* ---------- render ---------- */
