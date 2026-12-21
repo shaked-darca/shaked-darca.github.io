@@ -777,6 +777,9 @@ table.bus.am td.t{font-weight:700;white-space:nowrap}
 table.bus tr.today{background:var(--sunk)}
 table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
 .par-card ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.par-in ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.par-in .lead{margin:0 0 12px;color:var(--muted)}
+.par-in .lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .par-card .lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);scroll-margin-top:12px}
 .guide[open]{border-color:var(--palm)}
@@ -942,7 +945,7 @@ html[data-fs="2"]{font-size:125%}
 /* ---------- 4. סרגל תחתון בטלפון ---------- */
 .dock{display:none}
 @media (max-width:640px){
-  .dock{position:fixed;inset:auto 0 0 0;z-index:25;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px))}
+  .dock{position:fixed;inset:auto 0 0 0;z-index:25;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px))}
   .dock a,.dock button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;background:none;font:inherit;font-size:.72rem;font-weight:700;line-height:1;color:var(--muted);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .dock svg{width:23px;height:23px}
   .dock [aria-current="page"]{color:var(--palm)}
@@ -1189,6 +1192,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
   <a href="#students" data-dock="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>לוח שנה</a>
   <a href="#links" data-dock="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>קישורים</a>
   <a href="#staff" data-dock="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>צוות</a>
+  <a href="#parents" data-dock="parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 15.5a4.5 4.5 0 0 1 6 4.5"/></svg>הורים</a>
   <button type="button" data-dock="more" data-pro-open="more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>עוד</button>
 </nav>
 </template>
@@ -2319,7 +2323,7 @@ function parentsView(){
     <h4>הביתה: יציאה מבית הספר</h4>
     <table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
   </section>
-  <section class="par-card" id="cafeteria"><h3><span aria-hidden="true">🍽️</span>הקפיטריה</h3>
+  <details class="guide" id="cafeteria"><summary><span class="gi" aria-hidden="true">🍽️</span><span class="gt">הקפיטריה</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in">
     <p class="lead">את הקפיטריה מפעילה חברת הקייטרינג <b>בראשית אירועים</b> (אימרי בכרמל בע״מ). כשר למהדרין, בהשגחת הרב יוסף יצחק לסרי.</p>
     <ul>
       <li>התשלום על הארוחות של הילדים נעשה בהוראת חיוב בכרטיס אשראי.</li>
@@ -2328,7 +2332,7 @@ function parentsView(){
       <li>החלפתם כרטיס, פג תוקף או שהכרטיס אבד? צריך לעדכן את משרדי בראשית.</li>
     </ul>
     <div class="lbtns"><a class="btn" href="media/cafeteria-form.jpg" target="_blank" rel="noopener">לטופס ההרשאה</a><a class="btn" href="mailto:${MAIL}">שליחת מייל</a><a class="btn" href="tel:${TEL}">בר: 050-9359870</a></div>
-  </section></div>`;
+  </div></details></div>`;
 }
 
 document.addEventListener("change",e=>{if(e.target.id==="parTown"){store.set("parTown",e.target.value);render();}});
@@ -2622,7 +2626,7 @@ const ICO={
   parents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg>',
   contacts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 };
-const MORE=[["me","האזור שלי"],["shokdim","שוקדים"],["gallery","תמונות"],["parents","מידע להורים"],["guides","מדריכים"],["contacts","צור קשר"]];
+const MORE=[["me","האזור שלי"],["shokdim","שוקדים"],["gallery","תמונות"],["guides","מדריכים"],["contacts","צור קשר"]];
 let sheet=null;
 function sheetHtml(){
   const seg=(key,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-pro-${key}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</span>`;
