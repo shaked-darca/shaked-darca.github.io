@@ -1378,6 +1378,108 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
   :root[data-design="c"] .tday-in>.dz-count{display:flex;align-items:baseline;gap:8px;padding:10px 16px;border-radius:14px}
   :root[data-design="c"] .dz-count .dz-n{font-size:1.6rem}
 }
+
+@font-face{font-family:"Rubik";font-weight:300 900;font-display:swap;src:url(fonts/rubik-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Rubik";font-weight:300 900;font-display:swap;src:url(fonts/rubik-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F}
+@font-face{font-family:"Heebo";font-weight:100 900;font-display:swap;src:url(fonts/heebo-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Heebo";font-weight:100 900;font-display:swap;src:url(fonts/heebo-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2011-206F}
+
+/* ד: אתר חדשות. תמונות גדולות והשבוע לצידן */
+:root[data-design="d"]{--f-display:"Heebo",sans-serif;--f-body:"Heebo",sans-serif;--bg:#fff;--surface:#fff;--sunk:#f1f1ef;--ink:#111;--muted:#5d5d5d;--line:#e2e2df;--water:#0b57d0;--water-soft:#e8f0fe;--palm:#111;--palm-soft:#fff3c4;--r:4px;
+  --hero:#fff;--hero-2:#fff;--hero-ink:#111;--hero-mute:#333;--hero-water:#5d5d5d;--hero-line:#e2e2df}
+:root[data-design="d"] .foot,:root[data-design="d"] .dock{--hero:#111;--hero-ink:#fff;--hero-mute:#cfcfcf;--hero-water:#ffd43b}
+:root[data-design="d"] .top{border-bottom:3px solid #111}
+:root[data-design="d"] .brand h1{font-weight:900;font-size:1.65rem;letter-spacing:-.03em}
+:root[data-design="d"] .navbar nav.tabs a{border-radius:0;font-weight:600}
+:root[data-design="d"] .navbar nav.tabs a[aria-current="page"],:root[data-design="d"] .navbar nav.tabs a:hover{background:none;color:#111;box-shadow:inset 0 -4px 0 #ffd43b}
+:root[data-design="d"] :is(.issue h2,.masthead h2,.mw-head h2,.sec-h h2,.st-t b){font-weight:800;letter-spacing:-.02em}
+:root[data-design="d"] .mag-lead p{font-size:1.05rem}
+:root[data-design="d"] .tday{background:none;margin-top:0;padding-top:0}
+:root[data-design="d"] .tday-in{display:flex;align-items:baseline;gap:18px;padding:0 0 10px;border-bottom:1px solid var(--line);max-width:none}
+:root[data-design="d"] .tday-next{background:#ffd43b;color:#111;padding:3px 12px;font-size:.98rem;white-space:nowrap}
+:root[data-design="d"] .tday-next b{color:#111;font-weight:800}
+:root[data-design="d"] .tday-quote{border:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+:root[data-design="d"] .tday-quote blockquote{font-family:var(--f-body);font-size:.98rem;color:#333}
+@media (min-width:1080px){
+  :root[data-design="d"] .view:has(>.home){grid-template-columns:minmax(0,1fr) 352px;gap:22px 32px;align-items:start}
+  :root[data-design="d"] .view:has(>.home)>.tday,:root[data-design="d"] .view:has(>.home)>#ttHome{grid-column:1/-1;margin:0}
+  :root[data-design="d"] .view>#ttHome:empty{display:none}
+  :root[data-design="d"] .view>.home{display:contents}
+  :root[data-design="d"] .home>.col:last-child{position:static;grid-column:1;grid-row:3}
+  :root[data-design="d"] .view>.myweek{grid-column:2;grid-row:3;margin:0!important}
+  :root[data-design="d"] .home>.col:first-child{grid-column:1/-1;grid-row:4}
+  :root[data-design="d"] .home .slides{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+  :root[data-design="d"] .home .slide-stage{aspect-ratio:auto;height:430px}
+  :root[data-design="d"] .home .slide-stage:not(.second) figcaption{font-size:1.9rem;font-weight:800;line-height:1.15;padding:80px 22px 18px}
+  :root[data-design="d"] .home .slide img{width:100%;height:100%;object-fit:cover}
+  :root[data-design="d"] .slide-ctl{grid-column:1/-1}
+  :root[data-design="d"] .mw-days{grid-template-columns:minmax(0,1fr);gap:0}
+  :root[data-design="d"] .mw-day{border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0}
+  :root[data-design="d"] .mw-day.is-today{border:0;padding:10px 12px}
+  :root[data-design="d"] .myweek{border:0;border-top:4px solid #111;border-radius:0;box-shadow:none!important;padding:12px 0 0}
+  :root[data-design="d"] .issue{border:0;border-top:4px solid #111;border-radius:0;padding:18px 0;box-shadow:none}
+}
+
+/* ה: אפליקציה. תפריט קבוע בצד */
+:root[data-design="e"]{--f-display:"Rubik",sans-serif;--f-body:"Rubik",sans-serif;--bg:#f4f3fb;--sunk:#eae8f6;--ink:#1f1b3a;--muted:#6a6685;--line:#e4e1f2;--water:#5b45d6;--water-soft:#ece8ff;--palm:#4a36bd;--palm-soft:#ece8ff;
+  --hero:#fff;--hero-2:#fff;--hero-ink:#1f1b3a;--hero-mute:#5d5878;--hero-water:#5b45d6;--hero-line:#e4e1f2;--r:18px}
+:root[data-design="e"] .foot,:root[data-design="e"] .dock{--hero:#2b2166;--hero-ink:#fff;--hero-mute:#cdc6f5;--hero-water:#cdc6f5}
+:root[data-design="e"] :is(.issue h2,.masthead h2,.mw-head h2,.sec-h h2,.st-t b){font-weight:700}
+:root[data-design="e"] .mag-lead p{font-size:1.02rem}
+:root[data-design="e"] .tday{background:none;margin:0;padding-top:0}
+:root[data-design="e"] .tday-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:0;max-width:none;align-items:stretch}
+:root[data-design="e"] .tday-in>div{background:linear-gradient(135deg,#ff9a5a,#ff6f7d);color:#fff;border-radius:18px;padding:18px 26px;display:grid;align-content:center}
+:root[data-design="e"] .tday-next{display:grid;gap:0;font-size:1.05rem;color:#fff}
+:root[data-design="e"] .tday-next b{color:#fff;font-size:1.5rem}
+:root[data-design="e"] .tday-quote{border:0;border-radius:18px;background:linear-gradient(120deg,#5b45d6,#8a5ce8);color:#fff;padding:18px 26px;align-content:center}
+:root[data-design="e"] .tday-quote blockquote{font-family:var(--f-body);font-weight:500;font-size:1.22rem}
+:root[data-design="e"] .tday-quote figcaption{color:#e3dbff}
+:root[data-design="e"] .tday~.myweek{margin-top:0;box-shadow:none}
+@media (min-width:1080px){
+  :root[data-design="e"]{--bar-h:0px}
+  :root[data-design="e"] #root{padding-right:236px}
+  :root[data-design="e"] .top{position:fixed;inset:0 0 0 auto;width:236px;border:0;border-left:1px solid var(--line);z-index:20}
+  :root[data-design="e"] .top .wrap{padding-inline:18px;max-width:none}
+  :root[data-design="e"] .hero-in{padding:24px 18px 14px}
+  :root[data-design="e"] .navbar{inset:104px 0 0 0;padding:0}
+  :root[data-design="e"] .navbar .wrap{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:10px}
+  :root[data-design="e"] .navbar nav.tabs{flex:1 0 100%;flex-direction:column;gap:4px;overflow:visible}
+  :root[data-design="e"] .navbar nav.tabs a{border-radius:12px;padding:11px 16px;font-weight:500}
+  :root[data-design="e"] .navbar nav.tabs a[aria-current="page"]{background:var(--water);color:#fff}
+  :root[data-design="e"] .navbar .refresh-btn{margin-top:14px}
+  :root[data-design="e"] #root>main{padding-top:24px}
+}
+
+/* ו: צעיר ורך, מרכז העמוד */
+:root[data-design="f"]{--f-display:"Rubik",sans-serif;--f-body:"Rubik",sans-serif;--bg:#fff;--sunk:#eef4f7;--ink:#16324a;--muted:#5f7487;--line:#e1ebf0;--water:#0c7fb0;--water-soft:#e2f4fb;--palm:#0c6f9c;--palm-soft:#fff0d9;--r:22px;
+  --hero:transparent;--hero-2:transparent;--hero-ink:#16324a;--hero-mute:#3f596d;--hero-water:#0c7fb0;--hero-line:#d6e6ee}
+:root[data-design="f"] .foot,:root[data-design="f"] .dock{--hero:#16324a;--hero-ink:#fff;--hero-mute:#bcd3e2;--hero-water:#8fd6f3}
+:root[data-design="f"] body{background:linear-gradient(180deg,#c9ecfa 0,#e6f5ee 260px,#fff6e6 520px,#fff 860px) no-repeat #fff}
+:root[data-design="f"] .top{border:0;background:rgb(255 255 255 / .72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+:root[data-design="f"] .navbar nav.tabs a[aria-current="page"]{background:#16324a;color:#fff}
+:root[data-design="f"] :is(.issue h2,.masthead h2,.mw-head h2,.sec-h h2,.st-t b){font-weight:700}
+:root[data-design="f"] .mag-lead p{font-size:1.02rem}
+:root[data-design="f"] .tday{background:none;margin-top:0;padding-top:22px}
+:root[data-design="f"] .tday-in{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:16px;padding-bottom:22px}
+:root[data-design="f"] .tday-quote{order:-1;border:0;padding:0;max-width:46rem}
+:root[data-design="f"] .tday-quote blockquote{font-family:var(--f-body);font-weight:700;font-size:1.95rem;line-height:1.35;text-wrap:balance}
+:root[data-design="f"] .tday-quote figcaption{font-size:1rem}
+:root[data-design="f"] .tday-next{background:#ffb938;color:#3a2600;border-radius:999px;padding:8px 22px}
+:root[data-design="f"] .tday-next b{color:#3a2600}
+:root[data-design="f"] .tday~.myweek{margin-top:0;border:0;box-shadow:0 14px 44px rgb(20 80 120 / .12)}
+:root[data-design="f"] .mw-day{border:0;border-radius:16px;background:#eaf6fb;padding:14px 16px}
+:root[data-design="f"] .mw-day:nth-child(3n+2){background:#e8f6ea}
+:root[data-design="f"] .mw-day:nth-child(3n){background:#fdeee9}
+:root[data-design="f"] .mw-day.is-today{background:#ffe9bf;border:0}
+:root[data-design="f"] .btn{border-radius:999px}
+@media (max-width:640px){
+  :root[data-design="d"] .tday-in,:root[data-design="f"] .tday-in{padding-block:4px 10px}
+  :root[data-design="e"] .tday-in{grid-template-columns:minmax(0,1fr);gap:10px}
+  :root[data-design="e"] .tday-in>div{padding:10px 18px}
+  :root[data-design="e"] .tday-next{display:flex;gap:10px}
+  :root[data-design="f"] .tday-quote{display:grid}
+  :root[data-design="f"] .tday-quote blockquote{font-size:1.2rem}
+}
 </style>
 <template id="shell">
 <a class="skip" href="#view">דילוג לתוכן</a>
