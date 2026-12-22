@@ -1308,6 +1308,76 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 @media (min-width:1280px){.navbar nav.tabs{gap:4px}.navbar nav.tabs a{padding-inline:12px}}
 /* מסך בינוני: שורת הסמל לא כפולה בגובה */
 @media (min-width:641px) and (max-width:1079.98px){.hero-in{min-height:62px}.navbar nav.tabs a{padding-inline:8px}}
+
+/* ---------- 11. אפשרויות עיצוב (טיוטה) ---------- */
+:root[data-design]:not([data-theme="dark"]) .navbar .refresh-btn{border-color:var(--line)}
+:root[data-design] .navbar .refresh-btn:hover{background:var(--water-soft);color:var(--water)}
+:root[data-design] .navbar nav.tabs a:hover{color:var(--water);background:var(--water-soft)}
+:root[data-design] .navbar nav.tabs a[aria-current="page"]{color:var(--water);background:var(--water-soft)}
+:root[data-design] .top{border-bottom:1px solid var(--line)}
+:root[data-design] .emblem{border-color:var(--line)}
+:root[data-design] .navbar{background:none}
+:root[data-design] .tday-wave{display:none}
+:root[data-design] .tday::before{display:none}
+.dz-n{font-variant-numeric:tabular-nums}
+
+/* א: בהיר ונקי, כחול */
+:root[data-design="a"]{--bg:#f5f8fc;--sunk:#e7eef7;--ink:#14233a;--muted:#55657d;--line:#d9e3ef;--water:#1d5fa8;--water-soft:#e2edfa;--palm:#1b4f8c;--palm-soft:#e2edfa;
+  --hero:#fff;--hero-2:#fff;--hero-ink:#14233a;--hero-mute:#4a5b74;--hero-water:#1d5fa8;--hero-line:#d9e3ef}
+:root[data-design="a"] .foot,:root[data-design="a"] .dock{--hero:#173f70;--hero-ink:#fff;--hero-mute:#c3d6ee;--hero-water:#a9cdf5}
+:root[data-design="a"] .tday{background:none;padding-top:8px;margin-top:0}
+:root[data-design="a"] .tday-in{display:flex;align-items:center;gap:20px;padding-bottom:18px}
+:root[data-design="a"] .tday-next{background:var(--water);color:#fff;border-radius:999px;padding:8px 20px;font-size:1.05rem;white-space:nowrap}
+:root[data-design="a"] .tday-next b{color:#fff}
+:root[data-design="a"] .tday-quote{border:0;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+:root[data-design="a"] .tday-quote blockquote{font-size:1.1rem}
+:root[data-design="a"] .tday+.myweek{margin-top:0;box-shadow:0 1px 2px rgb(20 60 110 / .05),0 10px 30px rgb(20 60 110 / .08)}
+
+/* ב: תמונה גדולה מחיי בית הספר */
+:root[data-design="b"]{--bg:#f6f8f8;--sunk:#e6eeee;--ink:#12262b;--muted:#566a6f;--line:#d7e2e3;--water:#0c6a80;--water-soft:#dcf0f3;--palm:#0c5f73;--palm-soft:#dcf0f3;
+  --hero:#fff;--hero-2:#fff;--hero-ink:#12262b;--hero-mute:#47595e;--hero-water:#0c6a80;--hero-line:#d7e2e3}
+:root[data-design="b"] .foot,:root[data-design="b"] .dock{--hero:#0d4252;--hero-ink:#fff;--hero-mute:#bcd9df;--hero-water:#9fdcea}
+:root[data-design="b"] .tday{background:#2a6fb0 url(media/hero/kinneret.jpg) center 52%/cover;color:#fff}
+:root[data-design="b"] .tday::before{display:block;background:linear-gradient(to left,rgb(5 30 54 / .9),rgb(5 30 54 / .74) 34%,rgb(5 30 54 / .12) 62%,rgb(5 30 54 / 0) 80%)}
+:root[data-design="b"] .tday-in{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding-block:54px 128px;min-height:400px;justify-content:center}
+:root[data-design="b"] .tday-quote{order:-1;border:0;padding:0;gap:10px;max-width:33rem}
+:root[data-design="b"] .tday-quote blockquote{font-size:2.15rem;line-height:1.3;font-weight:700;text-shadow:0 1px 14px rgb(4 24 44 / .5);text-wrap:balance}
+:root[data-design="b"] .tday-quote figcaption{color:#fff;font-size:1.05rem}
+:root[data-design="b"] .tday-next{background:#fff;color:#12262b;border-radius:999px;padding:9px 20px;font-size:1.05rem}
+:root[data-design="b"] .tday-next b{color:var(--water)}
+:root[data-design="b"] .tday+.myweek{margin-top:-72px}
+
+/* ג: חם וצבעוני, אריחים */
+:root[data-design="c"]{--bg:#fbf6ee;--sunk:#f3eadc;--ink:#2d211b;--muted:#74645a;--line:#eadfce;--water:#556b1f;--water-soft:#e8eed6;--palm:#a8432f;--palm-soft:#fbe9d2;
+  --hero:#fffdf9;--hero-2:#fffdf9;--hero-ink:#2d211b;--hero-mute:#65554b;--hero-water:#a8432f;--hero-line:#eadfce}
+:root[data-design="c"] .foot,:root[data-design="c"] .dock{--hero:#5b2a22;--hero-ink:#fff;--hero-mute:#ecd0c5;--hero-water:#ffd9a0}
+:root[data-design="c"] .tday{background:none;margin-top:0;padding-top:2px}
+:root[data-design="c"] .tday-in{display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:18px;align-items:stretch;padding-bottom:18px}
+:root[data-design="c"] .tday-in>*{border-radius:20px;padding:20px 24px}
+:root[data-design="c"] .dz-count{background:#f2b84b;color:#3a2508;display:grid;align-content:center}
+:root[data-design="c"] .dz-count .dz-n{font-family:var(--f-display);font-weight:700;font-size:3.4rem;line-height:1}
+:root[data-design="c"] .dz-count span{font-weight:700;font-size:1.05rem}
+:root[data-design="c"] .tday-quote{background:#a8432f;color:#fff;border:0;align-content:center}
+:root[data-design="c"] .tday-quote blockquote{font-size:1.5rem;line-height:1.4;text-wrap:balance}
+:root[data-design="c"] .tday-quote figcaption{color:#ffe0b8;font-size:1rem}
+:root[data-design="c"] .dz-quick{background:#e3ead0;display:grid;gap:8px;align-content:center}
+:root[data-design="c"] .dz-quick a{display:flex;justify-content:space-between;background:#fff;border-radius:12px;padding:9px 16px;font-weight:700;color:#3f4f1d;text-decoration:none}
+:root[data-design="c"] .dz-quick a:hover{background:#f6f9ec}
+:root[data-design="c"] .tday+.myweek{margin-top:0;box-shadow:0 8px 26px rgb(90 50 20 / .08);border-radius:20px}
+:root[data-design="c"] .issue,:root[data-design="c"] .slide-stage{border-radius:20px}
+
+@media (max-width:1079.98px){:root[data-design="c"] .tday-in{grid-template-columns:auto minmax(0,1fr)}:root[data-design="c"] .dz-quick{display:none}}
+@media (max-width:640px){
+  :root[data-design="a"] .tday-in{padding-bottom:12px}
+  :root[data-design="b"] .tday-in{min-height:230px;padding-block:20px 60px}
+  :root[data-design="b"] .tday-in>div,:root[data-design="c"] .tday-in>div{display:block}
+  :root[data-design="b"] .tday-quote{display:grid}
+  :root[data-design="b"] .tday-quote blockquote{font-size:1.25rem}
+  :root[data-design="b"] .tday+.myweek{margin-top:-42px}
+  :root[data-design="c"] .tday-in{grid-template-columns:minmax(0,1fr);padding-bottom:12px}
+  :root[data-design="c"] .tday-in>.dz-count{display:flex;align-items:baseline;gap:8px;padding:10px 16px;border-radius:14px}
+  :root[data-design="c"] .dz-count .dz-n{font-size:1.6rem}
+}
 </style>
 <template id="shell">
 <a class="skip" href="#view">דילוג לתוכן</a>
@@ -2990,6 +3060,13 @@ function todayBoard(){
   if(nx){ const diff=Math.round((pd(nx.date)-today)/864e5);
     next=`<p class="tday-next"><b>${esc(nx.title)}</b><span>${diff<=0?"היום":diff===1?"מחר":`בעוד ${diff} ימים`}</span></p>`; }
   const V=DATA.vision||{};
+  const dz=new URLSearchParams(location.search).get("d"); if(dz) document.documentElement.dataset.design=dz;
+  if(dz==="c"){ const diff=nx?Math.round((pd(nx.date)-today)/864e5):0;
+    return `<section class="tday" aria-label="היום"><div class="tday-in">
+      ${nx?`<div class="dz-count">${diff>0?`<b class="dz-n">${diff}</b><span>${diff===1?"יום":"ימים"} עד ${esc(nx.title)}</span>`:`<b class="dz-n">היום</b><span>${esc(nx.title)}</span>`}</div>`:""}
+      ${V.text?`<figure class="tday-quote"><blockquote>${esc(V.text)}</blockquote>${V.by?`<figcaption>${esc(V.by)}</figcaption>`:""}</figure>`:""}
+      <div class="dz-quick"><a href="#students">לוח האירועים<span aria-hidden="true">←</span></a><a href="#tt">מערכת שעות<span aria-hidden="true">←</span></a><a href="#links">משו״ב וקישורים<span aria-hidden="true">←</span></a></div>
+    </div></section>`; }
   return `<section class="tday" aria-label="היום">
     <div class="tday-in">
       <div>${next}</div>
