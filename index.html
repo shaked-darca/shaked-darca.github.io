@@ -866,16 +866,12 @@ nav.tabs a[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .guides{display:grid;gap:10px;max-width:760px}
 /* parents page */
 .par{display:grid;gap:16px;max-width:760px}
-.par-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.par-card h3{margin:0 0 6px;font-size:1.2rem;display:flex;gap:8px;align-items:center}
-.par-card .lead{margin:0 0 12px;color:var(--muted)}
 table.bus{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 table.bus th,table.bus td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
 table.bus thead th{font-size:.85rem;color:var(--muted);font-weight:600}
 table.bus td{font-size:1.1rem;font-weight:700}
 table.bus.am td{font-size:1rem;font-weight:400}
 table.bus.am td.t{font-weight:700;white-space:nowrap}
-.par-card h4{margin:18px 0 6px;font-size:1.05rem}
 .bus-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-weight:700}
 .bus-pick select{font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;min-width:190px;flex:1;max-width:320px}
 .bus-me{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -883,18 +879,17 @@ table.bus.am td.t{font-weight:700;white-space:nowrap}
 .bus-me small{display:block;color:var(--muted);font-size:.85rem}
 .bus-me b{font-size:1.45rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bus-me b span{font-size:1rem;font-weight:400;color:var(--muted)}
-.par-card ul.buses{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.par-in ul.buses{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .buses li{display:grid;grid-template-columns:3.2em 1fr;gap:12px;align-items:baseline;background:var(--sunk);border-radius:10px;padding:10px 12px;border:2px solid transparent}
 .buses li b{font-variant-numeric:tabular-nums;font-size:1.1rem}
-.buses li.me{border-color:var(--palm)}
+.buses li.is-mine{border-color:var(--palm)}
 .buses li u{text-decoration:none;font-weight:700;color:var(--palm)}
 table.bus tr.today{background:var(--sunk)}
 table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
-.par-card ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
 .par-in ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.guide.solo h4{margin-top:10px}
 .par-in .lead{margin:0 0 12px;color:var(--muted)}
 .par-in .lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.par-card .lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);scroll-margin-top:12px}
 .guide[open]{border-color:var(--palm)}
 .guide summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px;font-weight:700;font-size:1.1rem;min-height:56px}
@@ -1306,6 +1301,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
   .par{max-width:none}
   .par .gbody{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 40px;align-items:start}
   .par .gbody>*{grid-column:1}
+  .par .bus-body{grid-template-columns:minmax(0,760px);gap:10px}
   .par .par-form{display:block;grid-column:2;grid-row:1/span 6}
 
   /* הזמנת מחשבים, האזור שלי, שיבוצים */
@@ -1504,7 +1500,7 @@ document.addEventListener("click",ev=>{ if(!ev.target.closest("#tabMenu, nav.tab
 document.addEventListener("keydown",ev=>{ if(ev.key==="Escape") closeMenu(); });
 document.addEventListener("click",ev=>{ const j=ev.target.closest("[data-open]"); if(!j) return; ev.preventDefault(); const el=document.getElementById(j.dataset.open); if(!el) return; el.open=true; el.scrollIntoView({behavior:"smooth",block:"start"}); });
 /* guides: only one open at a time (also on browsers without <details name>) */
-document.addEventListener("toggle",ev=>{ const d=ev.target; if(!d.matches||!d.matches("details.guide")||!d.open) return;
+document.addEventListener("toggle",ev=>{ const d=ev.target; if(!d.matches||!d.matches("details.guide:not(.solo)")||!d.open) return;
   document.querySelectorAll("details.guide[open]").forEach(o=>{ if(o!==d) o.open=false; });
   const r=d.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*.6) d.scrollIntoView({behavior:"smooth",block:"start"}); },true);
 window.addEventListener("resize",closeMenu);
@@ -2787,6 +2783,8 @@ function guidesHtml(){
 }
 
 /* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
+const PAR_OPEN={}; /* what the visitor opened or closed on the parents page, kept across re-renders */
+const parOpen=id=>(PAR_OPEN[id]??matchMedia("(min-width:1080px)").matches)?" open":"";
 function parentsView(){
   const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:10","16:30"],["רביעי","13:30","16:30"],["חמישי","15:10","16:30"]];
   /* morning pickup time per settlement, from the times table only (pickup lines are left out on purpose) */
@@ -2803,15 +2801,15 @@ function parentsView(){
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
   const SHOW_BUS=true; /* false מוריד את ההסעות מהדף לגמרי */
   return (`<div class="masthead"><h2>מידע להורים</h2><p>${SHOW_BUS?"הסעות וקפיטריה":"קפיטריה"}</p></div><div class="par">
-  <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות</h3>
+  <details class="guide solo" id="buses"${parOpen("buses")}><summary><span class="gi" aria-hidden="true">🚌</span><span class="gt">הסעות</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in bus-body">
     <label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${towns.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
     ${mine}
     <h4>שעות האיסוף בבוקר</h4>
-    <ul class="buses">${AM.map(b=>`<li${mb===b?' class="me"':""}><b>${b.t}</b><span>${b.s.map(n=>n===my?`<u>${esc(n)}</u>`:esc(n)).join(", ")}</span></li>`).join("")}</ul>
+    <ul class="buses">${AM.map(b=>`<li${mb===b?' class="is-mine"':""}><b>${b.t}</b><span>${b.s.map(n=>n===my?`<u>${esc(n)}</u>`:esc(n)).join(", ")}</span></li>`).join("")}</ul>
     <h4>הביתה: יציאה מבית הספר</h4>
     <table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
-  </section>
-  <details class="guide" id="cafeteria"${matchMedia("(min-width:1080px)").matches?" open":""}><summary><span class="gi" aria-hidden="true">🍽️</span><span class="gt">הקפיטריה</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in">
+  </div></details><!--/buses-->
+  <details class="guide solo" id="cafeteria"${parOpen("cafeteria")}><summary><span class="gi" aria-hidden="true">🍽️</span><span class="gt">הקפיטריה</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in">
     <a class="par-form" href="media/cafeteria-form.jpg" target="_blank" rel="noopener"><img src="media/cafeteria-form.jpg" width="1159" height="1882" loading="lazy" alt="טופס ההרשאה לחיוב כרטיס אשראי"></a>
     <p class="lead">את הקפיטריה מפעילה חברת הקייטרינג <b>בראשית אירועים</b> (אימרי בכרמל בע״מ). כשר למהדרין, בהשגחת הרב יוסף יצחק לסרי.</p>
     <ul>
@@ -2821,9 +2819,10 @@ function parentsView(){
       <li>החלפתם כרטיס, פג תוקף או שהכרטיס אבד? צריך לעדכן את משרדי בראשית.</li>
     </ul>
     <div class="lbtns"><a class="btn" href="media/cafeteria-form.jpg" target="_blank" rel="noopener">לטופס ההרשאה</a><a class="btn" href="mailto:${MAIL}">שליחת מייל</a><a class="btn" href="tel:${TEL}">בר: 050-9359870</a></div>
-  </div></details></div>`).replace(SHOW_BUS?"":/<section class="par-card" id="buses"[\s\S]*?<\/section>/,"");
+  </div></details></div>`).replace(SHOW_BUS?"":/<details class="guide solo" id="buses"[\s\S]*?<!--\/buses-->/,"");
 }
 
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.solo")&&d.isConnected)PAR_OPEN[d.id]=d.open},true);
 document.addEventListener("change",e=>{if(e.target.id==="parTown"){store.set("parTown",e.target.value);render();}});
 
 /* ---------- render ---------- */
