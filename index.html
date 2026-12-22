@@ -955,7 +955,8 @@ html[data-fs="2"]{font-size:125%}
 .navbar nav.tabs a{color:var(--hero-mute);border-bottom:0;border-radius:999px;padding:8px 14px;font-size:1rem;font-weight:600;transition:background-color .15s,color .15s}
 .navbar nav.tabs a:hover{color:#fff;background:rgb(255 255 255 / .08)}
 .navbar nav.tabs a[aria-current="page"]{color:#fff;background:rgb(255 255 255 / .14);border-bottom-color:transparent}
-.navbar :focus-visible{outline-color:var(--hero-water)}
+.navbar :focus-visible,.brand:focus-visible{outline-color:var(--hero-water)}
+a.brand{color:inherit;text-decoration:none!important}
 .navbar .refresh-btn,.navbar .edit-link{background:none;border-color:rgb(255 255 255 / .28);color:var(--hero-ink)}
 .navbar .refresh-btn:hover,.navbar .edit-link:hover{background:rgb(255 255 255 / .1);color:#fff}
 .navbar .refresh-btn{width:38px;height:38px}
@@ -965,15 +966,16 @@ html[data-fs="2"]{font-size:125%}
 .guide{scroll-margin-top:calc(var(--bar-h) + 12px)}
 
 /* מסך רחב: הניווט יושב באותה שורה עם הסמל */
-@media (min-width:1000px){
+@media (min-width:1080px){
   .top{position:sticky}
   .navbar{position:absolute;inset:0;padding-top:env(safe-area-inset-top,0px);pointer-events:none}
   .navbar .wrap{height:100%;justify-content:flex-end;pointer-events:none}
   .navbar .wrap>*{pointer-events:auto}
   .navbar nav.tabs{flex:0 1 auto}
+  .navbar nav.tabs a{padding-inline:8px}
 }
 /* מסך בינוני: שורת ניווט שנייה, כהה מעט */
-@media (min-width:641px) and (max-width:999.98px){
+@media (min-width:641px) and (max-width:1079.98px){
   :root{--bar-h:112px}
   .navbar{background:rgb(0 0 0 / .16)}
   .navbar .wrap{padding-block:6px}
@@ -1200,14 +1202,14 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 <header class="top">
   <div class="hero">
     <div class="wrap hero-in">
-      <div class="brand">
-        <div class="emblem"><img src="icons/logo-shaked.webp" width="234" height="216" alt="סמל בית ספר שק״ד"></div>
+      <a class="brand" href="#home" title="לעמוד הראשי">
+        <div class="emblem"><img src="icons/logo-shaked.webp" width="234" height="216" alt="סמל בית ספר שק״ד, חזרה לעמוד הראשי"></div>
         <div class="brand-text">
           
           <h1>שקד דרכא</h1>
           <div class="motto">״בכל דרכיך דעהו״</div>
         </div>
-      </div>
+      </a>
       <figure class="vision">
         <figcaption class="vision-label">החזון שלנו</figcaption>
         <blockquote id="visionText"></blockquote>
@@ -1381,6 +1383,7 @@ document.addEventListener("toggle",ev=>{ const d=ev.target; if(!d.matches||!d.ma
   const r=d.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*.6) d.scrollIntoView({behavior:"smooth",block:"start"}); },true);
 window.addEventListener("resize",closeMenu);
 document.querySelector("nav.tabs").addEventListener("scroll",closeMenu);
+document.querySelector("a.brand").addEventListener("click",()=>{ if(tab()==="home") window.scrollTo({top:0}); });
 
 /* ---------- calendar ---------- */
 function visible(e){
