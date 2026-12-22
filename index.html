@@ -2640,7 +2640,8 @@ function parentsView(){
     </div>`:"";
   const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
-  return `<div class="masthead"><h2>מידע להורים</h2><p>קפיטריה</p></div><div class="par">
+  const SHOW_BUS=false; /* ההסעות לא מאושרות עדיין (עידן, 22.12): לא נשלחות לדף בכלל. true כדי להחזיר */
+  return (`<div class="masthead"><h2>מידע להורים</h2><p>קפיטריה</p></div><div class="par">
   <section class="par-card" id="buses" hidden><!-- מוסתר לבקשת עידן עד שזמני ההסעות יאושרו; למחוק את hidden כדי להחזיר --><h3><span aria-hidden="true">🚌</span>הסעות</h3>
     <label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${towns.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
     ${mine}
@@ -2660,7 +2661,7 @@ function parentsView(){
       <li>החלפתם כרטיס, פג תוקף או שהכרטיס אבד? צריך לעדכן את משרדי בראשית.</li>
     </ul>
     <div class="lbtns"><a class="btn" href="media/cafeteria-form.jpg" target="_blank" rel="noopener">לטופס ההרשאה</a><a class="btn" href="mailto:${MAIL}">שליחת מייל</a><a class="btn" href="tel:${TEL}">בר: 050-9359870</a></div>
-  </div></details></div>`;
+  </div></details></div>`).replace(SHOW_BUS?"":/<section class="par-card" id="buses"[\s\S]*?<\/section>/,"");
 }
 
 document.addEventListener("change",e=>{if(e.target.id==="parTown"){store.set("parTown",e.target.value);render();}});
