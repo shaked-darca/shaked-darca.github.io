@@ -170,10 +170,10 @@ a.tl:hover b{text-decoration:underline}
 /* עמוד הבית: הבלוק הראשון עולה מעט על הרצועה שמעליו, בין אם זה הלו"ז להיום או "השבוע שלי" */
 .tt-ft h2{font-size:1.35rem;color:var(--palm)}
 details.myweek.tt-fold{display:block;padding:0}
-.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{position:relative;margin-top:-44px;box-shadow:var(--lift);border-color:transparent}
-:root[data-theme="dark"] :is(.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek){border-color:var(--line)}
-@media (max-width:760px){.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{margin-top:-38px}}
-@media print{.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{margin-top:0;box-shadow:none}}
+.tday+#ttHome>.tt-home,.tday+#ttHome:empty+:is(.bus-home,.myweek){position:relative;margin-top:-44px;box-shadow:var(--lift);border-color:transparent}
+:root[data-theme="dark"] :is(.tday+#ttHome>.tt-home,.tday+#ttHome:empty+:is(.bus-home,.myweek)){border-color:var(--line)}
+@media (max-width:760px){.tday+#ttHome>.tt-home,.tday+#ttHome:empty+:is(.bus-home,.myweek){margin-top:-38px}}
+@media print{.tday+#ttHome>.tt-home,.tday+#ttHome:empty+:is(.bus-home,.myweek){margin-top:0;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -887,6 +887,8 @@ table.bus.am td.t{font-weight:700;white-space:nowrap}
 table.bus tr.today{background:var(--sunk)}
 table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
 .par-in ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.bus-home .bus-me{margin-top:0;max-width:760px}
+.bus-home .bus-me>div:only-child{grid-column:1/-1}
 .guide.solo h4{margin-top:10px}
 .par-in .lead{margin:0 0 12px;color:var(--muted)}
 .par-in .lbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -2300,7 +2302,7 @@ function homeView(){
   right+=news.length?`<div class="news">${news.map(n=>`<div class="news-item"><span class="meta">${fmt(n.date)}</span><span>${esc(n.text)}</span>${S.editing?`<div><button class="btn danger" data-del-news="${n.id}">מחיקה</button></div>`:""}</div>`).join("")}</div>`:(ph.length?"":`<p class="empty">אין עדכונים חדשים.</p>`);
   if(!ph.length) right+=`<div class="empty-box">תמונות מהפעילויות יעלו כאן.</div>`;
   if(S.editing) left+=`<div><a class="btn ghost" href="#shokdim">+ גיליון שוקדים חדש</a></div>`;
-  return todayBoard()+`<div id="ttHome">${ttToday()}</div>`+myWeek()+`<div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+  return todayBoard()+`<div id="ttHome">${ttToday()}</div>`+busHome()+myWeek()+`<div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 
 /* ---------- class placements (grades 7 and 9) ---------- */
@@ -2782,16 +2784,40 @@ function guidesHtml(){
   </div></details>`;
 }
 
+/* school buses: shown on the parents page and, for students, on the home page */
+const SHOW_BUS=true; /* false מוריד את ההסעות מהדף לגמרי */
+const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:10","16:30"],["רביעי","13:30","16:30"],["חמישי","15:10","16:30"]];
+/* morning pickup time per settlement, from the times table only (pickup lines are left out on purpose) */
+const BUS_AM=[{t:"6:55",s:["הושעיה"]},{t:"7:00",s:["בית רימון","יונתן"]},{t:"7:10",s:["גן נר"]},{t:"7:15",s:["שדה יעקב"]},{t:"7:20",s:["גדעונה","מולדת","ניר יפה","חמדת"]},{t:"7:40",s:["רותם","בית אלפא","עין חרוד","פרזון","מירב","מיטל"]},{t:"7:45",s:["מנחמיה","ירדנה","בית יוסף","בית השיטה","גבעת סלעית"]},{t:"8:00",s:["בית שאן","שדמות מחולה","שלפים","שלוחות","רחוב","רוויה","שדי תרומות","מעג״ל"]},{t:"8:05",s:["מחולה","תל תאומים"]},{t:"8:10",s:["טירת צבי"]},{t:"8:15",s:["עין הנצי״ב"]}];
+const BUS_BY={}; BUS_AM.forEach((b,i)=>b.s.forEach(n=>BUS_BY[n]=i));
+const BUS_TOWNS=Object.keys(BUS_BY).sort((a,b)=>a.localeCompare(b,"he"));
+const busPick=my=>`<label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${BUS_TOWNS.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+/* long vacations and holidays without school, from the school calendar */
+const busOff=d=>{const k=iso(d);return (DATA.events||[]).some(e=>e.type==="holiday"&&e.grades.includes("all")&&e.date<=k&&(e.end||e.date)>=k&&(e.end||/חופש|פסח|שבועות|עצמאות|ראש השנה|כיפור|סוכות|שמחת תורה/.test(e.title)))};
+function busHome(){
+  if(!SHOW_BUS) return "";
+  const now=new Date(), hm=now.getHours()*60+now.getMinutes(), min=t=>{const [h,m]=t.split(":");return h*60+ +m};
+  const d0=new Date(now); d0.setHours(0,0,0,0);
+  const runs=d=>BUS[d.getDay()]&&!busOff(d);
+  let d=d0, gap=0; if(!runs(d)||hm>=min(BUS[d.getDay()][2])) do{gap++;d=new Date(d0);d.setDate(d0.getDate()+gap)}while(!runs(d)&&gap<40);
+  const row=BUS[d.getDay()], when=gap===0?"היום":gap===1?"מחר":"ביום "+row[0];
+  const my=store.get("parTown",""), am=my in BUS_BY?BUS_AM[BUS_BY[my]].t:"";
+  const left=gap===0?[row[1],row[2]].filter(t=>min(t)>hm):[row[1],row[2]];
+  const sum=gap>6?"שעות האיסוף והחזרה הביתה":gap===0?`הביתה היום: ${left.join(" או ")}`:am?`איסוף ${when} בבוקר: ${am}`:`הביתה ${when}: ${left.join(" או ")}`;
+  return `<details class="tt-fold tt-home bus-home" ${store.get("busHomeOpen",false)?"open":""}><summary data-bus-home><span class="tt-ft"><h2>הסעות</h2><small>${sum}</small></span></summary><div class="tt-fb">
+    ${busPick(my)}
+    <div class="bus-me">${am?`<div><small>איסוף בבוקר מ${esc(my)}</small><b>${am}</b></div>`:""}<div><small>הסעות הביתה ${gap>6?"ביום "+row[0]:when}</small><b>${row[1]} <span>או</span> ${row[2]}</b></div></div>
+    <a class="tt-link" href="#parents" data-bus-go>לכל שעות ההסעות</a></div></details>`;
+}
+document.addEventListener("click",e=>{
+  const s=e.target.closest("[data-bus-home]"); if(s){store.set("busHomeOpen",!s.parentNode.open);return}
+  if(e.target.closest("[data-bus-go]")){PAR_OPEN.buses=true;const el=document.getElementById("buses");if(el)el.open=true}
+});
 /* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
 const PAR_OPEN={}; /* what the visitor opened or closed on the parents page, kept across re-renders */
 const parOpen=id=>(PAR_OPEN[id]??matchMedia("(min-width:1080px)").matches)?" open":"";
 function parentsView(){
-  const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:10","16:30"],["רביעי","13:30","16:30"],["חמישי","15:10","16:30"]];
-  /* morning pickup time per settlement, from the times table only (pickup lines are left out on purpose) */
-  const AM=[{t:"6:55",s:["הושעיה"]},{t:"7:00",s:["בית רימון","יונתן"]},{t:"7:10",s:["גן נר"]},{t:"7:15",s:["שדה יעקב"]},{t:"7:20",s:["גדעונה","מולדת","ניר יפה","חמדת"]},{t:"7:40",s:["רותם","בית אלפא","עין חרוד","פרזון","מירב","מיטל"]},{t:"7:45",s:["מנחמיה","ירדנה","בית יוסף","בית השיטה","גבעת סלעית"]},{t:"8:00",s:["בית שאן","שדמות מחולה","שלפים","שלוחות","רחוב","רוויה","שדי תרומות","מעג״ל"]},{t:"8:05",s:["מחולה","תל תאומים"]},{t:"8:10",s:["טירת צבי"]},{t:"8:15",s:["עין הנצי״ב"]}];
-  const BY={}; AM.forEach((b,i)=>b.s.forEach(n=>BY[n]=i));
-  const towns=Object.keys(BY).sort((a,b)=>a.localeCompare(b,"he"));
-  const my=store.get("parTown",""), wd=new Date().getDay(), mb=my in BY?AM[BY[my]]:null;
+  const my=store.get("parTown",""), wd=new Date().getDay(), mb=my in BUS_BY?BUS_AM[BUS_BY[my]]:null;
   const today=BUS[wd]||null, next=today||BUS[0];
   const mine=mb?`<div class="bus-me">
       <div><small>איסוף בבוקר מ${esc(my)}</small><b>${mb.t}</b></div>
@@ -2799,13 +2825,12 @@ function parentsView(){
     </div>`:"";
   const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
-  const SHOW_BUS=true; /* false מוריד את ההסעות מהדף לגמרי */
   return (`<div class="masthead"><h2>מידע להורים</h2><p>${SHOW_BUS?"הסעות וקפיטריה":"קפיטריה"}</p></div><div class="par">
   <details class="guide solo" id="buses"${parOpen("buses")}><summary><span class="gi" aria-hidden="true">🚌</span><span class="gt">הסעות</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in bus-body">
-    <label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${towns.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    ${busPick(my)}
     ${mine}
     <h4>שעות האיסוף בבוקר</h4>
-    <ul class="buses">${AM.map(b=>`<li${mb===b?' class="is-mine"':""}><b>${b.t}</b><span>${b.s.map(n=>n===my?`<u>${esc(n)}</u>`:esc(n)).join(", ")}</span></li>`).join("")}</ul>
+    <ul class="buses">${BUS_AM.map(b=>`<li${mb===b?' class="is-mine"':""}><b>${b.t}</b><span>${b.s.map(n=>n===my?`<u>${esc(n)}</u>`:esc(n)).join(", ")}</span></li>`).join("")}</ul>
     <h4>הביתה: יציאה מבית הספר</h4>
     <table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
   </div></details><!--/buses-->
@@ -3122,7 +3147,7 @@ function sheetHtml(){
   const more=sheet.dataset.mode==="more";
   return `<div class="sheet-in">
     <div class="sheet-head"><h2>${more?"עוד":"תצוגה ונגישות"}</h2><button type="button" class="sheet-x" data-pro-close aria-label="סגירה">×</button></div>
-    <ul class="sheet-links">${MORE.map(([k,l])=>`<li><a href="#${k}" data-pro-go>${ICO[k]}<span>${l}</span></a></li>`).join("")}</ul>
+    <ul class="sheet-links">${MORE.map(([k,l])=>`<li><a href="#${k}" data-pro-go>${ICO[k]}<span>${l}</span></a></li>`).join("")}${SHOW_BUS?`<li><a href="#parents" data-pro-go data-bus-go>${ICO.parents}<span>הסעות</span></a></li>`:""}</ul>
     <div class="sheet-set">
       ${more?`<h3>תצוגה ונגישות</h3>`:""}
       <div class="set-row"><span>מראה</span>${seg("theme",[["auto","אוטומטי"],["light","בהיר"],["dark","כהה"]],PRO.theme)}</div>
