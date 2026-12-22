@@ -96,7 +96,8 @@ a.tl:hover b{text-decoration:underline}
 .tl span{color:var(--muted);font-size:.86rem}
 .tl em{font-style:normal;font-weight:700;font-size:.82rem}
 .tl[class*="tl-"] span{color:var(--ink)}
-.tl-fill{background:var(--holiday-soft)}.tl-exam{background:var(--exam-soft)}.tl-ev{background:var(--water-soft)}
+/* מילוי מקום בכתב אדום, כמו בשחף */
+.tl.tl-fill span{color:var(--exam);font-weight:600}.tl-exam{background:var(--exam-soft)}.tl-ev{background:var(--water-soft)}
 .tl-free{background:var(--sunk)}.tl-free b{text-decoration:line-through;font-weight:500}
 .tt-day{display:none;gap:12px}
 .tt-dh{font-size:1.2rem;color:var(--palm)}
@@ -2431,7 +2432,7 @@ function ttShow(item,me,id,d,h){
 const ttHref=s=>"#subjects/"+encodeURIComponent(ttBase(s));
 function ttItem(x,id,d,h){
   if(!x.k) return `<a class="tl" href="${ttHref(x.s)}"><b>${esc(x.s)}</b>${x.t?`<span>${esc(x.t)}</span>`:""}${x.r?`<span>${esc(x.r)}</span>`:""}</a>`;
-  if(x.k==="fill"){const o=ttOrig(id,d,h,x.t)[0]; return `<div class="tl tl-fill"><em>מילוי מקום</em>${o?`<b>${esc(o.s)}</b>`:""}<span>${esc(x.x)}</span><span>במקום ${esc(x.t)}</span></div>`}
+  if(x.k==="fill"){const o=ttOrig(id,d,h,x.t)[0]; return `<div class="tl tl-fill">${o?`<b>${esc(o.s)}</b>`:""}<span>היעדרות: ${esc(x.t)}</span><span>מילוי מקום: ${esc(x.x)}</span></div>`}
   if(x.k==="free") return `<div class="tl tl-free"><em>${esc(x.x||"אין שיעור")}</em><b>${esc(x.s)}</b><span>${esc(x.t)}</span></div>`;
   const g=x.t?`<span>לקבוצה של ${esc(x.t)}</span>`:"";
   return x.k==="exam"?`<div class="tl tl-exam"><em>מבחן</em><b>${esc(x.x.replace(/^מבחן /,""))}</b>${g}</div>`:`<div class="tl tl-ev"><b>${esc(x.x)}</b>${g}</div>`;
