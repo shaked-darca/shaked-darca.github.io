@@ -2422,6 +2422,9 @@ const TT_MAJORS=[["ביולוגיה",/^ביולוגיה/],["פיזיקה",/^פי
   ["מכניקה ומיכון",/מכניקה|הידראוליקה|מערכות רכב|מיכון|טרקטור/],["עיצוב טכנולוגי",/עיצוב/],["אמנות",/ציור|תולדות האמנות|גמר אומנות/],
   ["מוסיקה",/מוסיקה|מוזיקה/],["תאטרון",/תאטרון/],["לימודי ארץ ישראל",/^לאי/],["מדעי החברה",/סוציולוגיה|פסיכולוגיה|^מדח/],
   ["היסטוריה וספרות מורחב",/^(הי?סטוריה|ספרות) מורחב/],["דיפלומטיה",/^דיפלומטיה/,"second"]];
+/* מגמות ראשיות שאפשר ללמוד יחד */
+const TT_PAIRS=[["אמנות","עיצוב טכנולוגי"]];
+const ttPair=(a,b)=>TT_PAIRS.some(p=>p.includes(a)&&p.includes(b));
 const TT_SECOND=TT_MAJORS.filter(m=>m[2]).map(m=>m[0]);
 const ttMajorOf=(s,grade)=>["י","יא","יב"].includes(grade)?(TT_MAJORS.find(m=>m[1].test(ttNorm(s)))||[null])[0]:null;
 /* מקצועות שבהם לומדים בקבוצה אחת. כל השאר מופיע תחת "עוד שיעורים" */
@@ -2560,10 +2563,10 @@ function ttGroupsCard(id,me){
   const mbtn=m=>{const subs=[...new Set(me.elect.filter(x=>x.major===m).map(x=>x.s))]; return btn("major",m,me.majors.includes(m),m,subs.length>1||ttNorm(subs[0]).replace("ס","ז")!==ttNorm(m).replace("ס","ז")?subs.join(", "):"")};
   const main=maj.filter(m=>!TT_SECOND.includes(m)), second=maj.filter(m=>TT_SECOND.includes(m));
   /* בתוך מגמה יש לפעמים קבוצות באותה שעה: שתיהן מוצגות, ואפשר להוריד את מה שלא שלי */
-  const par=m=>{const g=me.elect.filter(x=>x.major===m), c=g.filter(x=>g.some(y=>ttClash(x,y))); return me.majors.includes(m)&&c.length?`<p class="nt-hint tt-par">במגמת ${esc(m)} יש קבוצות באותה שעה. אפשר להוריד סימון ממה שלא שלך:</p><div class="tt-opts wide">${c.sort(bySub).map(x=>btn("off",x.k,!me.off.has(x.k),x.s,x.t)).join("")}</div>`:""};
+  const par=l=>{const ms=l.filter(m=>me.majors.includes(m)), g=me.elect.filter(x=>ms.includes(x.major)), c=g.filter(x=>g.some(y=>ttClash(x,y))); return c.length?`<p class="nt-hint tt-par">${ms.length>1?"במגמות":"במגמת"} ${ms.map(esc).join(" ו")} יש קבוצות באותה שעה. אפשר להוריד סימון ממה שלא שלך:</p><div class="tt-opts wide">${c.sort(bySub).map(x=>btn("off",x.k,!me.off.has(x.k),x.s,x.t)).join("")}</div>`:""};
   let h="";
-  if(main.length) h+=sec("המגמה שלי","בוחרים מגמה אחת, וכל השיעורים שלה נכנסים למערכת.",`<div class="tt-opts major">${main.map(mbtn).join("")}</div>${main.map(par).join("")}`);
-  if(second.length) h+=sec("מגמה שנייה","רק למי שלומד גם אותה.",`<div class="tt-opts major">${second.map(mbtn).join("")}</div>${second.map(par).join("")}`);
+  if(main.length) h+=sec("המגמה שלי","בוחרים מגמה אחת, וכל השיעורים שלה נכנסים למערכת."+TT_PAIRS.filter(p=>p.every(m=>main.includes(m))).map(p=>` אפשר לבחור יחד ${p.map(esc).join(" ו")}.`).join(""),`<div class="tt-opts major">${main.map(mbtn).join("")}</div>${par(main)}`);
+  if(second.length) h+=sec("מגמה שנייה","רק למי שלומד גם אותה.",`<div class="tt-opts major">${second.map(mbtn).join("")}</div>${par(second)}`);
   /* מקצועות חובה: קבוצה אחת מכל מקצוע. השאר: כל מה ששייך לי */
   const by={}; me.elect.filter(x=>!x.major).forEach(x=>(by[ttBase(x.s)]=by[ttBase(x.s)]||[]).push(x));
   const core=Object.keys(by).filter(b=>TT_CORE.test(ttNorm(b))).sort(he), rest=Object.keys(by).filter(b=>!core.includes(b)).flatMap(b=>by[b]).sort(bySub);
@@ -2671,7 +2674,8 @@ document.addEventListener("click",e=>{
     else {me.all.filter(z=>cur.has(z.k)&&ttBase(z.s)===ttBase(x.s)&&TT_CORE.test(ttNorm(ttBase(x.s)))&&ttClash(z,x)).forEach(z=>cur.delete(z.k)); cur.add(x.k)}
     ttSaveMajors(id,me.majors); all[id]=[...cur]; store.set("ttGroups",all); S.ttOpen=true}
   else if(d.ttMajor){const me=ttMine(id), m=d.ttMajor, sec=TT_SECOND.includes(m);
-    ttSaveMajors(id,me.majors.includes(m)?me.majors.filter(z=>z!==m):[...me.majors.filter(z=>TT_SECOND.includes(z)!==sec),m]);
+    ttSaveMajors(id,me.majors.includes(m)?me.majors.filter(z=>z!==m):[...me.majors.filter(z=>TT_SECOND.includes(z)!==sec||ttPair(z,m)),m]);
+    const o=store.get("ttOff",{}); delete o[id]; store.set("ttOff",o); /* סימון שהורד שייך לבחירה הקודמת */
     all[id]=me.picked||[]; store.set("ttGroups",all); S.ttOpen=true}
   else if(d.ttOff){const o=store.get("ttOff",{}), c=new Set(o[id]||[]); c.has(d.ttOff)?c.delete(d.ttOff):c.add(d.ttOff); o[id]=[...c]; store.set("ttOff",o); S.ttOpen=true}
   else if(d.ttWhole){store.set("ttWhole",d.ttWhole==="1");S.ttOpen=true}
