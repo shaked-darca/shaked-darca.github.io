@@ -1,0 +1,35 @@
+name: סנכרון מערכת שעות משחף
+
+on:
+  schedule:
+    # every hour, 05:00-19:00 Israel time (03-17 UTC in winter), Sunday to Friday
+    - cron: "7 3-17 * * 0-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-updates
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pull the timetable from the school's Shahaf site
+        run: python3 scripts/sync_shahaf.py data/timetable.json
+      - name: Commit if anything changed
+        run: |
+          git add data/timetable.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "shaked-calendar-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "עדכון מערכת שעות משחף"
+          git pull --rebase
+          git push

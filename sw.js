@@ -37,6 +37,15 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  // the timetable from Shahaf (data/timetable.json): network first, the last copy when offline
+  if (url.origin === location.origin && /\/data\/[^/]+\.json$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(url.pathname, copy)); } return res; })
+        .catch(() => caches.match(url.pathname))
+    );
+    return;
+  }
+
   // own media, icons and Google Fonts: cache first
   const cacheable = (url.origin === location.origin && /\/(media|icons|fonts)\//.test(url.pathname)) ||
     url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";

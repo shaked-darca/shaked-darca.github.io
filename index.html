@@ -61,6 +61,59 @@ var f=g("fs",0);if(f)h.dataset.fs=f;if(g("contrast",false))h.dataset.contrast="h
 @media (prefers-reduced-motion:reduce){.install-pop{transition:none}}
 .ios-tip b{font-size:1.05rem}.ios-tip ol{margin:0;padding-inline-start:20px}.ios-tip button{justify-self:start;font:inherit;font-weight:700;border:0;background:#1f6f96;color:#fff;border-radius:8px;padding:8px 16px;cursor:pointer}
 </style>
+<style id="tt-css">
+/* מערכת שעות אישית ועמודי מקצוע */
+.tt{display:grid;gap:14px}
+.tt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.tt-who b{font-size:1.25rem;font-family:var(--f-display);font-weight:400;color:var(--palm)}
+.tt-who span{color:var(--muted)}
+.tt-note{margin:0;background:var(--water-soft);border-radius:var(--r);padding:10px 14px;font-size:.92rem}
+.tt-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.tt-grid{border-collapse:collapse;width:100%;min-width:760px;font-size:.86rem}
+.tt-grid th,.tt-grid td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:right}
+.tt-grid thead th{background:var(--sunk);font-weight:800}
+.tt-grid thead th small{display:block;font-weight:600;color:var(--holiday)}
+.tt-grid tbody th{width:64px;background:var(--sunk);white-space:nowrap}
+.tt-grid .now{background:var(--palm-soft)}
+.tt-hn{display:block;font-weight:800;font-size:1rem}
+.tt-grid tbody th small,.tt-rh small{color:var(--muted);font-weight:600;font-size:.75rem}
+.tl{display:grid;gap:0;padding:4px 6px;border-radius:6px;background:var(--bg);margin-bottom:4px;line-height:1.3}
+.tl:last-child{margin-bottom:0}
+.tl-s{font-weight:800;color:var(--ink);text-decoration:none}
+.tl-s:hover{text-decoration:underline}
+.tl span{color:var(--muted);font-size:.82rem}
+.tl .tl-r{font-size:.78rem}
+.tl.ch b{font-weight:800}
+.tl.tl-fill{background:var(--holiday-soft)}.tl.tl-fill b{color:var(--holiday)}
+.tl.tl-free{background:var(--sunk)}.tl.tl-free b{color:var(--muted);text-decoration:line-through}
+.tl.tl-exam{background:var(--exam-soft)}.tl.tl-exam b{color:var(--exam)}
+.tl.tl-ev{background:var(--water-soft)}.tl.tl-ev b{color:var(--water)}
+.tt-day{display:none;gap:10px}
+.tt-days{align-self:start;flex-wrap:wrap}
+.tt-dh{font-size:1.2rem;color:var(--palm)}.tt-dh span{color:var(--holiday);font-size:.95rem}
+.tt-row{display:grid;grid-template-columns:62px 1fr;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.tt-rh{display:grid;align-content:start}
+.tt-rc .tl{font-size:.95rem}
+@media (max-width:760px){.tt-wrap{display:none}.tt-day{display:grid}}
+.tt-pick small,.tt-g small{font-weight:500;opacity:.8}
+.tt-groups summary{cursor:pointer;list-style:none;display:grid;gap:2px}
+.tt-groups summary::-webkit-details-marker{display:none}
+.tt-groups summary h3::after{content:" ▾";color:var(--muted)}
+.tt-groups[open] summary h3::after{content:" ▴"}
+.tt-gsec h4{margin:0 0 6px;font-size:.98rem}
+.tt-g{text-align:right}
+.tt-src{margin:0;color:var(--muted);font-size:.82rem}
+.sj-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.sj-card{display:grid;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-decoration:none;color:var(--ink)}
+.sj-card:hover{border-color:var(--palm)}
+.sj-card b{font-size:1.05rem;color:var(--palm)}
+.sj-card span{font-size:.85rem}.sj-card small{color:var(--muted)}
+.sj{max-width:760px}
+.sj-groups{list-style:none;margin:0;padding:0;display:grid}
+.sj-groups li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:8px 0;border-top:1px solid var(--line)}
+.sj-groups li:first-child{border-top:0}
+.sj-groups small{grid-column:1/-1;color:var(--muted)}
+</style>
 </head>
 <body>
 <style id="st">
@@ -1167,6 +1220,8 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
     <nav class="tabs" aria-label="ניווט ראשי">
       <a href="#home" data-area="home">בית</a>
       <a href="#students" data-area="students">אירועים שכבתיים</a>
+      <a href="#tt" data-area="tt">מערכת שעות</a>
+      <a href="#subjects" data-area="subjects">מקצועות</a>
       <a href="#staff" data-area="staff">צוות</a>
       <a href="#links" data-area="links">קישורים</a>
       <a href="#guides" data-area="guides">מדריכים</a>
@@ -1270,10 +1325,11 @@ const VIEWS = {
   links:{area:"links",label:"קישורים חשובים"}, me:{area:"me",label:"האזור שלי"},
   guides:{area:"guides",label:"מדריכים"},
   parents:{area:"parents",label:"מידע להורים"},
+  tt:{area:"tt",label:"מערכת שעות"}, subjects:{area:"subjects",label:"מקצועות"},
   contacts:{area:"contacts",label:"צור קשר"}
 };
-const SUB = {home:[], students:["students","placements"], staff:[], links:[], guides:[], parents:[], contacts:[], me:[]};
-const tab = ()=>{const h=location.hash.slice(1);return VIEWS[h]?h:"home"};
+const SUB = {home:[], students:["students","placements"], staff:[], links:[], guides:[], parents:[], contacts:[], me:[], tt:[], subjects:[]};
+const tab = ()=>{const h=location.hash.slice(1).split("/")[0];return VIEWS[h]?h:"home"};
 window.addEventListener("hashchange",()=>{S.openForm=null;render()});
 /* dropdown menus under the אירועים שכבתיים / צוות tabs */
 const AREA_NAME={students:"אירועים שכבתיים",staff:"צוות"};
@@ -2199,6 +2255,160 @@ const IC={
 };
 const telHref=n=>"tel:"+n.replace(/\D/g,"");
 const waHref=n=>"https://wa.me/972"+n.replace(/\D/g,"").replace(/^0/,"");
+/* ---------- מערכת שעות אישית ועמודי מקצוע ----------
+   המקור: אתר שחף של בית הספר (shakeds.shahaf.site). סקריפט ב-GitHub Actions מושך אותו כל שעה
+   אל data/timetable.json. התלמיד בוחר כיתה והקבצות, והבחירה נשמרת רק בטלפון שלו. */
+let TT=null, TTerr=false;
+const TT_SRC="https://shakeds.shahaf.site/";
+function ttLoad(){
+  fetch("data/timetable.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()})
+    .then(d=>{TT=d;TTerr=false;if(["tt","subjects"].includes(tab()))render()})
+    .catch(()=>{TTerr=true;if(["tt","subjects"].includes(tab()))render()});
+}
+const ttNorm=s=>String(s||"").replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
+/* שם המקצוע הכללי: "מתמטיקה 4" ו"מתמטיקה א2" שייכים לעמוד "מתמטיקה" */
+const TT_BASE=[[/^(תושבע|תושב ע|תורה שבעל פה)/,"תורה שבע״פ"],[/^תנך/,"תנ״ך"],[/^(הסטוריה|היסטוריה)/,"היסטוריה"],
+  [/^(לאי|ארץ ישראל)/,"ארץ ישראל"],[/(מוסיקה|מוזיקה)/,"מוסיקה"],[/^תאטרון/,"תאטרון"],[/^אשכול (\S+)/,null],
+  [/^(מתמטיקה|אנגלית|עברית|ספרות|פיסיקה|ביולוגיה|פסיכולוגיה|אזרחות|מדעי המחשב|חינוך גופני)/,null]];
+function ttBase(s){
+  const n=ttNorm(s);
+  for(const [re,name] of TT_BASE){const m=n.match(re); if(m) return name||(m[0].startsWith("אשכול")?"אשכול "+m[1]:m[1]||m[0]);}
+  return String(s).replace(/\s+\d+$/,"").trim();
+}
+const ttKey=l=>l.s+"|"+(l.t||"");
+const ttHours=()=>Object.keys(TT.hours).map(Number).sort((a,b)=>TT.hours[a][0].localeCompare(TT.hours[b][0]));
+const ttCls=id=>TT&&TT.classes.find(c=>c.id===id);
+/* קבוצות של כיתה: "ליבה" = שיעור שתמיד לבד בשעה שלו. השאר הקבצות ומגמות שהתלמיד בוחר */
+function ttGroups(id){
+  const g={};
+  for(const [d,h,items] of TT.regular[id]||[]){
+    const ls=items.filter(x=>x.s&&!x.k);
+    for(const l of ls){const k=ttKey(l); const o=g[k]||(g[k]={k,s:l.s,t:l.t||"",n:0,multi:0}); o.n++; if(ls.length>1)o.multi++;}
+  }
+  return Object.values(g);
+}
+function ttMine(id){
+  const all=ttGroups(id), picked=store.get("ttGroups",{})[id]||null;
+  const elect=all.filter(x=>x.multi>0);
+  const keys=new Set(all.filter(x=>!x.multi).map(x=>x.k));
+  if(picked) picked.forEach(k=>keys.add(k));
+  const teachers=new Set(all.filter(x=>keys.has(x.k)).map(x=>x.t).filter(Boolean));
+  return {all,elect,picked,keys,teachers,filter:!!(picked&&picked.length)||!elect.length};
+}
+function ttShow(item,me){
+  if(!me.filter) return true;
+  if(!item.k) return me.keys.has(ttKey(item));
+  if(item.k==="free") return me.keys.has(ttKey(item))||me.teachers.has(item.t);
+  return !item.t||me.teachers.has(item.t);
+}
+function ttItem(x,cur){
+  if(!x.k) return `<div class="tl"><a class="tl-s" href="#subjects/${encodeURIComponent(ttBase(x.s))}">${esc(x.s)}</a>${x.t?`<span>${esc(x.t)}</span>`:""}${x.r?`<span class="tl-r">${esc(x.r)}</span>`:""}</div>`;
+  if(x.k==="fill") return `<div class="tl ch tl-fill"><b>מילוי מקום</b><span>במקום ${esc(x.t)}: ${esc(x.x)}</span></div>`;
+  if(x.k==="free") return `<div class="tl ch tl-free"><b>${esc(x.s)} מתבטל</b><span>${esc(x.t)}${x.x?" · "+esc(x.x):""}</span></div>`;
+  if(x.k==="exam") return `<div class="tl ch tl-exam"><b>${esc(x.x)}</b>${x.t?`<span>לקבוצה של ${esc(x.t)}</span>`:""}</div>`;
+  return `<div class="tl ch tl-ev"><b>${esc(x.x)}</b>${x.t?`<span>לקבוצה של ${esc(x.t)}</span>`:""}</div>`;
+}
+function ttPicker(){
+  const grades=[...new Set(TT.classes.map(c=>c.grade))], cur=store.get("ttClass",null), g=S.ttGrade||(ttCls(cur)||{}).grade||null;
+  return `<section class="me-card tt-pick"><h3>באיזו כיתה את/ה?</h3>
+    <div class="nt-chips">${grades.map(x=>`<button type="button" class="chip" data-tt-grade="${esc(x)}" aria-pressed="${g===x}">${esc(x)}׳</button>`).join("")}</div>
+    ${g?`<div class="nt-chips">${TT.classes.filter(c=>c.grade===g).map(c=>`<button type="button" class="chip" data-tt-class="${c.id}" aria-pressed="${cur===c.id}">${esc(c.name)}<small> ${esc(c.teacher)}</small></button>`).join("")}</div>`:""}
+    <p class="nt-hint">הבחירה נשמרת רק בטלפון הזה, בלי כניסה ובלי סיסמה.</p></section>`;
+}
+function ttGroupsCard(id,me){
+  if(!me.elect.length) return "";
+  const by={}; me.elect.forEach(x=>(by[ttBase(x.s)]=by[ttBase(x.s)]||[]).push(x));
+  const sel=new Set(me.picked||[]);
+  const open=!me.picked||S.ttEdit;
+  return `<details class="me-card tt-groups" ${open?"open":""}><summary><h3>ההקבצות והמגמות שלי</h3><span class="nt-hint">${me.picked&&me.picked.length?`נבחרו ${me.picked.length}. לשינוי לוחצים כאן`:"בחרו את הקבוצות שלכם, ונציג רק את השיעורים שלכם"}</span></summary>
+    ${Object.keys(by).sort((a,b)=>a.localeCompare(b,"he")).map(b=>`<div class="tt-gsec"><h4>${esc(b)}</h4><div class="nt-chips">${by[b].sort((a,c)=>a.s.localeCompare(c.s,"he")).map(x=>`<button type="button" class="chip tt-g" data-tt-group="${esc(x.k)}" aria-pressed="${sel.has(x.k)}">${esc(x.s)}<small> · ${esc(x.t||"")} · ${x.n} ש׳</small></button>`).join("")}</div></div>`).join("")}
+  </details>`;
+}
+function ttExams(id,me){
+  const t0=iso(today);
+  const seen=new Set();
+  const list=(TT.exams[id]||[]).filter(e=>e.d>=t0&&(!me.filter||!e.t||me.teachers.has(e.t))).filter(e=>{const k=e.d+e.x+(me.filter?"":e.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,12);
+  if(!list.length) return "";
+  return `<section class="me-card"><h3>המבחנים הקרובים שלי</h3><ul class="me-up">${list.map(e=>{const d=pd(e.d);return `<li><span class="me-up-t">יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}</span><span class="me-up-e">${esc(e.x)}</span><small>${e.h?(e.h[0]===e.h[1]?"שיעור "+e.h[0]:`שיעורים ${e.h[0]}–${e.h[1]}`):""}${e.t?" · "+esc(e.t):""}${e.r?" · "+esc(e.r):""}</small></li>`}).join("")}</ul></section>`;
+}
+function ttView(){
+  const head=`<div class="masthead"><h2>מערכת שעות</h2><p>המערכת האישית שלך, עם שינויים ומילוי מקום מעודכנים משחף</p></div>`;
+  if(!TT) return head+(TTerr?`<div class="empty-box">לא הצלחנו לטעון את המערכת. בדקו את החיבור לאינטרנט, או פתחו את <a href="${TT_SRC}" target="_blank" rel="noopener">המערכת בשחף</a>.</div>`:`<div class="empty-box">טוען את המערכת…</div>`);
+  const id=store.get("ttClass",null), c=ttCls(id);
+  if(!c||S.ttChange) return head+ttPicker();
+  const me=ttMine(id), wk=S.ttWeek??0, weeks=TT.weeks[id]||[], W=weeks[wk];
+  const hours=ttHours();
+  const regular=wk===2||!W;
+  const cells=regular?(TT.regular[id]||[]):W.cells;
+  const at={}; for(const [d,h,items] of cells) at[d+"_"+h]=items.filter(x=>ttShow(x,me));
+  const days=regular?WD.slice(0,6).map((n,i)=>({day:i,label:n})):W.days.map(x=>{const d=x.d?pd(x.d):null;return {day:x.day,label:WD[x.day]+(d?` ${d.getDate()}.${d.getMonth()+1}`:""),h:x.h,iso:x.d}});
+  const used=hours.filter(h=>days.some(d=>(at[d.day+"_"+h]||[]).length));
+  const td=today.getDay(); let sd=S.ttDay??(td===6?0:td); if(!days.some(d=>d.day===sd)) sd=days[0].day;
+  const hl=h=>`<span class="tt-hn">${h===10?"מוקדם":h}</span><small>${TT.hours[h][0]}–${TT.hours[h][1]}</small>`;
+  const nowIso=iso(today);
+  const grid=`<div class="tt-wrap"><table class="tt-grid"><thead><tr><th></th>${days.map(d=>`<th class="${d.iso===nowIso?"now":""}">${esc(d.label)}${d.h?`<small>${esc(d.h)}</small>`:""}</th>`).join("")}</tr></thead><tbody>
+    ${used.map(h=>`<tr><th>${hl(h)}</th>${days.map(d=>`<td class="${d.iso===nowIso?"now":""}">${(at[d.day+"_"+h]||[]).map(ttItem).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const D=days.find(d=>d.day===sd);
+  const dayList=`<div class="tt-day"><div class="seg tt-days" role="group">${days.map(d=>`<button type="button" data-tt-day="${d.day}" aria-pressed="${d.day===sd}">${["א׳","ב׳","ג׳","ד׳","ה׳","ו׳"][d.day]}</button>`).join("")}</div>
+    <h3 class="tt-dh">יום ${esc(D.label)}${D.h?` · <span>${esc(D.h)}</span>`:""}</h3>
+    ${used.filter(h=>(at[sd+"_"+h]||[]).length).map(h=>`<div class="tt-row"><div class="tt-rh">${hl(h)}</div><div class="tt-rc">${at[sd+"_"+h].map(ttItem).join("")}</div></div>`).join("")||`<div class="empty-box">אין שיעורים ביום הזה.</div>`}</div>`;
+  const filterNote=!me.filter?`<p class="tt-note">מוצגים כל השיעורים של הכיתה. בחרו את ההקבצות והמגמות שלכם למטה, ונציג רק את שלכם.</p>`:"";
+  return head+`<div class="tt">
+    <div class="tt-bar"><div class="tt-who"><b>${esc(c.name)}</b> <span>${esc(c.teacher)}</span> <button type="button" class="link-btn" data-tt-change>החלפת כיתה</button></div>
+      <div class="seg" role="group">${[["0","השבוע"],["1","שבוע הבא"],["2","מערכת קבועה"]].filter(([v])=>v==="2"||weeks[+v]).map(([v,l])=>`<button type="button" data-tt-week="${v}" aria-pressed="${String(wk)===v}">${l}</button>`).join("")}</div></div>
+    ${filterNote}${grid}${dayList}
+    ${ttGroupsCard(id,me)}${ttExams(id,me)}
+    <p class="tt-src">מתעדכן אוטומטית משחף כל שעה${TT.shahafUpdated?` · עודכן בשחף ${esc(TT.shahafUpdated)}`:""} · <a href="${TT_SRC}?cls=${id}&tab=changestable" target="_blank" rel="noopener">לפתוח בשחף</a></p>
+  </div>`;
+}
+/* עמודי מקצוע */
+function ttSubjects(){
+  const S2={};
+  for(const c of TT.classes) for(const [d,h,items] of TT.regular[c.id]||[]) for(const l of items){ if(l.k||!l.s) continue;
+    const b=ttBase(l.s), o=S2[b]||(S2[b]={name:b,groups:{},grades:new Set()}); o.grades.add(c.grade);
+    const k=l.s+"|"+(l.t||""); const g=o.groups[k]||(o.groups[k]={s:l.s,t:l.t||"",cls:new Set(),slots:new Set(),rooms:new Set()});
+    g.cls.add(c.name); g.slots.add(d+"_"+h); if(l.r) g.rooms.add(l.r); }
+  return S2;
+}
+const GORD=["ז","ח","ט","י","יא","יב"];
+function subjectsView(){
+  const head=`<div class="masthead"><h2>מקצועות</h2><p>מורים, קבוצות, שעות ומבחנים קרובים בכל מקצוע</p></div>`;
+  if(!TT) return head+(TTerr?`<div class="empty-box">לא הצלחנו לטעון את נתוני המקצועות.</div>`:`<div class="empty-box">טוען…</div>`);
+  const all=ttSubjects(), name=decodeURIComponent(location.hash.split("/")[1]||"");
+  if(name&&all[name]) return subjectPage(all[name]);
+  const list=Object.values(all).filter(x=>x.name!=="תפילה").sort((a,b)=>a.name.localeCompare(b.name,"he"));
+  return head+`<div class="sj-list">${list.map(x=>{const t=new Set(Object.values(x.groups).map(g=>g.t).filter(Boolean));
+    return `<a class="sj-card" href="#subjects/${encodeURIComponent(x.name)}"><b>${esc(x.name)}</b><span>${GORD.filter(g=>x.grades.has(g)).map(g=>g+"׳").join(" · ")}</span><small>${t.size} ${t.size===1?"מורה":"מורים"}</small></a>`}).join("")}</div>`;
+}
+function subjectPage(x){
+  const groups=Object.values(x.groups);
+  const byGrade={}; for(const g of groups){const grs=new Set([...g.cls].map(c=>c.split("-")[0])); for(const gr of grs)(byGrade[gr]=byGrade[gr]||[]).push(g);}
+  const kw=ttNorm(x.name).split(" ")[0].replace(/^תורה$/,"תושב");
+  const match=s=>{const n=ttNorm(s); return n.includes(kw)||(kw==="תושב"&&/תורה שבעל פה|גמרא|משנה/.test(n));};
+  const t0=iso(today), seen=new Set(), ex=[];
+  for(const c of TT.classes) for(const e of TT.exams[c.id]||[]) if(e.d>=t0&&match(e.x)){const k=e.d+e.x+(e.c||[c.name]).join(); if(seen.has(k))continue; seen.add(k); ex.push(Object.assign({cl:e.c&&e.c.length?e.c:[c.name]},e));}
+  const cal=(DATA.events||[]).filter(e=>e.type==="exam"&&e.date>=t0&&match(e.title)&&!ex.some(z=>z.d===e.date));
+  const merged={}; ex.forEach(e=>{const k=e.d+"|"+e.x; const m=merged[k]||(merged[k]={d:e.d,x:e.x,h:e.h,cl:new Set(),t:new Set()}); e.cl.forEach(c=>m.cl.add(c)); if(e.t)m.t.add(e.t);});
+  const items=[...Object.values(merged).map(m=>({d:m.d,x:m.x,sub:[[...m.cl].join(", "),m.h?(m.h[0]===m.h[1]?"שיעור "+m.h[0]:`שיעורים ${m.h[0]}–${m.h[1]}`):""].filter(Boolean).join(" · ")})),
+    ...cal.map(e=>({d:e.date,x:e.title,sub:(e.grades||[]).map(g=>GL[g]||g).join(", ")}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,15);
+  const gradeSecs=GORD.filter(g=>byGrade[g]).map(g=>`<section class="me-card"><h3>שכבה ${g}׳</h3><ul class="sj-groups">${byGrade[g].sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t||"")}</span><small>${[...z.cls].filter(c=>c.startsWith(g+"-")).sort().join(", ")} · ${z.slots.size} ש׳ בשבוע${z.rooms.size?" · "+esc([...z.rooms].slice(0,2).join(", ")):""}</small></li>`).join("")}</ul></section>`).join("");
+  return `<p class="crumb"><a href="#subjects">מקצועות</a> · <b>${esc(x.name)}</b></p><div class="masthead"><h2>${esc(x.name)}</h2><p>${GORD.filter(g=>x.grades.has(g)).map(g=>g+"׳").join(" · ")}</p></div>
+  <div class="me sj">${items.length?`<section class="me-card"><h3>מבחנים קרובים</h3><ul class="me-up">${items.map(e=>{const d=pd(e.d);return `<li><span class="me-up-t">יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}</span><span class="me-up-e">${esc(e.x)}</span><small>${esc(e.sub)}</small></li>`}).join("")}</ul></section>`:""}
+  ${gradeSecs}<p class="tt-src">הנתונים מהמערכת בשחף, מתעדכנים כל שעה.</p></div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-week],[data-tt-day],[data-tt-change]"); if(!b) return;
+  const d=b.dataset;
+  if(d.ttGrade){S.ttGrade=d.ttGrade}
+  else if(d.ttClass){store.set("ttClass",+d.ttClass);S.ttChange=false;S.ttGrade=null}
+  else if(d.ttGroup){const id=store.get("ttClass",null), all=store.get("ttGroups",{}), cur=new Set(all[id]||[]); cur.has(d.ttGroup)?cur.delete(d.ttGroup):cur.add(d.ttGroup); all[id]=[...cur]; store.set("ttGroups",all); S.ttEdit=true}
+  else if(d.ttWeek!==undefined){S.ttWeek=+d.ttWeek}
+  else if(d.ttDay!==undefined){S.ttDay=+d.ttDay}
+  else if("ttChange" in d){S.ttChange=true}
+  const y=window.scrollY; render(); window.scrollTo(0,y);
+});
+ttLoad();
+
 function contactsView(){
   const offices=CONTACT_OFFICES.map(o=>`<section class="ct-office"><h3>${esc(o.name)}</h3>
     <p class="ct-num">${esc(o.phone)}</p><p class="ct-mail">${esc(o.email)}</p>
@@ -2344,7 +2554,7 @@ function render(){
   const note = DATA.sample?`<div class="sample-note"><b>תוכן לדוגמה.</b> השוקדים והעדכונים כאן להמחשה עד שיוזן התוכן האמיתי. האירועים בלוח השנה אמיתיים.</div>`:"";
   closeMenu();
   const sub = SUB[area].length?`<p class="crumb">${AREA_NAME[area]} · <b>${t==="students"?(S.type==="staff"?"צוות · כל האירועים":gAll()?"לוח כללי":esc(gradesLabel())):VIEWS[t].label}</b></p>`:"";
-  const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:guidesView,parents:parentsView,contacts:contactsView,me:meView}[t]();
+  const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:guidesView,parents:parentsView,contacts:contactsView,me:meView,tt:ttView,subjects:subjectsView}[t]();
   $("#view").innerHTML = `<div class="view">${note}${body}</div>`;
   if(t==="me") mountNotify(document.getElementById("ntHost")); else ntDraft=null;
   $("#editbar").innerHTML = S.editing?`<div class="edit-bar"><b>מצב עריכה</b><span>${S.dirty?"יש שינויים שעוד לא פורסמו":"כל השינויים פורסמו"}</span><span class="spacer"></span>${DATA.sample?`<button class="btn" data-clear-sample>הסרת התוכן לדוגמה</button>`:""}<button class="btn" data-publish ${S.dirty?"":"disabled"}>פרסום השינויים</button><span class="msg" id="pubMsg" role="status" style="color:inherit"></span></div>`:"";
@@ -2619,6 +2829,8 @@ if(darkMq&&darkMq.addEventListener) darkMq.addEventListener("change",proApply);
 proApply();
 
 const ICO={
+  tt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14.5h18"/></svg>',
+  subjects:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>',
   me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   shokdim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>',
   gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
@@ -2626,7 +2838,7 @@ const ICO={
   parents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg>',
   contacts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 };
-const MORE=[["me","האזור שלי"],["shokdim","שוקדים"],["gallery","תמונות"],["guides","מדריכים"],["contacts","צור קשר"]];
+const MORE=[["tt","מערכת שעות"],["subjects","מקצועות"],["me","האזור שלי"],["shokdim","שוקדים"],["gallery","תמונות"],["guides","מדריכים"],["contacts","צור קשר"]];
 let sheet=null;
 function sheetHtml(){
   const seg=(key,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-pro-${key}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</span>`;
