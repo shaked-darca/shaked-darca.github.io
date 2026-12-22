@@ -159,6 +159,13 @@ a.tl:hover b{text-decoration:underline}
 .sj-groups{list-style:none;margin:0 0 8px;padding:0}
 .sj-groups li{display:flex;flex-wrap:wrap;gap:0 10px;padding:8px 0;border-top:1px solid var(--line)}
 .sj-groups small{flex-basis:100%;color:var(--muted);font-size:.88rem}
+/* עמוד הבית: הבלוק הראשון עולה מעט על הרצועה שמעליו, בין אם זה הלו"ז להיום או "השבוע שלי" */
+.tt-ft h2{font-size:1.35rem;color:var(--palm)}
+details.myweek.tt-fold{display:block;padding:0}
+.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{position:relative;margin-top:-44px;box-shadow:var(--lift);border-color:transparent}
+:root[data-theme="dark"] :is(.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek){border-color:var(--line)}
+@media (max-width:760px){.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{margin-top:-38px}}
+@media print{.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{margin-top:0;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -2228,11 +2235,12 @@ function openViewer(id,i){
 }
 
 /* ---------- "my week" on the home page (grade remembered on this device) ---------- */
+/* כותרת שנפתחת ונסגרת. פתוח כברירת מחדל, והמצב נזכר במכשיר */
+const mwFold=(sum,body)=>`<details class="myweek tt-fold" ${store.get("mwOpen",true)?"open":""}><summary data-mw-fold><span class="tt-ft"><h2>השבוע שלי</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
 function myWeek(){
   const g=store.get("myGrade",null);
   if(!g||!GL[g]||g==="all"){
-    return `<section class="myweek"><div class="mw-head"><h2>השבוע שלי</h2><span class="legend">בחרו את השכבה שלכם, והאתר יזכור אותה</span></div>
-      <div class="mw-pick">${[...DATA.grades,"staff"].map(x=>`<button class="chip" data-my-grade="${x}">${esc(GL[x])}</button>`).join("")}</div></section>`;
+    return mwFold("בחרו את השכבה שלכם, והאתר יזכור אותה",`<div class="mw-pick">${[...DATA.grades,"staff"].map(x=>`<button class="chip" data-my-grade="${x}">${esc(GL[x])}</button>`).join("")}</div>`);
   }
   const end=new Date(today); end.setDate(today.getDate()+7);
   const staff=g==="staff";
@@ -2240,9 +2248,9 @@ function myWeek(){
   const days={}; evs.forEach(e=>{const s=pd(e.date)<today?iso(today):e.date;(days[s]??=[]).push(e)});
   const dayName=k=>{const d=pd(k),diff=Math.round((d-today)/864e5); const w=`יום ${WD[d.getDay()]}`; return diff===0?"היום":diff===1?"מחר":`${w} ${d.getDate()}.${d.getMonth()+1}`};
   const exams=evs.filter(e=>e.type==="exam").length;
-  return `<section class="myweek"><div class="mw-head"><h2>השבוע שלי</h2><span class="mw-grade">${staff?"צוות":"שכבת "+esc(GL[g])}</span><button class="link-btn" data-my-change>${staff?"החלפה":"החלפת שכבה"}</button><span class="spacer"></span>${exams?`<span class="mw-count">${exams===1?"מבחן אחד":exams+" מבחנים"} השבוע</span>`:""}</div>
-    ${evs.length?`<div class="mw-days">${Object.keys(days).sort().map(k=>`<div class="mw-day ${k===iso(today)?"is-today":""}"><div class="mw-dn">${dayName(k)}</div><div class="mw-list">${days[k].map(e=>`<div class="mw-ev t-${cls(e)}"><span class="bar"></span><span class="mw-t">${esc(e.title)}${e.end?`<small>עד ${fmt(e.end)}</small>`:""}</span>${planBtn(e)}</div>`).join("")}</div></div>`).join("")}</div>`:`<p class="empty">${staff?"אין ישיבות, השתלמויות או מופ״ד בשבוע הקרוב.":"אין מבחנים או אירועים בשבוע הקרוב. שבוע רגוע!"}</p>`}
-    <div class="mw-foot"><button class="btn ghost" data-go-cal>${staff?"ללוח הצוות המלא ←":"ללוח השנה של השכבה ←"}</button>${remindBar(g)}</div></section>`;
+  const sum=[staff?"צוות":"שכבת "+esc(GL[g]),evs.length?(evs.length===1?"אירוע אחד":evs.length+" אירועים"):"אין אירועים",exams?(exams===1?"מתוכם מבחן אחד":`מתוכם ${exams} מבחנים`):""].filter(Boolean).join(" · ");
+  return mwFold(sum,`${evs.length?`<div class="mw-days">${Object.keys(days).sort().map(k=>`<div class="mw-day ${k===iso(today)?"is-today":""}"><div class="mw-dn">${dayName(k)}</div><div class="mw-list">${days[k].map(e=>`<div class="mw-ev t-${cls(e)}"><span class="bar"></span><span class="mw-t">${esc(e.title)}${e.end?`<small>עד ${fmt(e.end)}</small>`:""}</span>${planBtn(e)}</div>`).join("")}</div></div>`).join("")}</div>`:`<p class="empty">${staff?"אין ישיבות, השתלמויות או מופ״ד בשבוע הקרוב.":"אין מבחנים או אירועים בשבוע הקרוב. שבוע רגוע!"}</p>`}
+    <div class="mw-foot"><button class="btn ghost" data-go-cal>${staff?"ללוח הצוות המלא ←":"ללוח השנה של השכבה ←"}</button><button class="tt-link" data-my-change>${staff?"החלפה לשכבה":"החלפת שכבה"}</button>${remindBar(g)}</div>`);
 }
 
 /* ---------- running photos in the updates column ---------- */
@@ -2468,7 +2476,7 @@ function ttMeCard(){
 const ttHomeName=()=>{const c=ttCls(store.get("ttClass",null));return c&&store.get("ttWhole",false)?`מערכת ${esc(c.name)} להיום`:"המערכת שלי להיום"};
 function ttToday(){
   const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return "";
-  const wrap=(sum,body)=>`<details class="tt-fold tt-home" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><b>${ttHomeName()}</b><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
+  const wrap=(sum,body)=>`<details class="tt-fold tt-home" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>${ttHomeName()}</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
   if(!TT) return wrap("טוען…","");
   const c=ttCls(id); if(!c) return "";
   const me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
@@ -2571,9 +2579,10 @@ function subjectPage(x){
   <section class="me-card"><h3>קבוצות ומורים</h3>${gs.map(g=>`<details class="sj-grade" ${gs.length===1||g===mine?"open":""}><summary>שכבת ${GN(g)}</summary><ul class="sj-groups">${G.filter(z=>z.grade===g).sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t)}</span><small>${[...z.cls].join(", ")} · ${z.slots.size===1?"שעה בשבוע":z.slots.size+" שעות בשבוע"}</small></li>`).join("")}</ul></details>`).join("")}</section></div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-tt-done]"); if(!b) return;
+  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-done]"); if(!b) return;
   const d=b.dataset; /* summary: הדפדפן פותח וסוגר בעצמו, כאן רק זוכרים */
   if("ttFold" in d){S.ttOpen=!b.parentNode.open;return}
+  if("mwFold" in d){store.set("mwOpen",!b.parentNode.open);return}
   if("ttHome" in d){store.set("ttHomeOpen",!b.parentNode.open);return}
   const id=store.get("ttClass",null), all=store.get("ttGroups",{}); let top=false;
   if(d.ttGrade) S.ttGrade=d.ttGrade;
