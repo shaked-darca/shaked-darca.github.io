@@ -2473,17 +2473,16 @@ function ttMeCard(){
   return ttSetup(c,c?ttMine(id):null)+(c?`<a class="tt-link" href="#tt">למערכת שלי</a>`:"");
 }
 /* עמוד הבית: הלו"ז להיום, למי שבחר כיתה. נסגר ונפתח, והמצב נזכר במכשיר */
-const ttHomeName=()=>{const c=ttCls(store.get("ttClass",null));return c&&store.get("ttWhole",false)?`מערכת ${esc(c.name)} להיום`:"המערכת שלי להיום"};
 function ttToday(){
   const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return "";
-  const wrap=(sum,body)=>`<details class="tt-fold tt-home" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>${ttHomeName()}</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
+  const wrap=(sum,body)=>`<details class="tt-fold tt-home" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>מערכת יומית</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
   if(!TT) return wrap("טוען…","");
   const c=ttCls(id); if(!c) return "";
   const me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
   const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=items.filter(x=>ttShow(x,me,id,d,h)); if(v.length) at[h]=v;}
   const hs=ttHours().filter(h=>at[h]), all=hs.flatMap(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||x.k==="fill"||x.k==="exam"));
   const ch=hs.filter(h=>at[h].some(x=>x.k==="fill"||x.k==="free")).length;
-  const bits=[study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", D&&D.h?esc(D.h):""].filter(Boolean);
+  const bits=[me.whole?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", D&&D.h?esc(D.h):""].filter(Boolean);
   return wrap(bits.join(" · "),`${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
     ${me.filter||me.whole?"":`<p class="nt-hint">מוצגים כל שיעורי ${esc(c.name)}. אחרי בחירת קבוצות יופיעו כאן רק השיעורים שלך.</p>`}
     <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת הקבוצות שלי"}</a>`);
