@@ -883,13 +883,10 @@ table.bus.am td.t{font-weight:700;white-space:nowrap}
 .bus-me small{display:block;color:var(--muted);font-size:.85rem}
 .bus-me b{font-size:1.45rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bus-me b span{font-size:1rem;font-weight:400;color:var(--muted)}
-.buses{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.par-card ul.buses{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .buses li{display:grid;grid-template-columns:3.2em 1fr;gap:12px;align-items:baseline;background:var(--sunk);border-radius:10px;padding:10px 12px;border:2px solid transparent}
 .buses li b{font-variant-numeric:tabular-nums;font-size:1.1rem}
-.buses li i{font-style:normal;color:var(--muted);margin:0 2px}
 .buses li.me{border-color:var(--palm)}
-.buses li em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--palm);display:block}
-.buses li span small{display:block;color:var(--muted);font-size:.85rem;margin-top:2px}
 .buses li u{text-decoration:none;font-weight:700;color:var(--palm)}
 table.bus tr.today{background:var(--sunk)}
 table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weight:700;font-size:.85rem}
@@ -2791,28 +2788,26 @@ function guidesHtml(){
 
 /* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
 function parentsView(){
-  const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:00","16:30"],["רביעי","13:30","16:30"],["חמישי","15:00","16:30"]];
-  /* every entry is a separate bus. "r" = pickup line no.: the same bus also collects the line's other settlements, at other (unknown) times; only the first one's time is known */
-  const AM=[{t:"6:55",s:["הושעיה","נטופה","לביא","הזורעים"],r:1},{t:"7:00",s:["בית רימון","שדה אילן"],r:2},{t:"7:00",s:["יונתן","נטור","נוב"],r:4},{t:"7:10",s:["גן נר"]},{t:"7:15",s:["שדה יעקב"],r:3},{t:"7:20",s:["גדעונה","מולדת","ניר יפה","חמדת"]},{t:"7:40",s:["רותם","בית אלפא","עין חרוד","פרזון","מירב"]},{t:"7:45",s:["מנחמיה","ירדנה","בית יוסף","בית השיטה","גבעת סלעית"]},{t:"8:00",s:["בית שאן","שדמות מחולה","שלפים","שלוחות","רחוב","רוויה","שדי תרומות","מעג״ל"]},{t:"8:05",s:["מחולה","תל תאומים"]},{t:"8:10",s:["טירת צבי"]},{t:"8:15",s:["עין הנצי״ב"]}];
+  const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שלישי","15:10","16:30"],["רביעי","13:30","16:30"],["חמישי","15:10","16:30"]];
+  /* morning pickup time per settlement, from the times table only (pickup lines are left out on purpose) */
+  const AM=[{t:"6:55",s:["הושעיה"]},{t:"7:00",s:["בית רימון","יונתן"]},{t:"7:10",s:["גן נר"]},{t:"7:15",s:["שדה יעקב"]},{t:"7:20",s:["גדעונה","מולדת","ניר יפה","חמדת"]},{t:"7:40",s:["רותם","בית אלפא","עין חרוד","פרזון","מירב","מיטל"]},{t:"7:45",s:["מנחמיה","ירדנה","בית יוסף","בית השיטה","גבעת סלעית"]},{t:"8:00",s:["בית שאן","שדמות מחולה","שלפים","שלוחות","רחוב","רוויה","שדי תרומות","מעג״ל"]},{t:"8:05",s:["מחולה","תל תאומים"]},{t:"8:10",s:["טירת צבי"]},{t:"8:15",s:["עין הנצי״ב"]}];
   const BY={}; AM.forEach((b,i)=>b.s.forEach(n=>BY[n]=i));
   const towns=Object.keys(BY).sort((a,b)=>a.localeCompare(b,"he"));
   const my=store.get("parTown",""), wd=new Date().getDay(), mb=my in BY?AM[BY[my]]:null;
   const today=BUS[wd]||null, next=today||BUS[0];
-  const first=mb&&(!mb.r||mb.s[0]===my);
   const mine=mb?`<div class="bus-me">
-      <div><small>${first?"איסוף בבוקר מ"+esc(my):esc(my)+" בקו איסוף "+mb.r+", עם "+esc(mb.s[0])}</small><b>${first?mb.t:"קו "+mb.r}</b></div>
+      <div><small>איסוף בבוקר מ${esc(my)}</small><b>${mb.t}</b></div>
       <div><small>${today?"הסעות הביתה היום":"הסעות הביתה ביום ראשון"}</small><b>${next[1]} <span>או</span> ${next[2]}</b></div>
     </div>`:"";
   const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
-  const SHOW_BUS=false; /* ההסעות לא מאושרות עדיין (עידן, 22.12): לא נשלחות לדף בכלל. true כדי להחזיר */
-  return (`<div class="masthead"><h2>מידע להורים</h2><p>קפיטריה</p></div><div class="par">
-  <section class="par-card" id="buses" hidden><!-- מוסתר לבקשת עידן עד שזמני ההסעות יאושרו; למחוק את hidden כדי להחזיר --><h3><span aria-hidden="true">🚌</span>הסעות</h3>
+  const SHOW_BUS=true; /* false מוריד את ההסעות מהדף לגמרי */
+  return (`<div class="masthead"><h2>מידע להורים</h2><p>${SHOW_BUS?"הסעות וקפיטריה":"קפיטריה"}</p></div><div class="par">
+  <section class="par-card" id="buses"><h3><span aria-hidden="true">🚌</span>הסעות</h3>
     <label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${towns.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
     ${mine}
-    <h4>האוטובוסים בבוקר</h4>
-    <p class="legend" style="margin:0 0 8px">כל שורה היא אוטובוס נפרד. בקווי האיסוף אותו אוטובוס אוסף גם יישובים נוספים, בשעות אחרות.</p>
-    <ul class="buses">${AM.map(b=>{const u=n=>n===my?`<u>${esc(n)}</u>`:esc(n);return `<li${mb===b?' class="me"':""}><b>${b.t}</b><span>${b.r?`<em>קו איסוף ${b.r}</em> ${u(b.s[0])}${b.s.length>1?`<small>אוסף גם בשעות אחרות: ${b.s.slice(1).map(u).join(", ")}</small>`:""}`:b.s.map(u).join(", ")}</span></li>`}).join("")}</ul>
+    <h4>שעות האיסוף בבוקר</h4>
+    <ul class="buses">${AM.map(b=>`<li${mb===b?' class="me"':""}><b>${b.t}</b><span>${b.s.map(n=>n===my?`<u>${esc(n)}</u>`:esc(n)).join(", ")}</span></li>`).join("")}</ul>
     <h4>הביתה: יציאה מבית הספר</h4>
     <table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
   </section>
