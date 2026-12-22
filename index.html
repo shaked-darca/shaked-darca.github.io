@@ -127,6 +127,11 @@ a.tl:hover b{text-decoration:underline}
 .tt-ft b{font-size:1.1rem;color:var(--palm)}
 .tt-ft small{font-size:.92rem;color:var(--muted)}
 .tt-fb{display:grid;gap:14px;padding:4px 16px 14px}
+.tt-ft strong{color:var(--exam);font-weight:700}
+.tt-new{justify-self:start;display:inline-block;background:var(--exam);color:var(--surface);font-size:.82rem;font-weight:700;border-radius:6px;padding:1px 8px;margin-inline-start:6px}
+.tt-nd{font-size:1.05rem;color:var(--palm)}
+#ttNews .tt-list{border:0;border-radius:0}
+#ttNews .tt-list li{padding-inline:0}
 .tt-step{display:grid;gap:10px}
 .tt-step h3{font-size:1.1rem;color:var(--palm)}
 .tt-note{margin:0;background:var(--water-soft);border-radius:var(--r);padding:10px 14px}
@@ -2466,6 +2471,39 @@ function ttSetup(c,me){
     <p class="nt-hint">הבחירה נשמרת במכשיר הזה, גם אחרי שסוגרים את האתר.</p>
     ${pick?"":`<div class="tt-done"><button type="button" class="btn" data-tt-done>סיום</button></div>`}</div></details>`;
 }
+/* עדכונים: כל מילוי מקום, ביטול ופעילות מיוחדת מהיום והלאה, לפי הבחירה של התלמיד או המחנך.
+   שעות רצופות עם אותו שינוי מתאחדות. "חדש" = לא היה ברשימה בפעם הקודמת שפתחו אותה במכשיר הזה */
+function ttChanges(id,me){
+  const t=iso(today), hs=ttHours(), out=[];
+  for(const w of TT.weeks[id]||[]) for(const D of w.days) if(D.d&&D.d>=t){
+    const day=[]; 
+    for(const h of hs) for(const x of (w.cells.find(c=>c[0]===D.day&&c[1]===h)||[0,0,[]])[2]){
+      if(!x.k||x.k==="exam"||(me&&!ttShow(x,me,id,D.day,h))) continue;
+      const o=x.k==="fill"?(ttOrig(id,D.day,h,x.t)[0]||{}).s||"":"", sig=[x.k,x.s||"",x.t||"",x.x||"",o].join("|"), key=D.d+"|"+h+"|"+sig;
+      const prev=day.find(z=>z.sig===sig&&hs.indexOf(z.to)===hs.indexOf(h)-1);
+      if(prev){prev.to=h;prev.keys.push(key)} else day.push({d:D.d,day:D.day,from:h,to:h,x,sig,keys:[key]});
+    }
+    out.push(...day);
+  }
+  return out;
+}
+function ttNewKeys(id){
+  if(S.ttNew&&S.ttNew.id===id) return S.ttNew.keys;
+  const all=ttChanges(id,null).flatMap(z=>z.keys), seen=store.get("ttSeen",null);
+  if(!seen||seen.id!==id){store.set("ttSeen",{id,keys:all});return new Set()}
+  const old=new Set(seen.keys); return new Set(all.filter(k=>!old.has(k)));
+}
+function ttMarkSeen(id){S.ttNew={id,keys:ttNewKeys(id)};store.set("ttSeen",{id,keys:ttChanges(id,null).flatMap(z=>z.keys)})}
+const ttNewText=n=>n===1?"עדכון חדש":n+" עדכונים חדשים";
+function ttNewsCard(id,me){
+  const list=ttChanges(id,me), nk=ttNewKeys(id), isNew=z=>z.keys.some(k=>nk.has(k)), nn=list.filter(isNew).length, days=[...new Set(list.map(z=>z.d))];
+  if(S.ttNews&&!(S.ttNew&&S.ttNew.id===id)) ttMarkSeen(id);
+  const sum=list.length?(list.length===1?"שינוי אחד":list.length+" שינויים")+" מהיום והלאה"+(nn?` · <strong>${ttNewText(nn)}</strong>`:""):"אין שינויים קרובים";
+  const dn=k=>{const d=pd(k),n=Math.round((d-today)/864e5);return (n===0?"היום, ":n===1?"מחר, ":"")+`יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}`};
+  const row=z=>`<li><div class="tt-rh"><b>${z.from===z.to?(z.from===10?"מוקדם":z.from):`${z.from}–${z.to}`}</b><small>${TT.hours[z.from][0]}<br>${TT.hours[z.to][1]}</small></div><div class="tt-rc">${isNew(z)?`<span class="tt-new">חדש</span>`:""}${ttItem(z.x,id,z.day,z.from)}</div></li>`;
+  return `<details class="tt-fold" id="ttNews" ${S.ttNews?"open":""}><summary data-tt-news><span class="tt-ft"><b>עדכונים ושינויים במערכת</b><small>${sum}</small></span></summary>
+    <div class="tt-fb">${days.map(k=>`<div><h3 class="tt-nd">${dn(k)}</h3><ol class="tt-list">${list.filter(z=>z.d===k).map(row).join("")}</ol></div>`).join("")||`<p class="nt-hint">כשיהיה מילוי מקום, ביטול שיעור או פעילות מיוחדת, זה יופיע כאן.</p>`}</div></details>`;
+}
 /* האזור שלי: אותה הגדרה ואותה בחירה שמורה כמו בעמוד המערכת */
 function ttMeCard(){
   if(!TT) return `<div class="empty-box" role="status">${TTerr?"הגדרת המערכת לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען את הגדרת המערכת…"}</div>`;
@@ -2482,10 +2520,12 @@ function ttToday(){
   const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=items.filter(x=>ttShow(x,me,id,d,h)); if(v.length) at[h]=v;}
   const hs=ttHours().filter(h=>at[h]), all=hs.flatMap(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||x.k==="fill"||x.k==="exam"));
   const ch=hs.filter(h=>at[h].some(x=>x.k==="fill"||x.k==="free")).length;
-  const bits=[me.whole?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", D&&D.h?esc(D.h):""].filter(Boolean);
+  const chg=ttChanges(id,me), nk=ttNewKeys(id), nn=chg.filter(z=>z.keys.some(k=>nk.has(k))).length;
+  const bits=[me.whole?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
   return wrap(bits.join(" · "),`${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
     ${me.filter||me.whole?"":`<p class="nt-hint">מוצגים כל שיעורי ${esc(c.name)}. אחרי בחירת קבוצות יופיעו כאן רק השיעורים שלך.</p>`}
-    <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת הקבוצות שלי"}</a>`);
+    <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת הקבוצות שלי"}</a>
+    ${chg.length?`<a class="tt-link" href="#tt" data-tt-gonews>לכל השינויים הקרובים (${chg.length})</a>`:""}`);
 }
 const ttHl=h=>`<b>${h===10?"מוקדם":h}</b><small>${TT.hours[h][0]}<br>${TT.hours[h][1]}</small>`;
 const ttList=(hs,f)=>`<ol class="tt-list">${hs.map(h=>`<li><div class="tt-rh">${ttHl(h)}</div><div class="tt-rc">${f(h)}</div></li>`).join("")}</ol>`;
@@ -2530,7 +2570,7 @@ function ttView(){
   const dayList=`<div class="tt-day"><div class="tt-days" role="group" aria-label="בחירת יום">${days.map(d=>`<button type="button" data-tt-day="${d.day}" aria-pressed="${d.day===sd}" aria-label="יום ${WD[d.day]} ${d.date}${d.iso===nowIso?", היום":""}"><b>${"אבגדהו"[d.day]}׳</b>${d.date?`<small>${d.date}</small>`:""}</button>`).join("")}</div>
     <h3 class="tt-dh">יום ${WD[sd]}${D.iso===nowIso?", היום":""}${D.h?`<small>${esc(D.h)}</small>`:""}</h3>
     ${rows.length?ttList(rows,h=>items(sd,h)):`<div class="empty-box">אין שיעורים ביום הזה.</div>`}</div>`;
-  return head+`<div class="tt">${who}
+  return head+`<div class="tt">${who}${ttNewsCard(id,me)}
     <div class="tt-weeks" role="group" aria-label="בחירת שבוע">${[[0,"השבוע"],[1,"השבוע הבא"],[2,"קבועה"]].filter(([v])=>v===2||(weeks[v]&&v>=wk0)).map(([v,l])=>`<button type="button" data-tt-week="${v}" aria-pressed="${wk===v}">${v===wk0&&v===1&&today.getDay()!==6?"השבוע":l}</button>`).join("")}</div>
     ${grid}${dayList}${ttExams(id,me)}
     <p class="tt-src">${TT.shahafUpdated?`עודכן בשחף ב-${esc(TT.shahafUpdated)}. `:""}<a href="${TT_SRC}?cls=${id}&tab=changestable" target="_blank" rel="noopener">פתיחה בשחף</a></p>
@@ -2578,9 +2618,11 @@ function subjectPage(x){
   <section class="me-card"><h3>קבוצות ומורים</h3>${gs.map(g=>`<details class="sj-grade" ${gs.length===1||g===mine?"open":""}><summary>שכבת ${GN(g)}</summary><ul class="sj-groups">${G.filter(z=>z.grade===g).sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t)}</span><small>${[...z.cls].join(", ")} · ${z.slots.size===1?"שעה בשבוע":z.slots.size+" שעות בשבוע"}</small></li>`).join("")}</ul></details>`).join("")}</section></div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-done]"); if(!b) return;
+  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-done]"); if(!b) return;
   const d=b.dataset; /* summary: הדפדפן פותח וסוגר בעצמו, כאן רק זוכרים */
   if("ttFold" in d){S.ttOpen=!b.parentNode.open;return}
+  if("ttNews" in d){S.ttNews=!b.parentNode.open; if(S.ttNews) ttMarkSeen(store.get("ttClass",null)); return}
+  if("ttGonews" in d){S.ttNews=true;return} /* הקישור עצמו פותח את עמוד המערכת */
   if("mwFold" in d){store.set("mwOpen",!b.parentNode.open);return}
   if("ttHome" in d){store.set("ttHomeOpen",!b.parentNode.open);return}
   const id=store.get("ttClass",null), all=store.get("ttGroups",{}); let top=false;
