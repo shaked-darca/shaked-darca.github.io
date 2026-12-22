@@ -1455,7 +1455,9 @@ const VIEWS = {
   contacts:{area:"contacts",label:"צור קשר"}
 };
 const SUB = {home:[], students:["students","placements"], staff:[], links:[], guides:[], parents:[], contacts:[], me:[], tt:[], subjects:[]};
-const tab = ()=>{const h=location.hash.slice(1).split("/")[0];return VIEWS[h]?h:"home"};
+/* עמודי המקצועות מוסתרים עד שייבנו יחד עם מנהל האתר. להחזרה: true */
+const SUBJECTS_ON=false;
+const tab = ()=>{let h=location.hash.slice(1).split("/")[0];if(h==="subjects"&&!SUBJECTS_ON)h="tt";return VIEWS[h]?h:"home"};
 window.addEventListener("hashchange",()=>{S.openForm=null;render()});
 /* dropdown menus under the אירועים שכבתיים / צוות tabs */
 const AREA_NAME={students:"אירועים שכבתיים",staff:"צוות"};
@@ -2444,13 +2446,13 @@ function ttShow(item,me,id,d,h){
 }
 const ttHref=s=>"#subjects/"+encodeURIComponent(ttBase(s));
 function ttItem(x,id,d,h){
-  if(!x.k) return `<a class="tl" href="${ttHref(x.s)}"><b>${esc(x.s)}</b>${x.t?`<span>${esc(x.t)}</span>`:""}${x.r?`<span>${esc(x.r)}</span>`:""}</a>`;
+  if(!x.k){const el=SUBJECTS_ON?["a",` href="${ttHref(x.s)}"`]:["div",""]; return `<${el[0]} class="tl"${el[1]}><b>${esc(x.s)}</b>${x.t?`<span>${esc(x.t)}</span>`:""}${x.r?`<span>${esc(x.r)}</span>`:""}</${el[0]}>`}
   if(x.k==="fill"){const o=ttOrig(id,d,h,x.t)[0]; return `<div class="tl tl-fill">${o?`<b>${esc(o.s)}</b>`:""}<span>היעדרות: ${esc(x.t)}</span><span>מילוי מקום: ${esc(x.x)}</span></div>`}
   if(x.k==="free") return `<div class="tl tl-free"><em>${esc(x.x||"אין שיעור")}</em><b>${esc(x.s)}</b><span>${esc(x.t)}</span></div>`;
   const g=x.t?`<span>לקבוצה של ${esc(x.t)}</span>`:"";
   return x.k==="exam"?`<div class="tl tl-exam"><em>מבחן</em><b>${esc(x.x.replace(/^מבחן /,""))}</b>${g}</div>`:`<div class="tl tl-ev"><b>${esc(x.x)}</b>${g}</div>`;
 }
-const ttTabs=t=>`<nav class="tt-sw" aria-label="מערכת ומקצועות"><a href="#tt" ${t==="tt"?'aria-current="page"':""}>המערכת שלי</a><a href="#subjects" ${t==="subjects"?'aria-current="page"':""}>מקצועות</a></nav>`;
+const ttTabs=t=>!SUBJECTS_ON?"":`<nav class="tt-sw" aria-label="מערכת ומקצועות"><a href="#tt" ${t==="tt"?'aria-current="page"':""}>המערכת שלי</a><a href="#subjects" ${t==="subjects"?'aria-current="page"':""}>מקצועות</a></nav>`;
 function ttPicker(){
   const grades=[...new Set(TT.classes.map(c=>c.grade))], cur=store.get("ttClass",null), g=S.ttGrade||(ttCls(cur)||{}).grade||null;
   return `<div class="tt-step"><h3 id="ttQ1">באיזו שכבה לומדים?</h3>
