@@ -1477,6 +1477,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .home .sec-h h2{font-weight:700}
 /* ימי השבוע: שורה לכל יום */
 .daily .mw-days{gap:0;grid-template-columns:minmax(0,1fr)}
+#paSide:empty+.myweek{border-top:0}
 .daily .mw-day{border:0;border-top:1px solid var(--line);border-radius:0;background:none;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px 0}
 .daily .mw-day:first-child{border-top:0;padding-top:2px}
 .daily .mw-day.is-today{background:none;border-width:0}
@@ -1510,7 +1511,9 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .daily .tl b{flex:1 0 100%}
 .daily .tl[class*="tl-e"],.daily .tl-free{padding:4px 10px}
 .daily li.now .tt-rh b,.daily li.now .tt-rh small{color:var(--palm);font-weight:700}
-.day-side{border-top:1px solid var(--line)}
+.day-side:not(:empty){border-top:1px solid var(--line)}
+.daily #ttHome:has(>.pa-line){margin-top:-10px}
+.daily #ttHome:has(>.pa-day),.daily .pa-edit{border-top:0}
 .day-side .pa-rows li:first-child{border-top:0}
 .day-side .mw-foot .btn.ghost{border:0;padding:0;min-height:36px;color:var(--palm);text-decoration:underline;text-underline-offset:3px;background:none}
 .day-ctl .ms-seg button{padding-inline:14px}
@@ -1519,9 +1522,18 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 div.pa-day .day-ctl .tt-link{inset-inline-end:0}
 div.pa-day .day-ctl:has(.ms-seg){inset-inline-end:0}
 .daily .tt-rh small{text-align:right}
-.pa-new{display:grid;gap:10px;justify-items:start;padding:14px 0 26px}
-.pa-new h2{font-size:1.2rem}
-.pa-new p{margin:0;color:var(--muted);max-width:56ch}
+.pa-line{display:flex;align-items:center;gap:0 18px;min-height:48px}
+.pa-line b{font-weight:700;white-space:nowrap}
+.pa-line span{display:flex;gap:0 18px;flex:1;min-width:0}
+.pa-line .tt-link{padding:0;min-width:0;font-weight:500;white-space:nowrap;text-decoration:none}
+.pa-line .tt-link:hover{text-decoration:underline}
+.pa-x{flex:none;width:36px;height:44px;margin-inline-end:-4px;border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer}
+.pa-x:hover{color:var(--ink)}
+.pa-edit .pa-h{padding-top:12px}.pa-edit .ms{max-width:760px;padding-bottom:14px}
+#paSide:empty{display:none}
+.daily:not(:has(.day-side:not(:empty))){margin-bottom:0}
+.day-side:has(#paSide:empty:last-child){display:none}
+@media (max-width:640px){.pa-line{gap:0 12px;font-size:.88rem}.pa-line span{gap:0 12px}.pa-x{width:28px}}
 .day-ctl:not(:has(.ms-seg)){display:contents}
 .day-ctl .tt-link{position:absolute;inset-block-start:10px;inset-inline-end:32px}
 @media (min-width:641px){.day-ctl:has(.ms-seg){position:absolute;inset-block-start:14px;inset-inline-end:36px}.day-ctl .ms-seg button{min-height:36px;padding:2px 16px}.day-ctl:has(.ms-seg) .tt-link{position:static}}
@@ -1572,7 +1584,7 @@ div.pa-day .day-ctl:has(.ms-seg){inset-inline-end:0}
   .tday{padding-top:0}
   /* היום ברחב, ולידו מה שקרוב */
   .home{gap:44px}
-  .daily{grid-template-columns:minmax(0,1fr) 400px;gap:0 44px;align-items:start;margin-bottom:12px}
+  .daily:has(.pa-day){grid-template-columns:minmax(0,1fr) 400px;gap:0 44px;align-items:start;margin-bottom:12px}
   /* שוקדים סגור: הכותרת לרוחב העמוד, והתמונות מתחתיה זו לצד זו */
   .home:has(.mag-fold:not([open])){grid-template-columns:minmax(0,1fr)}
   .home:has(.mag-fold:not([open]))>.col:last-child{position:static}
@@ -2123,7 +2135,7 @@ function fsDraw(){
     ${inst?`<div class="fs-in"><div><b>התקנה בטלפון</b><small>${ios?"באייפון מתקינים קודם, ובוחרים תצוגה מתוך האפליקציה.":"האתר ייפתח ממסך הבית, כמו אפליקציה."}</small></div><button type="button" class="btn ghost" data-me-install>התקנה</button></div>`:""}${meSet(true)}`;
   f.scrollTop=y;
 }
-function fsEnd(){S.fs=false; store.set("meSkip",true); fsDraw(); render()}
+function fsEnd(){S.fs=false; S.paEdit=false; store.set("meSkip",true); fsDraw(); render()}
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-fs-skip],[data-fs-done]")) fsEnd();
   else if(e.target.closest("[data-me-install]")&&window.installApp) window.installApp();
@@ -2819,19 +2831,17 @@ function openViewer(id,i){
 /* כותרת שנפתחת ונסגרת. פתוח כברירת מחדל, והמצב נזכר במכשיר */
 const mwFold=(sum,body)=>`<details class="myweek tt-fold" ${store.get("mwOpen",false)?"open":""}><summary data-mw-fold><span class="tt-ft"><h2>השבוע</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
 function myWeek(){
-  const g=store.get("myGrade",null);
-  if(!g||!GL[g]||g==="all"){
-    return mwFold("בחרו את השכבה שלכם, והאתר יזכור אותה",`<div class="mw-pick">${[...DATA.grades,"staff"].map(x=>`<button class="chip" data-my-grade="${x}">${esc(GL[x])}</button>`).join("")}</div>`);
-  }
+  const g0=store.get("myGrade",null), any=!g0||!GL[g0]||g0==="all", g=any?"all":g0; /* בלי בחירה: האירועים של כל בית הספר */
   const end=new Date(today); end.setDate(today.getDate()+7);
   const staff=g==="staff", par=meRole()==="p", tg=staff?meGrades():par?kidGs():[];
   const evs=sorted().filter(e=>(staff?isStaff(e)||tg.length&&!isStaff(e)&&(e.grades.includes("all")||e.grades.some(x=>tg.includes(x))):!isStaff(e)&&((tg.length?tg:[g]).some(x=>e.grades.includes(x))||e.grades.includes("all")))&&pd(e.end||e.date)>=today&&pd(e.date)<=end);
   const days={}; evs.forEach(e=>{const s=pd(e.date)<today?iso(today):e.date;(days[s]??=[]).push(e)});
   const dayName=k=>{const d=pd(k),diff=Math.round((d-today)/864e5); const w=`יום ${WD[d.getDay()]}`; return diff===0?"היום":diff===1?"מחר":`${w} ${d.getDate()}.${d.getMonth()+1}`};
   const exams=evs.filter(e=>e.type==="exam").length;
-  const sum=[staff?["צוות",...tg.map(x=>esc(GL[x]))].join(", "):tg.length>1?tg.map(x=>esc(GL[x])).join(", "):"שכבת "+esc(GL[g]),evs.length?(evs.length===1?"אירוע אחד":evs.length+" אירועים"):"אין אירועים",exams?(exams===1?"מתוכם מבחן אחד":`מתוכם ${exams} מבחנים`):""].filter(Boolean).join(" · ");
+  const sum=[staff?["צוות",...tg.map(x=>esc(GL[x]))].join(", "):tg.length>1?tg.map(x=>esc(GL[x])).join(", "):any?"כל בית הספר":"שכבת "+esc(GL[g]),evs.length?(evs.length===1?"אירוע אחד":evs.length+" אירועים"):"אין אירועים",exams?(exams===1?"מתוכם מבחן אחד":`מתוכם ${exams} מבחנים`):""].filter(Boolean).join(" · ");
+  if(any&&!evs.length) return "";
   return mwFold(sum,`${evs.length?`<div class="mw-days">${Object.keys(days).sort().map(k=>`<div class="mw-day ${k===iso(today)?"is-today":""}"><div class="mw-dn">${dayName(k)}</div><div class="mw-list">${days[k].map(e=>`<div class="mw-ev t-${cls(e)}"><span class="bar"></span><span class="mw-t">${esc(e.title)}${evWho(e)?`<small>${esc(evWho(e))}</small>`:""}${e.end?`<small>עד ${fmt(e.end)}</small>`:""}</span>${planBtn(e)}</div>`).join("")}</div></div>`).join("")}</div>`:`<p class="empty">${staff?"אין ישיבות, השתלמויות או מופ״ד בשבוע הקרוב.":"אין מבחנים או אירועים בשבוע הקרוב. שבוע רגוע!"}</p>`}
-    <div class="mw-foot"><button class="btn ghost" data-go-cal>${staff?"ללוח הצוות המלא ←":"ללוח השנה של השכבה ←"}</button>${par?`<button class="tt-link" data-me-open="who">ילדים</button>`:`<button class="tt-link" data-my-change>${staff?"החלפה לשכבה":"החלפת שכבה"}</button>`}${remindBar(g)}</div>`);
+    <div class="mw-foot"><button class="btn ghost" data-go-cal>${staff?"ללוח הצוות המלא ←":any?"ללוח השנה ←":"ללוח השנה של השכבה ←"}</button>${any?"":par?`<button class="tt-link" data-me-open="who">ילדים</button>`:`<button class="tt-link" data-my-change>${staff?"החלפה לשכבה":"החלפת שכבה"}</button>`}${any?"":remindBar(g)}</div>`);
 }
 
 /* ---------- running photos in the updates column ---------- */
@@ -2982,7 +2992,7 @@ function ttRooms(d){
 }
 function ttFresh(){
   if(["tt","subjects"].includes(tab())) return render();
-  const h=document.getElementById("ttHome"); if(h) h.innerHTML=paHome(); const sd=document.getElementById("paSide"); if(sd) sd.innerHTML=paSide();
+  const h=document.getElementById("ttHome"); if(h&&!(S.paEdit&&h.contains(document.activeElement))) h.innerHTML=paHome(); const sd=document.getElementById("paSide"); if(sd) sd.innerHTML=paSide();
   paLabel(); fsDraw();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
   if(tab()==="me"&&["who","mv"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
@@ -3155,14 +3165,23 @@ function ttNewsCard(id,me){
 }
 function ttSaveMajors(id,list){const a=store.get("ttMajors",{}); a[id]=list; store.set("ttMajors",a)}
 /* עמוד הבית: הלו"ז להיום, למי שבחר כיתה. נסגר ונפתח, והמצב נזכר במכשיר */
-/* עמוד הבית, הצד הרחב: המערכת של היום. לפני שבחרו: שורה אחת להגדרה */
+/* עמוד הבית, הצד הרחב: המערכת של היום. מי שעוד לא בחר רואה שורה דקה אחת: לחיצה פותחת את ההגדרה במקום, והאיקס מוריד את השורה לתמיד */
 function paHome(){
-  const v=meV(), id=store.get("ttClass",null), set=v&&(id!=null||evGrades().length);
-  return `<section class="tt-home pa" aria-label="מערכת יומית">${id!=null?ttToday():`<div class="pa-new"><h2>מערכת יומית</h2><p>${set?"אחרי בחירת כיתה תופיע כאן המערכת של היום.":"אחרי הגדרה קצרה יופיעו כאן השיעורים של היום, השינויים והמבחנים. לתלמידים, למורים ולהורים."}</p><button type="button" class="btn" data-me-open="who">${set?"בחירת כיתה":"הגדרת מערכת אישית"}</button></div>`}</section>`;
+  if(S.paEdit) return `<section class="tt-home pa pa-edit" aria-label="מערכת אישית"><div class="pa-h"><h2>מערכת אישית</h2><button type="button" class="tt-link" data-fs-skip>סגירה</button></div>${meSet(true)}</section>`;
+  if(store.get("ttClass",null)!=null) return `<section class="tt-home pa" aria-label="מערכת יומית">${ttToday()}</section>`;
+  if(store.get("paHide",false)) return "";
+  const pick=meV()&&evGrades().length?`<button type="button" class="tt-link" data-pa-edit>בחירת כיתה</button>`:ME_VIEWS.map(([k,l])=>`<button type="button" class="tt-link" data-me-view="${k}">${l}</button>`).join("");
+  return `<div class="pa-line" role="group" aria-label="מערכת אישית"><b>מערכת אישית</b><span>${pick}</span><button type="button" class="pa-x" data-pa-hide aria-label="הסרת השורה" title="הסרה">×</button></div>`;
 }
+document.addEventListener("click",e=>{ /* לפני הטיפול הרגיל בבחירה */
+  if(e.target.closest(".pa-line [data-me-view],[data-pa-edit]")){S.paEdit=true; S.fs=false; fsDraw(); if(e.target.closest("[data-pa-edit]")) render()}
+  else if(e.target.closest("[data-pa-hide]")){store.set("paHide",true); render()}
+},true);
 /* עמוד הבית, הצד הצר: המבחן הקרוב וההסעה. מתחתיהם השבוע */
 function paSide(){
-  const set=meV()&&(store.get("ttClass",null)!=null||evGrades().length), b=busHome(), m=busHomeM(), x=set?meExams()[0]:null;
+  const set=meV()&&(store.get("ttClass",null)!=null||evGrades().length); if(!set||S.paEdit) return "";
+  /* שורה מופיעה רק כשיש לה מה לומר: מבחן בשבועיים הקרובים, הסעה ביום לימודים או בערב שלפניו */
+  const near=z=>z&&(z.when==="היום"||z.when==="מחר")?z:null, b=near(busHome()), m=near(busHomeM()), e=meExams()[0], x=e&&(pd(e.date)-today)/864e5<=14?e:null;
   const row=(t,l,c)=>`<li><button type="button" data-me-open="${t}"><span>${l}</span><b>${c}</b></button></li>`;
   const rows=[x?row("ex","המבחן הקרוב",`${esc(x.title)} · ${inDays(x.date)}${evWho(x)?" · "+esc(evWho(x)):""}`):"", m?row("bus","איסוף בבוקר",`${m.when} ${m.t}`):"", b?row("bus","הסעה הביתה",`${b.when} ${b.times.join(" או ")}`):""].join("");
   return rows?`<ul class="pa-rows">${rows}</ul>`:"";
