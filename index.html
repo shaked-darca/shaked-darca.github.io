@@ -1560,8 +1560,33 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .guide[open]{border-color:var(--line)}
 .par-in ul.buses{gap:0}
 .par-in ul.buses li{background:none;border-radius:0;border-bottom:1px solid var(--line)}
-.foot{border-top:1px solid var(--line);background:var(--bg);--hero-ink:var(--ink);--hero-mute:var(--muted);--hero-line:var(--line)}
-.foot-brand b{font-size:1.05rem}
+/* תחתית: אותו תכלת של הראש, טורים ישרים, ושורת סיום */
+.foot{border-top:0;background:var(--hero)}
+.foot .foot-in{display:grid;grid-template-columns:1.35fr 1fr 1.15fr 1.15fr;gap:32px 40px;align-items:start;justify-items:start;text-align:start;padding-block:34px 28px}
+.foot-in:has(#installBtn[hidden]){grid-template-columns:1.4fr 1fr 1.1fr}
+.foot-in:has(#installBtn[hidden]) .foot-app{display:none}
+.foot-school{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.foot-id{display:flex;align-items:center;gap:12px}
+.foot-id img{width:56px;height:56px;padding:4px;box-sizing:border-box;object-fit:contain;background:#fff;border-radius:50%}
+.foot-brand,.foot .foot-brand{justify-items:start;line-height:1.4}
+.foot-brand b{font-size:1.1rem}
+.foot-brand span{font-size:.86rem}
+.foot .darca{height:50px;padding:0;background:none;mix-blend-mode:multiply;border-radius:0;justify-self:start}
+:root[data-theme="dark"] .foot .darca{background:#fff;padding:4px 8px;mix-blend-mode:normal;border-radius:var(--r)}
+.foot-col,#contact{display:grid;gap:2px;justify-items:start}
+.foot-col h2{font-size:.92rem;margin:0 0 6px;color:var(--hero-ink)}
+.foot-col a{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--hero-mute);font-size:.92rem;text-decoration:none}
+.foot-col a:hover{color:var(--hero-ink);text-decoration:underline;text-underline-offset:3px}
+.foot-col a small{color:var(--palm);font-size:.82rem;text-decoration:underline;text-underline-offset:3px}
+.foot-app p{margin:0 0 10px;color:var(--hero-mute);font-size:.92rem;max-width:26ch}
+.foot .foot-legal{justify-content:space-between;border-top:1px solid var(--hero-line);padding-block:14px 18px}
+@media (min-width:641px) and (max-width:1079.98px){.foot .foot-in,.foot-in:has(#installBtn[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .foot .foot-in,.foot-in:has(#installBtn[hidden]){grid-template-columns:minmax(0,1fr);gap:22px;padding-block:24px 18px}
+  .foot-nav{display:none}
+  .foot-school{width:100%;justify-content:space-between}
+  .foot-col a{min-height:40px}
+}
 .contact{font-size:.9rem}
 @media (max-width:640px){
   .tday{margin-bottom:10px}
@@ -1642,12 +1667,17 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
   </div></div>
 </header>
 <main class="wrap"><div id="editbar"></div><div id="view" tabindex="-1"></div></main>
-<footer class="foot"><div class="wrap foot-in">
-  <div class="foot-brand"><b>שקד דרכא</b><span>עמק המעיינות</span></div>
-  <button class="install-btn" id="installBtn" hidden>התקנת האפליקציה</button>
-  <div class="contact" id="contact"></div>
-  <img class="darca" src="icons/logo-darca.webp" width="239" height="150" alt="רשת דרכא">
-<p class="foot-legal"><span>תיכון שק״ד דרכא עמק המעיינות, רשת דרכא</span><button type="button" data-pro-open="display">תצוגה ונגישות</button></p>
+<footer class="foot"><div class="wrap">
+  <div class="foot-in">
+    <div class="foot-school">
+      <div class="foot-id"><img src="icons/logo-shaked.webp" width="234" height="216" alt=""><div class="foot-brand"><b>שקד דרכא</b><span>עמק המעיינות</span><span>״בכל דרכיך דעהו״</span></div></div>
+      <img class="darca" src="icons/logo-darca.webp" width="239" height="150" alt="רשת דרכא">
+    </div>
+    <nav class="foot-col foot-nav" aria-label="עמודים"><h2>עמודים</h2><a href="#tt">מערכת שעות</a><a href="#students">אירועים שכבתיים</a><a href="#guides">קישורים ומדריכים</a><a href="#parents">להורים</a></nav>
+    <div class="foot-col"><h2>יצירת קשר</h2><div id="contact"></div></div>
+    <div class="foot-col foot-app"><h2>אפליקציה</h2><p>לוח השנה, המערכת והעדכונים בלחיצה אחת.</p><button type="button" class="btn" id="installBtn" hidden>התקנת האפליקציה</button></div>
+  </div>
+  <p class="foot-legal"><span>תיכון שק״ד דרכא עמק המעיינות, רשת דרכא</span><button type="button" data-pro-open="display">תצוגה ונגישות</button></p>
 </div></footer>
 <nav class="dock" aria-label="ניווט מהיר">
   <a href="#home" data-dock="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>בית</a>
@@ -3623,7 +3653,7 @@ function render(){
   renderSig(); proSync(t);
   const V=DATA.vision||{}, C=DATA.contact||{};
   $("#visionText").textContent=V.text||""; $("#visionBy").textContent=V.by||"";
-  $("#contact").innerHTML=`<span class="ci"><small>כתובת</small>${esc(C.address)}</span><span class="ci"><small>טלפון</small><span class="sel">${esc(C.phone)}</span></span><span class="ci"><small>דוא״ל</small><span class="sel">${esc(C.email)}</span></span>`;
+  $("#contact").innerHTML=`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("תיכון שקד דרכא "+C.address)}" target="_blank" rel="noopener">${esc(C.address)}<small>ניווט</small></a><a href="${telHref(C.phone)}"><bdi>${esc(C.phone)}</bdi></a><a href="${waHref(C.phone)}" target="_blank" rel="noopener">וואטסאפ</a><a href="mailto:${esc(C.email)}"><bdi>${esc(C.email)}</bdi></a>`;
 }
 function changed(){S.dirty=true;render()}
 
