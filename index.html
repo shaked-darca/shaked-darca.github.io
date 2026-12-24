@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>שקד דרכא עמק המעיינות</title>
 <meta name="description" content="האתר הרשמי של תיכון שק״ד דרכא עמק המעיינות (בית ספר שק״ד, שדה אליהו): לוחות שנה ומבחנים לכל שכבה, שוקדים – העדכון השבועי של המנהל, תמונות ומידע לתלמידים, להורים ולצוות.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#24506b">
 <!-- pro-upgrade -->
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="fonts/noto-sans-hebrew-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -1423,8 +1423,10 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 :root[data-theme="dark"]:not([data-contrast="high"]){--muted:#a3b0b8;--palm:#9cc6dd;--palm-soft:#1d313d;--water:#9cc6dd;--water-soft:#1d313d}
 :root[data-contrast="high"]:not([data-theme="dark"]){--palm:#0f4461;--water:#0f4461}
 :root[data-contrast="high"][data-theme="dark"]{--palm:#a9defa}
-:root,:root:not([data-theme="dark"]),:root[data-theme="dark"]{--hero:var(--bg);--hero-2:var(--bg);--hero-ink:var(--ink);--hero-mute:var(--muted);--hero-water:var(--palm);--hero-line:var(--line)}
-:root{--pa-bg:var(--palm);--pa-ink:var(--surface)}
+:root,:root:not([data-theme="dark"]),:root[data-theme="dark"]{--hero:#24506b;--hero-2:#24506b;--hero-ink:#fff;--hero-mute:#cfdde6;--hero-water:#fff;--hero-line:rgb(255 255 255 / .18)}
+:root[data-theme="dark"]{--hero:#1a2f3c;--hero-2:#1a2f3c}
+:root[data-contrast="high"]{--hero:#0f3950;--hero-2:#0f3950}
+:root{--pa-bg:#fff;--pa-ink:#24506b}
 /* כתב */
 body{font-size:.96875rem;line-height:1.6}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
@@ -1448,25 +1450,26 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .tt-weeks button+button,.tt-days button+button,.ms-seg button+button{border-inline-start:1px solid var(--line)}
 .plan-btn{border:0;background:none;padding:0;border-radius:0;font-size:.74rem;font-weight:500;color:var(--palm);text-decoration:underline;text-underline-offset:3px}
 .plan-btn:hover{background:none;color:var(--ink)}
-/* ראש העמוד: בהיר, וקו דק מתחתיו */
-.top{border-bottom:1px solid var(--line)}
+/* ראש העמוד: פס כחול נמוך עם כתב בהיר. בעמוד הבית שורת החג והחזון היא הקצה התחתון שלו */
+.top{border-bottom:0}
 .emblem{border:0;width:44px;height:44px}
 .brand h1{font-size:1.2rem;font-weight:700}
-.motto{font-family:var(--f-body);font-size:.78rem;color:var(--muted)}
-.navbar nav.tabs a{border-radius:0;font-size:.94rem;font-weight:500;color:var(--muted)}
-.navbar nav.tabs a:hover{color:var(--ink);background:none}
-.navbar nav.tabs a[aria-current="page"]{color:var(--ink);font-weight:700;background:none;box-shadow:inset 0 -2px var(--palm)}
-.navbar .refresh-btn,.navbar .edit-link{border-color:transparent;color:var(--ink)}
-.navbar .refresh-btn:hover,.navbar .edit-link:hover{background:var(--sunk);color:var(--ink)}
+.motto{font-family:var(--f-body);font-size:.78rem;color:var(--hero-mute)}
+.navbar nav.tabs a{border-radius:0;font-size:.94rem;font-weight:500;color:var(--hero-mute)}
+.navbar nav.tabs a:hover{color:#fff;background:none}
+.navbar nav.tabs a[aria-current="page"]{color:#fff;font-weight:700;background:none;box-shadow:inset 0 -2px #fff}
+.navbar .refresh-btn,.navbar .edit-link{border-color:transparent;color:#fff}
+.navbar .refresh-btn:hover,.navbar .edit-link:hover{background:rgb(255 255 255 / .12);color:#fff}
 /* שורת החג והחזון */
-.tday{background:none;color:var(--ink);padding-top:0;margin-bottom:12px}
+.tday{background:var(--hero);color:var(--hero-mute);padding-top:0;margin-bottom:22px}
 .tday::before,.tday-wave{display:none}
-.tday-in{padding-block:20px 8px;align-items:baseline;justify-items:start}
-.tday-next{font-size:.94rem;color:var(--muted)}
-.tday-next b{color:var(--ink)}
-.tday-quote{border:0;padding:0}
-.tday-quote blockquote{font-family:var(--f-body);font-size:.94rem;color:var(--muted)}
-.tday-quote figcaption{color:var(--muted);font-size:.82rem;font-weight:400}
+.tday .tday-in>div{display:block}
+.tday-in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:start;gap:2px 28px;padding-block:9px;border-top:1px solid var(--hero-line)}
+.tday-next{font-size:.88rem;color:var(--hero-mute)}
+.tday-next b{color:#fff}
+.tday-quote{border:0;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.tday-quote blockquote{font-family:var(--f-body);font-size:.88rem;color:var(--hero-mute)}
+.tday-quote figcaption{color:var(--hero-mute);font-size:.88rem;font-weight:400}
 /* עמוד הבית: כל נושא מתחיל בקו, בלי קופסה */
 .daily{display:grid;margin-bottom:0}
 .daily>*,.daily .tt-home,.daily .myweek{margin:0}
@@ -1481,10 +1484,11 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .home{margin-top:0}
 .home .sec-h{border-top:1px solid var(--line);padding-top:14px;margin-top:0}
 .home .sec-h h2{font-weight:700}
-/* ימי השבוע: טורים עם קו ביניהם */
-.daily .mw-days{gap:0}
-.daily .mw-day{border:0;border-radius:0;padding:2px 14px;background:none}
-.daily .mw-day.is-today{background:none;border:0}
+/* ימי השבוע: שורה לכל יום */
+.daily .mw-days{gap:0;grid-template-columns:minmax(0,1fr)}
+.daily .mw-day{border:0;border-top:1px solid var(--line);border-radius:0;background:none;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px 0}
+.daily .mw-day:first-child{border-top:0;padding-top:2px}
+.daily .mw-day.is-today{background:none;border-width:0}
 .daily .is-today .mw-dn{color:var(--palm)}
 .mw-dn{font-size:.86rem;font-weight:700}
 .mw-t{font-weight:500}
@@ -1499,6 +1503,38 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .pa-day h3{font-size:1rem}
 .daily .pa .pa-day>summary{padding:8px 0}.daily .pa .pa-day>.tt-fb{padding:4px 0 12px}
 .fs{border-radius:8px 8px 0 0}
+/* המערכת היומית: שורה לכל שיעור */
+.daily .pa{position:relative;padding:0;border:0;gap:0}
+.daily .pa .pa-day>summary{padding:14px 0}
+.daily .pa .pa-day>.tt-fb{padding:0 0 18px;gap:8px}
+.day-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.day-ctl .tt-link{min-height:36px}
+.daily .tt-home .tt-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:none}
+.daily .tt-home .tt-list li{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:7px 0;border-top:1px solid var(--line);border-bottom:0}
+.daily .tt-rh{padding-top:4px}
+.daily .tt-rh b{font-size:.98rem;line-height:1.35}
+.daily .tt-rh small{font-size:.8rem;white-space:nowrap}
+.daily .tt-rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:4px 16px}
+.daily .tl{display:flex;flex-wrap:wrap;align-content:start;gap:0 10px;padding:4px 0;margin:0}
+.daily .tl b{flex:1 0 100%}
+.daily .tl[class*="tl-e"],.daily .tl-free{padding:4px 10px}
+.daily li.now .tt-rh b,.daily li.now .tt-rh small{color:var(--palm);font-weight:700}
+.day-side{border-top:1px solid var(--line)}
+.day-side .pa-rows li:first-child{border-top:0}
+.day-side .mw-foot .btn.ghost{border:0;padding:0;min-height:36px;color:var(--palm);text-decoration:underline;text-underline-offset:3px;background:none}
+.day-ctl .ms-seg button{padding-inline:14px}
+.daily .pa .pa-day{border-top:0}
+.daily .pa div.pa-day>.tt-ft{padding:14px 0 10px}
+div.pa-day .day-ctl .tt-link{inset-inline-end:0}
+div.pa-day .day-ctl:has(.ms-seg){inset-inline-end:0}
+.daily .tt-rh small{text-align:right}
+.pa-new{display:grid;gap:10px;justify-items:start;padding:14px 0 26px}
+.pa-new h2{font-size:1.2rem}
+.pa-new p{margin:0;color:var(--muted);max-width:56ch}
+.day-ctl:not(:has(.ms-seg)){display:contents}
+.day-ctl .tt-link{position:absolute;inset-block-start:10px;inset-inline-end:32px}
+@media (min-width:641px){.day-ctl:has(.ms-seg){position:absolute;inset-block-start:14px;inset-inline-end:36px}.day-ctl .ms-seg button{min-height:36px;padding:2px 16px}.day-ctl:has(.ms-seg) .tt-link{position:static}}
+@media (max-width:640px){.tday-quote{display:none!important}}
 /* שוקדים */
 .letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start;font-family:var(--f-body)}
 .mag-lead{border:0;padding:0}
@@ -1524,18 +1560,15 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .guide[open]{border-color:var(--line)}
 .par-in ul.buses{gap:0}
 .par-in ul.buses li{background:none;border-radius:0;border-bottom:1px solid var(--line)}
-.foot{border-top:1px solid var(--line);background:var(--bg)}
+.foot{border-top:1px solid var(--line);background:var(--bg);--hero-ink:var(--ink);--hero-mute:var(--muted);--hero-line:var(--line)}
 .foot-brand b{font-size:1.05rem}
 .contact{font-size:.9rem}
 @media (max-width:640px){
-  .tday{margin-bottom:6px}
-  .tday-in{padding-block:12px 8px;justify-content:start}
+  .tday{margin-bottom:10px}
   .tday-next{font-size:.88rem}
   .emblem{width:38px;height:38px}
   .brand h1{font-size:1.1rem}
-  .daily .mw-day{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
-  .daily .mw-day:first-child{border-top:0;padding-top:2px}
-  .dock{border-top:1px solid var(--line);box-shadow:none}
+  .dock{border-top:1px solid var(--line);box-shadow:none;background:var(--bg)}
   .dock a,.dock button{font-weight:500}
   .dock svg{stroke-width:1.6;width:22px;height:22px}
   .dock a,.dock button{color:var(--muted)}
@@ -1544,15 +1577,12 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 }
 @media (min-width:641px){
   .navbar{background:none}
-  .daily .mw-days{row-gap:14px}
-  .daily .mw-day:first-child{padding-inline-start:0}
-  .daily .mw-day+.mw-day{border-inline-start:1px solid var(--line)}
 }
 @media (min-width:1080px){
   .tday{padding-top:0}
-  .tday-in{grid-template-columns:auto auto;justify-content:space-between;padding-block:26px 14px}
-  .tday-quote{display:flex;align-items:baseline;gap:12px}
-  .daily .mw-days{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+  /* היום ברחב, ולידו מה שקרוב */
+  .home{gap:44px}
+  .daily{grid-template-columns:minmax(0,1fr) 400px;gap:0 44px;align-items:start;margin-bottom:12px}
   /* שוקדים סגור: הכותרת לרוחב העמוד, והתמונות מתחתיה זו לצד זו */
   .home:has(.mag-fold:not([open])){grid-template-columns:minmax(0,1fr)}
   .home:has(.mag-fold:not([open]))>.col:last-child{position:static}
@@ -2856,7 +2886,7 @@ function homeView(){
   right+=news.length?`<div class="news">${news.map(n=>`<div class="news-item"><span class="meta">${fmt(n.date)}</span><span>${esc(n.text)}</span>${S.editing?`<div><button class="btn danger" data-del-news="${n.id}">מחיקה</button></div>`:""}</div>`).join("")}</div>`:(ph.length?"":`<p class="empty">אין עדכונים חדשים.</p>`);
   if(!ph.length) right+=`<div class="empty-box">תמונות מהפעילויות יעלו כאן.</div>`;
   if(S.editing) left+=`<div><a class="btn ghost" href="#shokdim">+ גיליון שוקדים חדש</a></div>`;
-  return todayBoard()+`<div class="daily"><div id="ttHome">${paHome()}</div>${myWeek()}</div><div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+  return todayBoard()+`<div class="daily"><div id="ttHome">${paHome()}</div><div class="day-side"><div id="paSide">${paSide()}</div>${myWeek()}</div></div><div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 
 /* ---------- class placements (grades 7 and 9) ---------- */
@@ -2960,7 +2990,7 @@ function ttRooms(d){
 }
 function ttFresh(){
   if(["tt","subjects"].includes(tab())) return render();
-  const h=document.getElementById("ttHome"); if(h) h.innerHTML=paHome();
+  const h=document.getElementById("ttHome"); if(h) h.innerHTML=paHome(); const sd=document.getElementById("paSide"); if(sd) sd.innerHTML=paSide();
   paLabel(); fsDraw();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
   if(tab()==="me"&&["who","mv"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
@@ -3133,30 +3163,46 @@ function ttNewsCard(id,me){
 }
 function ttSaveMajors(id,list){const a=store.get("ttMajors",{}); a[id]=list; store.set("ttMajors",a)}
 /* עמוד הבית: הלו"ז להיום, למי שבחר כיתה. נסגר ונפתח, והמצב נזכר במכשיר */
-/* עמוד הבית: האזור האישי. מי זה, המערכת של היום, המבחן הקרוב וההסעה. לפני שבחרו: שורה אחת להגדרה */
+/* עמוד הבית, הצד הרחב: המערכת של היום. לפני שבחרו: שורה אחת להגדרה */
 function paHome(){
-  const v=meV(), id=store.get("ttClass",null), set=v&&(id!=null||evGrades().length), b=busHome(), m=busHomeM(), x=set?meExams()[0]:null;
+  const v=meV(), id=store.get("ttClass",null), set=v&&(id!=null||evGrades().length);
+  return `<section class="tt-home pa" aria-label="מערכת יומית">${id!=null?ttToday():`<div class="pa-new"><h2>מערכת יומית</h2><p>${set?"אחרי בחירת כיתה תופיע כאן המערכת של היום.":"אחרי הגדרה קצרה יופיעו כאן השיעורים של היום, השינויים והמבחנים. לתלמידים, למורים ולהורים."}</p><button type="button" class="btn" data-me-open="who">${set?"בחירת כיתה":"הגדרת מערכת אישית"}</button></div>`}</section>`;
+}
+/* עמוד הבית, הצד הצר: המבחן הקרוב וההסעה. מתחתיהם השבוע */
+function paSide(){
+  const set=meV()&&(store.get("ttClass",null)!=null||evGrades().length), b=busHome(), m=busHomeM(), x=set?meExams()[0]:null;
   const row=(t,l,c)=>`<li><button type="button" data-me-open="${t}"><span>${l}</span><b>${c}</b></button></li>`;
   const rows=[x?row("ex","המבחן הקרוב",`${esc(x.title)} · ${inDays(x.date)}${evWho(x)?" · "+esc(evWho(x)):""}`):"", m?row("bus","איסוף בבוקר",`${m.when} ${m.t}`):"", b?row("bus","הסעה הביתה",`${b.when} ${b.times.join(" או ")}`):""].join("");
-  return `<section class="tt-home pa" aria-labelledby="paH"><div class="pa-h"><h2 id="paH">האזור האישי</h2>${set?`<span>${meTtSum()}</span><button type="button" class="tt-link" data-me-open="who">שינוי</button>`:""}</div>
-    ${id!=null?ttSwitch()+ttToday():`<button type="button" class="pa-set" data-me-open="who"><b>${set?"בחירת כיתה":"הגדרת מערכת אישית"}</b><span>${set?"כדי לראות כאן את המערכת של היום":"תלמיד, מורה, מחנך או הורה"}</span></button>`}${rows?`<ul class="pa-rows">${rows}</ul>`:""}</section>`;
+  return rows?`<ul class="pa-rows">${rows}</ul>`:"";
 }
 function ttToday(){
   const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return "";
-  const wrap=(sum,body)=>`<details class="tt-fold pa-day" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h3>מערכת יומית</h3><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
+  /* המערכת גלויה תמיד. רק מערכת של כיתה שלמה בטלפון, שהיא ארוכה, היא כותרת נפתחת */
+  const wrap=(sum,body,long)=>long&&matchMedia("(max-width:640px)").matches?`<details class="tt-fold pa-day" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>מערכת יומית</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`:`<div class="pa-day"><div class="tt-ft"><h2>מערכת יומית</h2><small>${sum}</small></div><div class="tt-fb">${body}</div></div>`;
   if(!TT) return wrap("טוען…","");
   const c=ttCls(id); if(!c) return "";
-  const me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
-  const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=ttCell(items,me,id,d,h); if(v.length) at[h]=v;}
-  const hs=ttHours().filter(h=>at[h]), all=hs.flatMap(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||["fill","exam","room","sub"].includes(x.k)));
+  const me=ttMine(id), now=new Date(), hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const dayOf=n=>{
+    const dt=new Date(today); dt.setDate(today.getDate()+n);
+    const t=iso(dt), wd=dt.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t), at={};
+    for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=ttCell(items,me,id,d,h); if(v.length) at[h]=v;}
+    const hs=ttHours().filter(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||["fill","exam","room","sub"].includes(x.k)));
+    return {n,dt,wd,D,at,hs,study,end:study.length?TT.hours[study[study.length-1]][1]:""};
+  };
+  /* אין שיעורים היום, או שהם כבר נגמרו: מציגים את יום הלימודים הבא */
+  let day=dayOf(0);
+  if(!day.study.length||day.end<=hm) for(let n=1;n<8;n++){const x=dayOf(n); if(x.study.length){day=x;break}}
+  const {wd,D,at,hs,study}=day, all=hs.flatMap(h=>at[h]), isNow=h=>day.n===0&&TT.hours[h][0]<=hm&&hm<TT.hours[h][1];
+  const dn=(day.n===0?"היום, ":day.n===1?"מחר, ":"")+`יום ${WD[wd]} ${day.dt.getDate()}.${day.dt.getMonth()+1}`;
   const ch=hs.filter(h=>at[h].some(x=>["fill","free","room","sub","away"].includes(x.k))).length;
   const chg=ttChanges(id,me), nk=ttNewKeys(id), nn=chg.filter(z=>z.keys.some(k=>nk.has(k))).length;
-  const bits=[me.whole&&!me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
+  const bits=[dn,me.whole||me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
   if(meRole()==="p"&&meKids().length>1) bits.unshift(esc(kidName(meKids()[kidAt()],kidAt())));
-  return wrap(bits.join(" · "),`${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
+  return wrap(bits.join(" · "),`<div class="day-ctl">${ttSwitch()}<button type="button" class="tt-link" data-me-open="who">שינוי</button></div>
+    ${hs.length?`<ol class="tt-list">${hs.map(h=>`<li${isNow(h)?' class="now" aria-current="time"':""}><div class="tt-rh"><b>${h===10?"מוקדם":h}</b><small dir="ltr">${TT.hours[h][0]}–${TT.hours[h][1]}</small></div><div class="tt-rc">${at[h].map(x=>ttItem(x,id,wd,h)).join("")}</div></li>`).join("")}</ol>`:""}
     ${me.filter||me.whole?"":`<p class="nt-hint">מוצגים כל שיעורי ${esc(c.name)}. אחרי בחירת קבוצות יופיעו כאן רק השיעורים שלך.</p>`}
     <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת קבוצות"}</a>
-    ${chg.length?`<a class="tt-link" href="#tt" data-tt-gonews>לכל השינויים הקרובים (${chg.length})</a>`:""}`);
+    ${chg.length?`<a class="tt-link" href="#tt" data-tt-gonews>לכל השינויים הקרובים (${chg.length})</a>`:""}`,all.length>18);
 }
 const ttHl=h=>`<b>${h===10?"מוקדם":h}</b><small>${TT.hours[h][0]}<br>${TT.hours[h][1]}</small>`;
 const ttList=(hs,f)=>`<ol class="tt-list">${hs.map(h=>`<li><div class="tt-rh">${ttHl(h)}</div><div class="tt-rc">${f(h)}</div></li>`).join("")}</ol>`;
@@ -3804,7 +3850,7 @@ function todayBoard(){
   return `<section class="tday" aria-label="היום">
     <div class="tday-in">
       <div>${next}</div>
-      ${V.text?`<figure class="tday-quote"><blockquote>${esc(V.text)}</blockquote>${V.by?`<figcaption>${esc(V.by)}</figcaption>`:""}</figure>`:""}
+      ${V.text?`<figure class="tday-quote"><blockquote>${esc(V.text)}</blockquote>${V.by?`<figcaption>– ${esc(V.by)}</figcaption>`:""}</figure>`:""}
     </div>
     <svg class="tday-wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16 C150 2 300 30 450 16 S750 2 900 16 S1100 30 1200 14 V30 H0Z" fill="var(--bg)"/></svg>
   </section>`;
@@ -3819,7 +3865,7 @@ function proApply(){
   if(PRO.fs) h.dataset.fs=PRO.fs; else delete h.dataset.fs;
   if(PRO.contrast) h.dataset.contrast="high"; else delete h.dataset.contrast;
   if(PRO.motion) delete h.dataset.motion; else { h.dataset.motion="off"; SL.paused=true; }
-  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=dark?"#12171b":"#ffffff";
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=dark?"#1a2f3c":"#24506b";
 }
 if(darkMq&&darkMq.addEventListener) darkMq.addEventListener("change",proApply);
 proApply();
