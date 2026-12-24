@@ -696,6 +696,9 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .mz table.bus{max-width:520px}
 .mz-qr{width:min(100%,280px);aspect-ratio:1;margin:4px 0 12px;border-radius:10px;overflow:hidden;background:#fff}
 .mz-qr svg{display:block;width:100%;height:100%}
+.mv-steps{margin:0 0 12px;padding-inline-start:22px;display:grid;gap:6px;line-height:1.5}
+.mv-none{margin:0}
+.mv-has{color:var(--water);text-decoration:underline;text-underline-offset:3px}
 .mz-paste{display:flex;gap:8px}.mz-paste input{flex:1;min-width:0;max-width:420px}
 .mz-mvsum{margin:0 0 8px;font-weight:700;font-size:1.1rem}
 @media (min-width:761px){
@@ -2230,12 +2233,14 @@ function mvSum(d){
 function mvBody(){
   if(S.mvIn) return `<div class="nt-sec"><h4>העברה למכשיר הזה</h4><p class="mz-mvsum">${esc(mvSum(S.mvIn))}</p><p class="nt-hint">${meRole()?"זה יחליף את מה שכבר הוגדר באזור האישי במכשיר הזה. ":""}התראות מפעילים בכל מכשיר בנפרד.</p></div>
     <div class="nt-acts"><button type="button" class="btn" data-mv-yes>העברה</button><button type="button" class="btn ghost" data-mv-no>ביטול</button></div>`;
-  const out=meRole()?`<div class="nt-sec"><h4>מהמכשיר הזה למכשיר אחר</h4><p class="nt-hint">סורקים את הקוד במצלמה של הטלפון, או שולחים לעצמכם את הקישור ופותחים אותו במכשיר השני.</p>
+  const steps=a=>`<ol class="mv-steps">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`, touch=matchMedia("(pointer:coarse)").matches;
+  const paste=open=>`<details class="ms-more" ${open?"open":""}><summary><b class="mv-has">יש לי קישור</b></summary><div class="mz-paste"><input id="mvCode" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://" aria-label="הקישור מהמכשיר השני"><button type="button" class="btn ghost" data-mv-paste>המשך</button></div><p class="nt-err" id="mvErr" role="alert"></p>${touch?`<p class="nt-hint">באפליקציה שמותקנת באייפון מעבירים כך, כי סריקה נפתחת שם בדפדפן.</p>`:""}</details>`;
+  if(!meRole()) return `<p class="mv-none">במכשיר הזה עוד לא נבחרה תצוגה, ולכן אין מה להעביר ממנו. <button type="button" class="tt-link" data-me-topic="who">בחירת תצוגה</button></p>
+    <div class="nt-sec"><h4>העברה לכאן ממכשיר שכבר הוגדר</h4>${steps(["במכשיר השני פותחים את האזור האישי, ובו \"העברה למכשיר אחר\".",touch?"סורקים במצלמה של המכשיר הזה את הקוד שמופיע שם.":"מעתיקים שם את הקישור, ושולחים אותו לעצמכם.",touch?"לוחצים \"העברה\".":"מדביקים את הקישור כאן."])}</div>${paste(!touch)}`;
+  return `<div class="nt-sec">${steps(["סורקים את הקוד במצלמה של המכשיר השני.","באתר שנפתח שם לוחצים \"העברה\"."])}
       <div class="mz-qr" id="mvQr" role="img" aria-label="קוד לסריקה שמעביר את הבחירות"></div>
-      <div class="nt-acts"><button type="button" class="btn" data-mv-copy>העתקת הקישור</button>${navigator.share?`<button type="button" class="btn ghost" data-mv-share>שליחת הקישור</button>`:""}</div>
-      <p class="nt-hint">הקישור כולל את מה שבחרת כאן${meRole()==="p"?", גם את שמות הילדים":meRole()==="t"?", גם את השם שלך":""}. כדאי לשלוח אותו רק לעצמך.</p></div>`:"";
-  return `${out}<div class="nt-sec"><h4><label for="mvCode">${out?"ממכשיר אחר למכשיר הזה":"ממכשיר אחר למכשיר הזה"}</label></h4><p class="nt-hint">${out?"":"במכשיר השני נכנסים לכאן ומעתיקים את הקישור. "}מדביקים כאן את הקישור. כך עושים גם באפליקציה שמותקנת באייפון, כי סריקה נפתחת שם בדפדפן.</p>
-    <div class="mz-paste"><input id="mvCode" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://"><button type="button" class="btn ghost" data-mv-paste>המשך</button></div><p class="nt-err" id="mvErr" role="alert"></p></div>`;
+      <p class="nt-hint">אפשר גם לשלוח קישור במקום לסרוק. הקישור כולל את הבחירות${meRole()==="p"?" ואת שמות הילדים":meRole()==="t"?" ואת השם שלך":""}, ולכן כדאי לשלוח אותו רק לעצמך.</p>
+      <div class="nt-acts"><button type="button" class="btn ghost" data-mv-copy>העתקת הקישור</button>${navigator.share?`<button type="button" class="btn ghost" data-mv-share>שליחת הקישור</button>`:""}</div></div>${paste(false)}`;
 }
 let mvUrl="", mvLib=null;
 async function mountMove(){
