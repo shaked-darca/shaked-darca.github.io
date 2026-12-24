@@ -1557,8 +1557,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
       <a href="#students" data-area="students">אירועים שכבתיים</a>
       <a href="#tt" data-area="tt">מערכת שעות</a>
       <a href="#staff" data-area="staff">צוות</a>
-      <a href="#links" data-area="links">קישורים</a>
-      <a href="#guides" data-area="guides">מדריכים</a>
+      <a href="#links" data-area="links">קישורים ומדריכים</a>
       <a href="#parents" data-area="parents">להורים</a>
       <a href="#contacts" data-area="contacts">צור קשר</a>
     </nav>
@@ -1656,8 +1655,8 @@ const VIEWS = {
   home:{area:"home"}, shokdim:{area:"home",label:"שוקדים"}, gallery:{area:"home",label:"תמונות"},
   students:{area:"students",label:"לוח שנה"}, placements:{area:"students",label:"שיבוצי כיתות"}, forms:{area:"students",label:"טפסים"},
   staff:{area:"staff",label:"הזמנת מחשבים"}, computers:{area:"staff",label:"הזמנת מחשבים"},
-  links:{area:"links",label:"קישורים חשובים"}, me:{area:"me",label:"האזור האישי"},
-  guides:{area:"guides",label:"מדריכים"},
+  links:{area:"links",label:"קישורים ומדריכים"}, me:{area:"me",label:"האזור האישי"},
+  guides:{area:"links",label:"קישורים ומדריכים"}, /* old #guides links open the joined page */
   parents:{area:"parents",label:"מידע להורים"},
   tt:{area:"tt",label:"מערכת שעות"}, subjects:{area:"tt",label:"מקצועות"},
   contacts:{area:"contacts",label:"צור קשר"}
@@ -2847,9 +2846,9 @@ function linksView(){
     <p>${c.text}</p>
     ${c.web?a(c.web[0],`<span>${c.web[1]}</span>${LI.out}`,"btn lmain"):""}
     <div class="lstores">${stores(c.ios,c.android)}</div></section>`).join("");
-  return `<div class="masthead"><h2>קישורים חשובים</h2><p>המערכות שמשתמשים בהן ביום-יום</p></div>
+  return `<div class="masthead"><h2>קישורים ומדריכים</h2><p>המערכות שמשתמשים בהן ביום-יום, ואיך משתמשים בהן</p></div>
   <div class="links"><div class="lcards">${cards}</div>
-  <section class="lhelp"><div class="lhelp-h"><span class="lico">${LI.help}</span><div><h3>לא מצליחים להיכנס?</h3><p>מדריכים קצרים, צעד אחר צעד</p></div></div>
+  <section class="lhelp" id="guides-sec"><div class="lhelp-h"><span class="lico">${LI.help}</span><div><h3>לא מצליחים להיכנס?</h3><p>מדריכים קצרים, צעד אחר צעד</p></div></div>
   <div class="guides">${guidesHtml()}</div></section>
   <section class="lhelp"><div class="lhelp-h"><span class="lico t-ms">${LI.grades}</span><div><h3>מדריכים למשו״ב</h3><p>אישור טיול, הצדקת היעדרות ועוד</p></div></div>
   <div class="guides">${mashovGuidesHtml()}</div></section></div>`;
@@ -3316,10 +3315,6 @@ function contactsView(){
 }
 /* link from another page straight to an open guide */
 document.addEventListener("click",ev=>{const a=ev.target.closest("[data-guide]");if(!a)return;ev.preventDefault();location.hash="guides";setTimeout(()=>{const el=document.getElementById(a.dataset.guide);if(!el)return;el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"})},60)});
-function guidesView(){
-  return `<div class="masthead"><h2>מדריכים</h2><p>לוחצים על מדריך כדי לפתוח אותו</p></div><div class="guides">${guidesHtml()}</div>
-  <h3 class="guides-h">משו״ב</h3><div class="guides">${mashovGuidesHtml()}</div>`;
-}
 /* Mashov how-to guides, based on Mashov's own help center (mashovhelp.zendesk.com) */
 function mashovGuidesHtml(){
   const src=u=>`<p class="legend">מקור: <a href="https://mashovhelp.zendesk.com/hc/he/articles/${u}" target="_blank" rel="noopener">מרכז העזרה של משו״ב</a></p>`;
@@ -3486,8 +3481,9 @@ function render(){
   const note = DATA.sample?`<div class="sample-note"><b>תוכן לדוגמה.</b> השוקדים והעדכונים כאן להמחשה עד שיוזן התוכן האמיתי. האירועים בלוח השנה אמיתיים.</div>`:"";
   closeMenu();
   const sub = SUB[area].length?`<p class="crumb">${AREA_NAME[area]} · <b>${t==="students"?(S.type==="staff"?"צוות · כל האירועים":gAll()?"לוח כללי":esc(gradesLabel())):VIEWS[t].label}</b></p>`:"";
-  const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:guidesView,parents:parentsView,contacts:contactsView,me:meView,tt:ttView,subjects:subjectsView}[t]();
+  const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:linksView,parents:parentsView,contacts:contactsView,me:meView,tt:ttView,subjects:subjectsView}[t]();
   $("#view").innerHTML = `<div class="view">${note}${body}</div>`;
+  if(t==="guides") setTimeout(()=>{const g=document.getElementById("guides-sec"); if(g) g.scrollIntoView({block:"start"})},0);
   if(t==="me"){mountNotify(document.getElementById("ntHost"));mountMove()} else ntDraft=null;
   $("#editbar").innerHTML = S.editing?`<div class="edit-bar"><b>מצב עריכה</b><span>${S.dirty?"יש שינויים שעוד לא פורסמו":"כל השינויים פורסמו"}</span><span class="spacer"></span>${DATA.sample?`<button class="btn" data-clear-sample>הסרת התוכן לדוגמה</button>`:""}<button class="btn" data-publish ${S.dirty?"":"disabled"}>פרסום השינויים</button><span class="msg" id="pubMsg" role="status" style="color:inherit"></span></div>`:"";
   $("#editToggle").textContent = S.editing?"סיום עריכה":"מצב עריכה";
@@ -3770,7 +3766,7 @@ const ICO={
   parents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg>',
   contacts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 };
-const MORE=[["links","קישורים"],["me","האזור האישי"],["shokdim","שוקדים"],["gallery","תמונות"],["guides","מדריכים"],["contacts","צור קשר"]];
+const MORE=[["links","קישורים ומדריכים"],["me","האזור האישי"],["shokdim","שוקדים"],["gallery","תמונות"],["contacts","צור קשר"]];
 let sheet=null;
 function sheetHtml(){
   const seg=(key,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-pro-${key}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</span>`;
