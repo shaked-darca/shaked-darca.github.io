@@ -2419,7 +2419,7 @@ const ttCls=id=>TT&&TT.classes.find(c=>c.id===id);
 /* מגמות (י׳–י״ב). בשחף אין שדה "מגמה": זוהו לפי מקצועות שיושבים באותן משבצות, ואושרו עם מנהל האתר (דצמבר 2026).
    main = מגמה ראשונה, בוחרים אחת. second = מגמה שנייה, בנוסף */
 const TT_MAJORS=[["ביולוגיה",/^ביולוגיה/],["פיזיקה",/^פי[סז]יקה/],["מדעי המחשב",/^מדעי המחשב/],
-  ["מכניקה ומיכון",/מכניקה|הידראוליקה|מערכות רכב|מיכון|טרקטור/],["עיצוב טכנולוגי",/עיצוב/],["אמנות",/ציור|תולדות האמנות|גמר אומנות/],
+  ["מכניקה ומיכון",/מכניקה|הידראוליקה|מערכות רכב|מיכון|טרקטור|^אוטומציה|^שרטוט/],["עיצוב טכנולוגי",/עיצוב/],["אמנות",/ציור|תולדות האמנות|גמר אומנות/],
   ["מוסיקה",/מוסיקה|מוזיקה/],["תאטרון",/תאטרון/],["לימודי ארץ ישראל",/^לאי/],["מדעי החברה",/סוציולוגיה|פסיכולוגיה|^מדח/],
   ["היסטוריה וספרות מורחב",/^(הי?סטוריה|ספרות) מורחב/],["דיפלומטיה",/^דיפלומטיה/,"second"]];
 /* מגמות ראשיות שאפשר ללמוד יחד */
@@ -2429,12 +2429,24 @@ const TT_SECOND=TT_MAJORS.filter(m=>m[2]).map(m=>m[0]);
 const ttMajorOf=(s,grade)=>["י","יא","יב"].includes(grade)?(TT_MAJORS.find(m=>m[1].test(ttNorm(s)))||[null])[0]:null;
 /* מקצועות שבהם לומדים בקבוצה אחת. כל השאר מופיע תחת "עוד שיעורים" */
 const TT_CORE=/^(מתמטיקה|אנגלית|עברית|תנך|תורה שבעפ|היסטוריה|ספרות|אזרחות|חינוך גופני|חינוך ואמונה|מדעים)$/;
+/* קבוצות מיוחדות: חלק מהתלמידים יוצאים אליהן בזמן שיעור רגיל של הכיתה. לכן השיעור הרגיל נשאר של כולם,
+   ומי שסימן קבוצה מיוחדת רואה בשעה הזו אותה במקומו */
+const TT_SPECIAL=/עזריאלי|(^| )אלה$|^מצויי?נות|^דוברי אנגלית|עולים|^אמהרית|^שילוב$|^העצמה|^שחמט|^בעלי חיים|^אופניים|^מרחב פתוח|נבחרת|^הרכב מסלול מוסיקה/;
+const ttSpecial=s=>TT_SPECIAL.test(ttNorm(s));
+/* המסלולים של שכבה ט׳ (יום שלישי) */
+const TT_TRACK=/^(אומנות|ארץ ישראל|חוקי המשחק|חקלאות|מזרחנות|מסלול|מקפצה|תאטרון|תקשורת|הרכב מסלול|תיאוריה מסלול)/;
+/* "ב׳ 1–2, ד׳ 3" */
+function ttWhen(x){
+  const hs=ttHours(), by={}; x.slots.forEach(q=>{const [d,h]=q.split("_").map(Number); (by[d]=by[d]||[]).push(hs.indexOf(h))});
+  return Object.keys(by).sort().map(d=>{const r=[]; by[d].sort((a,b)=>a-b).forEach(i=>{const l=r[r.length-1]; l&&l[1]===i-1?l[1]=i:r.push([i,i])});
+    const nm=i=>hs[i]===10?"מוקדם":hs[i]; return "אבגדהו"[d]+"׳ "+r.map(([a,b])=>a===b?nm(a):nm(a)+"–"+nm(b)).join(", ")}).join(" · ");
+}
 /* קבוצות של כיתה: "ליבה" = שיעור שתמיד לבד בשעה שלו. השאר הקבצות ומגמות שהתלמיד בוחר */
 function ttGroups(id){
   const g={}, grade=(ttCls(id)||{}).grade;
   for(const [d,h,items] of TT.regular[id]||[]){
-    const ls=items.filter(x=>x.s&&!x.k);
-    for(const l of ls){const k=ttKey(l); const o=g[k]||(g[k]={k,s:l.s,t:l.t||"",n:0,multi:0,slots:new Set(),major:ttMajorOf(l.s,grade)}); o.n++; o.slots.add(d+"_"+h); if(ls.length>1)o.multi++;}
+    const ls=items.filter(x=>x.s&&!x.k), reg=ls.filter(x=>!ttSpecial(x.s)).length;
+    for(const l of ls){const k=ttKey(l); const o=g[k]||(g[k]={k,s:l.s,t:l.t||"",n:0,multi:0,slots:new Set(),major:ttMajorOf(l.s,grade),special:ttSpecial(l.s)}); o.n++; o.slots.add(d+"_"+h); if(o.special||reg>1)o.multi++;}
   }
   return Object.values(g);
 }
@@ -2451,8 +2463,8 @@ function ttMine(id){
   all.filter(x=>x.major&&majors.includes(x.major)&&!off.has(x.k)).forEach(x=>keys.add(x.k));
   const teachers=new Set(all.filter(x=>keys.has(x.k)).map(x=>x.t).filter(Boolean));
   const whole=store.get("ttWhole",false); /* מחנכים: כל שיעורי הכיתה, בלי הקבצות */
-  const n=(picked||[]).length+majors.length;
-  return {all,elect,picked,majors,off,keys,teachers,whole,n,filter:!whole&&(n>0||!elect.length)};
+  const n=(picked||[]).length+majors.length, special=new Set(all.filter(x=>x.special&&keys.has(x.k)).map(x=>x.k));
+  return {all,special,elect,picked,majors,off,keys,teachers,whole,n,filter:!whole&&(n>0||!elect.length)};
 }
 /* השיעור הקבוע שהוחלף, כדי שמילוי מקום יראה גם את שם המקצוע */
 const ttOrig=(id,d,h,t)=>((TT.regular[id]||[]).find(c=>c[0]===d&&c[1]===h)||[0,0,[]])[2].filter(l=>l.t===t);
@@ -2462,6 +2474,12 @@ function ttShow(item,me,id,d,h){
   if(item.k==="free") return me.keys.has(ttKey(item));
   if(item.k==="fill"){const o=ttOrig(id,d,h,item.t); return o.length?o.some(l=>me.keys.has(ttKey(l))):me.teachers.has(item.t)}
   return !item.t||me.teachers.has(item.t);
+}
+/* מה שהתלמיד רואה בשעה אחת. קבוצה מיוחדת שמתקיימת מחליפה את השיעור הרגיל, ואם היא בוטלה חוזרים אליו */
+function ttCell(items,me,id,d,h){
+  const v=items.filter(x=>ttShow(x,me,id,d,h)); if(!me.filter||!me.special.size) return v;
+  const lesson=x=>!x.k||x.k==="fill"||x.k==="free", mine=x=>x.k==="fill"?ttOrig(id,d,h,x.t).some(l=>me.special.has(ttKey(l))):lesson(x)&&me.special.has(ttKey(x));
+  return v.some(x=>x.k!=="free"&&mine(x))?v.filter(x=>!lesson(x)||mine(x)):v;
 }
 const ttHref=s=>"#subjects/"+encodeURIComponent(ttBase(s));
 function ttItem(x,id,d,h){
@@ -2482,7 +2500,7 @@ const GN=g=>g.length>1?g[0]+"״"+g[1]:g+"׳";
 /* ההגדרה האישית: כותרת שנפתחת ונסגרת. פתוחה לבד רק עד שבוחרים */
 function ttSetup(c,me){
   const pick=!c||S.ttChange, open=S.ttOpen??(!c||(!!me.elect.length&&!me.picked&&!me.whole));
-  const np=me&&me.picked?me.picked.length:0;
+  const np=me&&me.picked?me.elect.filter(x=>me.picked.includes(x.k)).length:0;
   const mine=!me?"":[...me.majors.map(m=>"מגמת "+esc(m)),np?(np===1?"קבוצה אחת":np+" קבוצות"):""].filter(Boolean).join(" · ")||"עוד לא נבחרו קבוצות";
   const sum=!c?"בוחרים כיתה וקבוצות פעם אחת":`${esc(c.name)} ${esc(c.teacher)}${me.whole?" · מערכת כיתתית":me.elect.length?" · "+mine:""}`;
   return `<details class="tt-fold" ${open?"open":""}><summary data-tt-fold><span class="tt-ft"><b>הגדרת המערכת האישית</b><small>${sum}</small></span></summary>
@@ -2500,12 +2518,12 @@ function ttChanges(id,me){
   const t=iso(today), hs=ttHours(), out=[];
   for(const w of TT.weeks[id]||[]) for(const D of w.days) if(D.d&&D.d>=t){
     const day=[]; 
-    for(const h of hs) for(const x of (w.cells.find(c=>c[0]===D.day&&c[1]===h)||[0,0,[]])[2]){
-      if(!x.k||x.k==="exam"||(me&&!ttShow(x,me,id,D.day,h))) continue;
+    for(const h of hs) {const cell=(w.cells.find(c=>c[0]===D.day&&c[1]===h)||[0,0,[]])[2]; for(const x of me?ttCell(cell,me,id,D.day,h):cell){
+      if(!x.k||x.k==="exam") continue;
       const o=x.k==="fill"?(ttOrig(id,D.day,h,x.t)[0]||{}).s||"":"", sig=[x.k,x.s||"",x.t||"",x.x||"",o].join("|"), key=D.d+"|"+h+"|"+sig;
       const prev=day.find(z=>z.sig===sig&&hs.indexOf(z.to)===hs.indexOf(h)-1);
       if(prev){prev.to=h;prev.keys.push(key)} else day.push({d:D.d,day:D.day,from:h,to:h,x,sig,keys:[key]});
-    }
+    }}
     out.push(...day);
   }
   return out;
@@ -2541,7 +2559,7 @@ function ttToday(){
   if(!TT) return wrap("טוען…","");
   const c=ttCls(id); if(!c) return busStrip();
   const bus=busBack(), me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
-  const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=items.filter(x=>ttShow(x,me,id,d,h)); if(v.length) at[h]=v;}
+  const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=ttCell(items,me,id,d,h); if(v.length) at[h]=v;}
   const hs=ttHours().filter(h=>at[h]), all=hs.flatMap(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||x.k==="fill"||x.k==="exam"));
   const ch=hs.filter(h=>at[h].some(x=>x.k==="fill"||x.k==="free")).length;
   const chg=ttChanges(id,me), nk=ttNewKeys(id), nn=chg.filter(z=>z.keys.some(k=>nk.has(k))).length;
@@ -2568,10 +2586,13 @@ function ttGroupsCard(id,me){
   if(main.length) h+=sec("המגמה שלי","בוחרים מגמה אחת, וכל השיעורים שלה נכנסים למערכת."+TT_PAIRS.filter(p=>p.every(m=>main.includes(m))).map(p=>` אפשר לבחור יחד ${p.map(esc).join(" ו")}.`).join(""),`<div class="tt-opts major">${main.map(mbtn).join("")}</div>${par(main)}`);
   if(second.length) h+=sec("מגמה שנייה","רק למי שלומד גם אותה.",`<div class="tt-opts major">${second.map(mbtn).join("")}</div>${par(second)}`);
   /* מקצועות חובה: קבוצה אחת מכל מקצוע. השאר: כל מה ששייך לי */
-  const by={}; me.elect.filter(x=>!x.major).forEach(x=>(by[ttBase(x.s)]=by[ttBase(x.s)]||[]).push(x));
+  const other=me.elect.filter(x=>!x.major), track=(ttCls(id)||{}).grade==="ט"?other.filter(x=>TT_TRACK.test(ttNorm(x.s))):[], special=other.filter(x=>x.special&&!track.includes(x));
+  const by={}; other.filter(x=>!x.special&&!track.includes(x)).forEach(x=>(by[ttBase(x.s)]=by[ttBase(x.s)]||[]).push(x));
   const core=Object.keys(by).filter(b=>TT_CORE.test(ttNorm(b))).sort(he), rest=Object.keys(by).filter(b=>!core.includes(b)).flatMap(b=>by[b]).sort(bySub);
-  const opts=l=>`<div class="tt-opts wide">${l.map(x=>btn("group",x.k,sel.has(x.k),x.s,x.t)).join("")}</div>`;
+  const opts=(l,when)=>`<div class="tt-opts wide">${l.map(x=>btn("group",x.k,sel.has(x.k),x.s,[x.t,when?ttWhen(x):""].filter(Boolean).join(" · "))).join("")}</div>`;
   core.forEach(b=>{h+=sec(esc(b),"",opts(by[b].sort(bySub)))});
+  if(track.length) h+=sec("מסלולים","מסמנים את המסלולים שלך.",opts(track.sort(bySub),true));
+  if(special.length) h+=sec("קבוצות מיוחדות","רק למי שלומד בהן. בשעה של הקבוצה היא תופיע במקום השיעור הרגיל.",opts(special.sort(bySub),true));
   if(rest.length) h+=sec("עוד שיעורים","מסמנים כל מה ששייך לך.",opts(rest));
   return `<div class="tt-step tt-groups"><div><h3>מה לומדים?</h3><p class="nt-hint">${core.length?"בכל מקצוע מסמנים את הקבוצה שלך. ":""}במערכת יופיעו רק השיעורים שלך.</p></div>${h}</div>`;
 }
@@ -2595,7 +2616,7 @@ function ttView(){
   const me=ttMine(id), who=ttSetup(c,me)+(me.filter||me.whole?"":`<p class="tt-note">מוצגים כל שיעורי הכיתה. אחרי בחירת קבוצות יופיעו רק השיעורים שלך.</p>`);
   const weeks=TT.weeks[id]||[], wk0=ttWeekNow(weeks), wk=S.ttWeek??wk0, W=weeks[wk], regular=wk===2||!W;
   const cells=regular?(TT.regular[id]||[]):W.cells, at={};
-  for(const [d,h,items] of cells) at[d+"_"+h]=items.filter(x=>ttShow(x,me,id,d,h));
+  for(const [d,h,items] of cells) at[d+"_"+h]=ttCell(items,me,id,d,h);
   const get=(d,h)=>at[d+"_"+h]||[], nowIso=iso(today);
   const days=(regular?[0,1,2,3,4,5].map(i=>({day:i})):W.days.map(x=>({day:x.day,h:x.h,iso:x.d,dt:x.d?pd(x.d):null}))).map(d=>Object.assign(d,{date:d.dt?`${d.dt.getDate()}.${d.dt.getMonth()+1}`:""}));
   const used=ttHours().filter(h=>days.some(d=>get(d.day,h).length));
