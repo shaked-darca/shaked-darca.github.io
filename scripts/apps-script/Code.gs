@@ -634,12 +634,12 @@ const SHAHAF = "https://shakeds.shahaf.site/";
 // סוף כל שיעור, כדי לא לשלוח על שיעור שכבר נגמר (10 = "מוקדם")
 const LESSON_END = { 10: "08:25", 0: "09:10", 1: "10:00", 2: "10:45", 3: "11:40", 4: "12:20", 5: "13:20", 6: "14:15", 7: "14:55", 8: "15:40", 9: "16:25" };
 
-// הבחירה שהאתר שולח: {m:"שם מורה"} או {c:כיתה, w:1} (כל הכיתה) או {c:כיתה, t:{"שם מורה":["13","14"]}} (יום+שיעור)
+// הבחירה שהאתר שולח: {m:"שם מורה"}, {m:"שם מורה", c:כיתה, w:1} (מחנכים שהם גם מורים מקצועיים), או {c:כיתה, w:1} (כל הכיתה) או {c:כיתה, t:{"שם מורה":["13","14"]}} (יום+שיעור)
 function ttSub_(q) {
   if (!q || typeof q !== "object") return null;
-  if (q.m) { const m = clean_(q.m, 60); return m ? { m: m } : null; }
-  const c = Number(q.c);
-  if (!(c > 0 && c < 1000 && c === Math.floor(c))) return null;
+  const c = Number(q.c), okC = c > 0 && c < 1000 && c === Math.floor(c);
+  if (q.m) { const m = clean_(q.m, 60); return !m ? null : okC ? { m: m, c: c, w: 1 } : { m: m }; }
+  if (!okC) return null;
   if (q.w) return { c: c, w: 1 };
   const t = {};
   Object.keys(q.t || {}).slice(0, 60).forEach(k => {
@@ -729,14 +729,14 @@ function ttFor_(s, list) {
   const got = {};
   list.forEach(x => {
     let text;
-    if (s.m) {
+    if (s.m && (x.sub === s.m || x.t === s.m)) {
       if (x.sub === s.m) text = "מילוי מקום שלך במקום " + x.t + (x.r ? ", " + x.r : "");
-      else if (x.t !== s.m) return;
       else text = x.k === "fill" ? "בשיעור שלך מילוי מקום: " + x.sub : x.k === "room" ? "השיעור שלך עובר ל" + x.r : "בשיעור שלך: " + x.x;
     } else {
-      if (x.id !== s.c) return;
+      if (!s.c || x.id !== s.c) return;
       if (!s.w) { const slot = new Date(x.d + "T12:00:00Z").getUTCDay() + "" + x.h; if ((((s.t || {})[x.t]) || []).indexOf(slot) < 0) return; }
       text = x.k === "fill" ? x.t + ", מילוי מקום: " + x.sub + (x.r ? ", " + x.r : "") : x.k === "room" ? x.t + ", שינוי חדר: " + x.r : x.t + ", " + x.x;
+      if (s.m) text = x.cls + ": " + text;      // כיתת החינוך, לצד השיעורים של המורה
     }
     const k = x.d + "|" + text + "|" + x.h;
     if (!got[k]) got[k] = { d: x.d, h: x.h, text: text };
