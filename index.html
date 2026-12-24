@@ -2422,7 +2422,7 @@ function jbPct(T,f,age){
   const h=f<=full?t[f-T.from]:base+f-full; /* מעל משרה מלאה מתווספות שעות פרונטליות בלבד */
   return {p:h/base*100,h};
 }
-const jbGet=()=>Object.assign({age:0,mom:false,pray:false,o:0,z:0,name:""},store.get("job",null)||{});
+const jbGet=()=>Object.assign({age:0,mom:false,o:0,z:0,name:""},store.get("job",null)||{});
 const jbSet=x=>store.set("job",Object.assign(jbGet(),x));
 const jbWords=s=>ttNorm(s).split(/[\s-]+/).filter(Boolean);
 /* השם בחשבון הוא "פרטי משפחה" ובשחף "משפחה פרטי" */
@@ -2434,12 +2434,11 @@ function jbFind(){
   const near=all.filter(t=>jbWords(t).some(w=>w.length>1&&mine.includes(w)));
   return {list:near.length?near:all};
 }
-/* כל משבצת נספרת פעם אחת, גם כשהשיעור רשום לכמה כיתות. משבצת שמשותפת לחטיבה ולתיכון הולכת לצד שבו רוב הכיתות */
-function jbCount(name,pray){
-  ttTeacher("m:"+name); const r={o:0,z:0,pray:0,mix:0,list:{}};
+/* כל משבצת נספרת פעם אחת, גם כשהשיעור רשום לכמה כיתות. משבצת שמשותפת לחטיבה ולתיכון הולכת לצד שבו רוב הכיתות. תפילה אף פעם לא נספרת */
+function jbCount(name){
+  ttTeacher("m:"+name); const r={o:0,z:0,mix:0,list:{}};
   for(const [,,items] of TT.regular["m:"+name]||[]){
-    const real=items.filter(x=>ttNorm(x.s)!=="תפילה"), use=real.length?real:items;
-    if(!real.length){r.pray++; if(!pray) continue}
+    const use=items.filter(x=>ttNorm(x.s)!=="תפילה"); if(!use.length) continue;
     const cls=[...new Set(use.flatMap(x=>x.t.split(", ")))], low=cls.filter(c=>/^[זחט]-/.test(c)).length, k=low>cls.length-low?"o":"z";
     if(low&&low<cls.length) r.mix++;
     r[k]++;
@@ -2450,7 +2449,7 @@ function jbCount(name,pray){
 }
 function jbCalc(){
   const f=jbFind(); if(!f.name) return {...f};
-  const s=jbGet(), c=jbCount(f.name,s.pray), fo=Math.max(0,c.o+s.o), fz=Math.max(0,c.z+s.z);
+  const s=jbGet(), c=jbCount(f.name), fo=Math.max(0,c.o+s.o), fz=Math.max(0,c.z+s.z);
   let O=jbPct(JB_O,fo,s.age), Z=jbPct(JB_Z,fz,s.age), mom="";
   if(s.mom){
     if(fo&&fz) mom="התוספת למורה אם לא חושבה, כי היא תלויה באופן ההעסקה בשתי החטיבות. כדאי לבדוק אותה עם המזכירות.";
@@ -2469,7 +2468,7 @@ function jbInner(){
   const seg=(k,l,o,v)=>`<div class="ms-row"><h4 id="jbg-${k}">${l}</h4><div class="ms-seg" role="group" aria-labelledby="jbg-${k}">${o.map((x,i)=>`<button type="button" data-jb="${k}" data-v="${i}" aria-pressed="${+v===i}">${x}</button>`).join("")}</div></div>`;
   return `<div class="jb-tot" role="status"><span>אחוז משרה, סך הכול · ${esc(r.name)}${r.picked?` <button type="button" class="linkish" data-jb="name" data-v="">החלפת שם</button>`:""}</span><b>${jbN(r.sum)}</b></div>
     ${row("o","אופק חדש","חטיבת ביניים, ז׳ עד ט׳",r.fo,r.O)}${row("z","עוז לתמורה","תיכון, י׳ עד י״ב",r.fz,r.Z)}
-    <div class="ms">${seg("age","גיל",JB_AGES,s.age)}${seg("mom","אם לילד עד גיל 14",["לא","כן"],s.mom)}${c.pray?seg("pray",`תפילה (${c.pray} בשבוע)`,["לא נספרת","נספרת"],s.pray):""}</div>
+    <div class="ms">${seg("age","גיל",JB_AGES,s.age)}${seg("mom","אם לילד עד גיל 14",["לא","כן"],s.mom)}</div>
     ${r.mom?`<p class="jb-note">${r.mom}</p>`:""}${r.est?`<p class="jb-note">באופק חדש הטבלה מתחילה מ-7 שעות הוראה. מתחת לזה האחוז הוא הערכה, לפי חלק השעות ממשרה מלאה.</p>`:""}
     ${c.mix?`<p class="jb-note">${c.mix===1?"שעה אחת משותפת":c.mix+" שעות משותפות"} לכיתות חטיבה ותיכון, ונספרו פעם אחת, בצד שבו רוב הכיתות.</p>`:""}
     <p class="jb-note">חישוב משוער לפי השיעורים הקבועים בשחף. שעות תפקיד, הכנה לבגרות ושעות שלא מופיעות בשחף מוסיפים בכפתורים. מחנך בתיכון מקבל 3 שעות תפקיד. הנתון הקובע הוא של המזכירות.</p>`;
