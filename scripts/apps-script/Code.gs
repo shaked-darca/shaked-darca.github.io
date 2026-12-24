@@ -27,6 +27,9 @@
  * בודק למי צריך לשלוח עכשיו ושולח דרך Firebase.
  * השליחה עוברת דרך פרויקט Firebase "shaked-darca-alerts" של חשבון בית הספר, בשם החשבון עצמו –
  * בלי קובץ מפתח סודי. בשביל זה הקובץ appsscript.json כולל את ההרשאה firebase.messaging.
+ * התראות על שינויי מערכת: כל 10 דקות timetableAlerts בודק אם שחף יוצא מחדש. אם כן, הוא קורא את
+ * רשימת השינויים של כל כיתה, ושולח רק את מה שחדש: לתלמידים לפי הכיתה והקבוצות שבחרו, ולמורים לפי השם.
+ * הבחירה נשמרת בגיליון המנויים בעמודה "מערכת", רק למי שהפעיל את ההתראות האלה. שמות תלמידים לא נשמרים.
  * בדיקה: אחרי שהפעלתם התראות בטלפון שלכם, מריצים testPush – ההתראה נשלחת לטלפון האחרון שנרשם.
  */
 
@@ -120,11 +123,14 @@ function setup() {
     Logger.log("אין גישה לטבלת המחשבים. צריך לשתף אותה עם החשבון הזה, עם הרשאת עריכה. " + err);
   }
   // התראות: גיליון המנויים ובדיקה יומית
-  ScriptApp.getProjectTriggers().forEach(t => { if (["bagrutReminders", "dailyReminders", "hourlyReminders"].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(t => { if (["bagrutReminders", "dailyReminders", "hourlyReminders", "timetableAlerts"].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("hourlyReminders").timeBased().everyHours(1).create();
+  ScriptApp.newTrigger("timetableAlerts").timeBased().everyMinutes(10).create();
   const subs = pushSheet_();
   Logger.log("גיליון מנויי ההתראות: " + subs.getParent().getUrl() + " (" + (subs.getLastRow() - 1) + " מנויים)");
   Logger.log("בדיקת ההתראות רצה כל שעה, כל טלפון מקבל בשעה שבחר, דרך פרויקט Firebase " + FCM_PROJECT);
+  try { Logger.log("שינויי מערכת: " + timetableAlerts(true)); }
+  catch (err) { Logger.log("לא הצלחנו לקרוא את שחף: " + err); }
 }
 
 /** רץ אוטומטית כל 10 דקות, כדי שהאתר תמיד יקבל תשובה מהירה ועדכנית. */
@@ -483,7 +489,7 @@ function heb_(t) {
 
 /* ---------- reminders (push notifications) ---------- */
 
-// הגיליון שבו נשמרים המנויים, שורה לכל טלפון: token | שכבות | נושאים | נרשם | עודכן | מתי (ימים לפני, לכל נושא) | שעה
+// הגיליון שבו נשמרים המנויים, שורה לכל טלפון: token | שכבות | נושאים | נרשם | עודכן | מתי (ימים לפני, לכל נושא) | שעה | מערכת
 // נוצר לבד בפעם הראשונה.
 function pushSheet_() {
   const p = PropertiesService.getScriptProperties();
@@ -495,15 +501,15 @@ function pushSheet_() {
     p.setProperty("PUSH_SUBS", ss.getId());
   }
   const sh = ss.getSheets()[0];
-  if (sh.getRange(1, 6).getValue() !== "מתי") {
-    sh.getRange(1, 1, 1, 7).setValues([["token", "שכבות", "נושאים", "נרשם", "עודכן", "מתי", "שעה"]]);
+  if (sh.getRange(1, 8).getValue() !== "מערכת") {
+    sh.getRange(1, 1, 1, 8).setValues([["token", "שכבות", "נושאים", "נרשם", "עודכן", "מתי", "שעה", "מערכת"]]);
     sh.setFrozenRows(1);
   }
   return sh;
 }
 
-// האתר שולח {action:"push-set", token, grades:[...], topics:[...], when:{נושא:[ימים לפני]}, hour}.
-// בלי נושאים = ביטול ההרשמה.
+// האתר שולח {action:"push-set", token, grades:[...], topics:[...], when:{נושא:[ימים לפני]}, hour, tt}.
+// tt = בחירת המערכת, למי שרוצה התראות על שינויים (ראו ttSub_). בלי נושאים ובלי tt = ביטול ההרשמה.
 function pushSub_(req) {
   const token = String(req.token || "").trim();
   if (!/^[A-Za-z0-9_:.\-]{20,500}$/.test(token)) return { ok: false, error: "כתובת התראות לא תקינה" };
@@ -519,11 +525,12 @@ function pushSub_(req) {
   const sh = pushSheet_(), rows = sh.getDataRange().getValues(), now = new Date();
   let row = 0;
   for (let i = rows.length - 1; i >= 1; i--) if (rows[i][0] === token) { row = i + 1; break; }
-  if (!grades.length || !topics.length) { if (row) sh.deleteRow(row); return { ok: true }; }
-  const vals = [grades.join(","), topics.join(","), row && rows[row - 1][3] || now, now, JSON.stringify(when), hour];
-  if (row) sh.getRange(row, 2, 1, 6).setValues([vals]);
+  const tt = ttSub_(req.tt), events = grades.length && topics.length;
+  if (!events && !tt) { if (row) sh.deleteRow(row); return { ok: true, tt: true }; }
+  const vals = [events ? grades.join(",") : "", events ? topics.join(",") : "", row && rows[row - 1][3] || now, now, JSON.stringify(when), hour, tt ? JSON.stringify(tt) : ""];
+  if (row) sh.getRange(row, 2, 1, 7).setValues([vals]);
   else sh.appendRow([token].concat(vals));
-  return { ok: true };
+  return { ok: true, tt: true };
 }
 
 // לאיזה נושא שייך אירוע (אותו מיון כמו באתר)
@@ -598,7 +605,12 @@ function testPush() {
 // שליחה דרך Firebase Cloud Messaging, בשם חשבון בית הספר (הבעלים של פרויקט ה-Firebase).
 // מחזיר "ok", "gone" (הטלפון כבר לא רשום) או "error".
 function sendPush_(token, title, body, url, tag) {
-  const r = UrlFetchApp.fetch("https://fcm.googleapis.com/v1/projects/" + FCM_PROJECT + "/messages:send", {
+  const q = pushReq_(token, title, body, url, tag);
+  return pushResult_(UrlFetchApp.fetch(q.url, q));
+}
+function pushReq_(token, title, body, url, tag) {
+  return {
+    url: "https://fcm.googleapis.com/v1/projects/" + FCM_PROJECT + "/messages:send",
     method: "post",
     contentType: "application/json",
     headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken(), "x-goog-user-project": FCM_PROJECT },
@@ -606,12 +618,180 @@ function sendPush_(token, title, body, url, tag) {
       data: { title: title, body: body, url: url || SITE_URL, tag: String(tag || "") },
       webpush: { headers: { Urgency: "high", TTL: "172800" } } } }),
     muteHttpExceptions: true
-  });
+  };
+}
+function pushResult_(r) {
   const code = r.getResponseCode(), text = r.getContentText();
   if (code === 200) return "ok";
   if (code === 404 || /UNREGISTERED/.test(text)) return "gone";
   Logger.log("Firebase " + code + ": " + text);
   return "error";
+}
+
+/* ---------- התראות על שינויי מערכת ---------- */
+
+const SHAHAF = "https://shakeds.shahaf.site/";
+// סוף כל שיעור, כדי לא לשלוח על שיעור שכבר נגמר (10 = "מוקדם")
+const LESSON_END = { 10: "08:25", 0: "09:10", 1: "10:00", 2: "10:45", 3: "11:40", 4: "12:20", 5: "13:20", 6: "14:15", 7: "14:55", 8: "15:40", 9: "16:25" };
+
+// הבחירה שהאתר שולח: {m:"שם מורה"} או {c:כיתה, w:1} (כל הכיתה) או {c:כיתה, t:{"שם מורה":["13","14"]}} (יום+שיעור)
+function ttSub_(q) {
+  if (!q || typeof q !== "object") return null;
+  if (q.m) { const m = clean_(q.m, 60); return m ? { m: m } : null; }
+  const c = Number(q.c);
+  if (!(c > 0 && c < 1000 && c === Math.floor(c))) return null;
+  if (q.w) return { c: c, w: 1 };
+  const t = {};
+  Object.keys(q.t || {}).slice(0, 60).forEach(k => {
+    const slots = (Array.isArray(q.t[k]) ? q.t[k] : []).map(String).filter(x => /^[0-5]\d{1,2}$/.test(x)).slice(0, 60);
+    if (slots.length) t[clean_(k, 60)] = slots;
+  });
+  return { c: c, t: t };
+}
+
+/** רץ אוטומטית כל 10 דקות. קורא עמוד אחד, וממשיך רק אם שחף יוצא מחדש מאז הבדיקה הקודמת. */
+function timetableAlerts(noSend) {
+  const quiet = noSend === true;               // ההפעלה האוטומטית מעבירה אובייקט, לא true
+  const now = new Date(), hour = Number(Utilities.formatDate(now, TZ, "H"));
+  if (!quiet && (hour < HOUR_MIN || hour >= HOUR_MAX)) return "לילה";
+  const lock = LockService.getUserLock();      // לא הנעילה של ההזמנות, כדי לא לעכב אותן
+  if (!lock.tryLock(1000)) return "כבר רץ";
+  try {
+    const props = PropertiesService.getScriptProperties(), todayS = day_(now);
+    const first = UrlFetchApp.fetch(SHAHAF + "?cls=1&tab=changes").getContentText();
+    const stamp = (unesc_(first).match(/מעודכן ל:\s*([\d.]+),\s*שעה:\s*([\d:]+)/) || []).slice(1).join(" ");
+    if (!stamp) throw new Error("עמוד השינויים של שחף השתנה");
+    const key = stamp + "|" + todayS;
+    if (!quiet && props.getProperty("TT_STAMP") === key) return "אין ייצוא חדש";
+    const classes = ttClasses_(first);
+    if (classes.length < 10) throw new Error("רשימת הכיתות לא נמצאה בשחף");
+
+    const old = ttState_(), cur = {}, fresh = [];
+    let failed = 0;
+    for (let i = 0; i < classes.length; i += 10) {
+      const part = classes.slice(i, i + 10);
+      UrlFetchApp.fetchAll(part.map(c => ({ url: SHAHAF + "?cls=" + c.id + "&tab=changes", muteHttpExceptions: true }))).forEach((r, j) => {
+        const c = part[j], text = r.getResponseCode() === 200 ? r.getContentText() : "";
+        if (unesc_(text).indexOf("מעודכן ל:") < 0) { failed++; if (old[c.id]) cur[c.id] = old[c.id]; return; }
+        cur[c.id] = ttLines_(text);
+        if (!old[c.id]) return;                // פעם ראשונה: רק זוכרים, לא שולחים
+        cur[c.id].forEach(l => { if (old[c.id].indexOf(l) < 0) { const x = ttParse_(l); if (x) { x.id = c.id; x.cls = c.name; fresh.push(x); } } });
+      });
+    }
+    // שומרים לפני השליחה: אם משהו נתקע באמצע, עדיף התראה חסרה מאשר אותה התראה שוב ושוב
+    ttSave_(cur);
+    if (!failed) props.setProperty("TT_STAMP", key);
+    const time = Utilities.formatDate(now, TZ, "HH:mm");
+    const list = fresh.filter(x => x.d > todayS || (x.d === todayS && (LESSON_END[x.h] || "23:59") > time));
+    const sent = quiet || !list.length ? 0 : ttSend_(list, todayS);
+    const out = classes.length + " כיתות, " + list.length + " שינויים חדשים, " + sent + " התראות" + (failed ? ", " + failed + " כיתות לא נקראו" : "");
+    Logger.log(out);
+    return out;
+  } finally { lock.releaseLock(); }
+}
+
+function unesc_(s) {
+  return String(s).replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(Number(n)))
+    .replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+function ttClasses_(page) {
+  const out = [], re = /<option[^>]*value="(\d+)"[^>]*>([^<]*)/g;
+  let m;
+  while ((m = re.exec(page))) { const n = unesc_(m[2]).trim().match(/^([א-ת]+-\d+)/); if (n) out.push({ id: Number(m[1]), name: n[1] }); }
+  return out;
+}
+function ttLines_(page) {
+  const out = [], re = /<li class="ChangesInfo">([\s\S]*?)<\/li>/g;
+  let m;
+  while ((m = re.exec(page))) out.push(unesc_(m[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim());
+  return out;
+}
+
+// "29.12.2026, שיעור 3, בן ברוך חמי, מילוי מקום יצחק דורין, חדר: כיתה יא7"
+// "24.12.2026, שיעור 3, החלפת חדר לקבוצה רוזנפלד מיכל, מקצוע - כיתות - לחדר כיתה יב5"
+// "24.12.2026, שיעור 3, חורי נעמה, עבודת כיתה"
+function ttParse_(line) {
+  const m = line.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}), שיעור (\d+), (.*)$/);
+  if (!m) return null;
+  const x = { d: m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2), h: Number(m[4]) }, rest = m[5];
+  const room = rest.match(/^החלפת חדר לקבוצה ([^,]+), .* - לחדר (.*)$/);
+  if (room) { x.k = "room"; x.t = room[1].trim(); x.r = room[2].trim(); return x; }
+  const i = rest.indexOf(",");
+  x.t = (i < 0 ? rest : rest.slice(0, i)).trim();
+  const tail = i < 0 ? "" : rest.slice(i + 1).trim(), fill = tail.match(/^מילוי מקום ([^,]+)(?:, חדר: (.*))?$/);
+  if (fill) { x.k = "fill"; x.sub = fill[1].trim(); x.r = (fill[2] || "").trim(); }
+  else { x.k = "other"; x.x = tail.replace("שעור", "שיעור") || "שינוי"; }
+  return x;
+}
+
+// אילו שינויים שייכים למנוי, והטקסט של כל אחד. שיעורים רצופים עם אותו טקסט מתאחדים
+function ttFor_(s, list) {
+  const got = {};
+  list.forEach(x => {
+    let text;
+    if (s.m) {
+      if (x.sub === s.m) text = "מילוי מקום שלך במקום " + x.t + (x.r ? ", " + x.r : "");
+      else if (x.t !== s.m) return;
+      else text = x.k === "fill" ? "בשיעור שלך מילוי מקום: " + x.sub : x.k === "room" ? "השיעור שלך עובר ל" + x.r : "בשיעור שלך: " + x.x;
+    } else {
+      if (x.id !== s.c) return;
+      if (!s.w) { const slot = new Date(x.d + "T12:00:00Z").getUTCDay() + "" + x.h; if ((((s.t || {})[x.t]) || []).indexOf(slot) < 0) return; }
+      text = x.k === "fill" ? x.t + ", מילוי מקום: " + x.sub + (x.r ? ", " + x.r : "") : x.k === "room" ? x.t + ", שינוי חדר: " + x.r : x.t + ", " + x.x;
+    }
+    const k = x.d + "|" + text + "|" + x.h;
+    if (!got[k]) got[k] = { d: x.d, h: x.h, text: text };
+  });
+  const out = [], seq = h => h === 10 ? -1 : h;
+  Object.keys(got).map(k => got[k]).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.text < b.text ? -1 : a.text > b.text ? 1 : seq(a.h) - seq(b.h)).forEach(x => {
+    const p = out[out.length - 1];
+    if (p && p.d === x.d && p.text === x.text && seq(x.h) === seq(p.to) + 1) p.to = x.h;
+    else out.push({ d: x.d, from: x.h, to: x.h, text: x.text });
+  });
+  return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : seq(a.from) - seq(b.from));
+}
+function ttMsg_(rows, todayS) {
+  const day = d => { const n = daysBetween_(todayS, d); return n === 0 ? "היום" : n === 1 ? "מחר" : hebDay_(d); };
+  const one = rows.every(r => r.d === rows[0].d), hr = h => h === 10 ? "מוקדם" : h;
+  const lines = rows.slice(0, 4).map(r => (one ? "" : day(r.d) + ", ") + (r.from === r.to ? "שיעור " + hr(r.from) : "שיעורים " + hr(r.from) + "–" + hr(r.to)) + ": " + r.text);
+  if (rows.length > 4) lines.push(rows.length === 5 ? "ועוד שינוי אחד באתר" : "ועוד " + (rows.length - 4) + " שינויים באתר");
+  return { title: (rows.length === 1 ? "שינוי במערכת" : "שינויים במערכת") + (one ? ": " + day(rows[0].d) : ""), body: lines.join("\n") };
+}
+function ttSend_(list, todayS) {
+  const sh = pushSheet_(), reqs = [], gone = {};
+  sh.getDataRange().getValues().slice(1).forEach(r => {
+    let s = null;
+    try { s = JSON.parse(r[7] || "null"); } catch (x) {}
+    if (!r[0] || !s) return;
+    const rows = ttFor_(s, list);
+    if (!rows.length) return;
+    const m = ttMsg_(rows, todayS);
+    reqs.push({ token: r[0], q: pushReq_(r[0], m.title, m.body, SITE_URL + "#tt", "tt-" + md5_(m.title + m.body).slice(0, 8)) });
+  });
+  let sent = 0;
+  for (let i = 0; i < reqs.length; i += 50) {
+    const part = reqs.slice(i, i + 50);
+    UrlFetchApp.fetchAll(part.map(x => x.q)).forEach((r, j) => { const res = pushResult_(r); if (res === "ok") sent++; else if (res === "gone") gone[part[j].token] = true; });
+  }
+  if (Object.keys(gone).length) {
+    const rows = sh.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) if (gone[rows[i][0]]) sh.deleteRow(i + 1);
+  }
+  return sent;
+}
+// רשימת השינויים האחרונה של כל כיתה, בלשונית נפרדת בגיליון המנויים
+function ttSheet_() {
+  const ss = pushSheet_().getParent();
+  return ss.getSheetByName("שינויי מערכת") || ss.insertSheet("שינויי מערכת", ss.getSheets().length);
+}
+function ttState_() {
+  const out = {};
+  ttSheet_().getDataRange().getValues().forEach(r => { if (r[0] && r[1]) { try { out[r[0]] = JSON.parse(r[1]); } catch (x) {} } });
+  return out;
+}
+function ttSave_(cur) {
+  const sh = ttSheet_(), rows = Object.keys(cur).map(k => [Number(k), JSON.stringify(cur[k])]);
+  sh.clearContents();
+  if (rows.length) sh.getRange(1, 1, rows.length, 2).setValues(rows);
 }
 
 /** בדיקה שהחיבור ל-Firebase עובד, גם בלי אף טלפון רשום. תשובה טובה: "INVALID_ARGUMENT" (הכתובת המזויפת נדחתה). */

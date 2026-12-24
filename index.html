@@ -147,6 +147,8 @@ a.tl:hover b{text-decoration:underline}
 .tt-tfind .nt-hint{margin:0}
 .tt-tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;max-height:272px;overflow-y:auto;align-content:start}
 .tt-tlist .tt-opt[hidden]{display:none}
+.nt-tt{margin-bottom:8px}
+.nt-evh{margin:18px 0 10px;font-size:1.05rem;color:var(--palm)}
 .tt-file{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .tt-file h3{font-size:1.1rem;color:var(--palm)}
 .tt-file .nt-hint{margin:0}
@@ -1728,6 +1730,8 @@ document.addEventListener("toggle",ev=>{if(ev.target.classList&&ev.target.classL
 const PUSH = {apiKey:"AIzaSyCzKsbMeLpPNuYITCvLtJXngLghzgJT13w", authDomain:"shaked-darca-alerts.firebaseapp.com", projectId:"shaked-darca-alerts",
   messagingSenderId:"802490078398", appId:"1:802490078398:web:2fbed680d7383e205fbaef",
   vapidKey:"BL7BfZ8H6l18ztD1CPRJ2sFZf2_r1t0Tg5tEU6pYaPNT8AFICsKVF0z_4pHIliI7bfqdZ9hUOFMpDfCbVZK5Mtc"};
+/* התראות על שינויי מערכת: מופיע רק אחרי שהקוד החדש (timetableAlerts) נפרס ב-Apps Script של בית הספר */
+const PUSH_TT = false;
 const BAG_GRADES = ["י","יא","יב"];
 const NTOPICS = [
   {k:"bagrut",  l:"בגרויות",                         d:[30]},
@@ -1781,7 +1785,7 @@ function pushToast(msg){
 let ntDraft=null;                                   // unsaved changes survive re-renders until saved or switched off
 function ntStart(){
   const p=Object.assign({},nPrefs()||nDefaults(store.get("myGrade",null))); p.grades=p.grades.slice(); p.topics=p.topics.slice();
-  p.when=Object.fromEntries(NTOPICS.map(t=>[t.k,nWhenOf(p,t.k)])); p.hour=p.hour||17;
+  p.when=Object.fromEntries(NTOPICS.map(t=>[t.k,nWhenOf(p,t.k)])); p.hour=p.hour||17; p.tt=!!p.tt;
   return p;
 }
 const ntDays=d=>d===0?"ביום עצמו":(NWHEN.find(x=>x[0]===d)||[0,d+" ימים"])[1]+" לפני";
@@ -1814,7 +1818,7 @@ function meView(){
       :on?`<p class="nt-hint">אין כרגע אירועים קרובים בנושאים ובשכבות שבחרת.</p>`
       :`<p class="nt-hint">אחרי שמפעילים התראות, התזכורות הבאות יופיעו כאן לפי הסדר.</p><button type="button" class="btn me-go" data-me-topic="nt">להגדרת ההתראות</button>`};
   const [k,name]=ME_TOPICS.find(t=>t[0]===cur);
-  return `<div class="masthead"><h2>האזור שלי</h2><p>ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה.</p></div>
+  return `<div class="masthead"><h2>האזור שלי</h2><p>${PUSH_TT?"ההגדרות נשמרות במכשיר הזה, בלי כניסה ובלי סיסמה. רק בחירת ההתראות נשמרת גם אצל בית הספר.":"ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה."}</p></div>
   <div class="me mz">
     <nav class="mz-index" aria-label="נושאים באזור שלי">${ME_TOPICS.map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="tt"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}</nav>
     <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${name}</h3>${body[k]()}</section>
@@ -1829,7 +1833,11 @@ document.addEventListener("click",e=>{
 function mountNotify(host){
   if(!host) return;
   const p=ntDraft||(ntDraft=ntStart());
-  host.innerHTML=`<div class="nt-sec"><h4>1. על אילו שכבות?</h4><p class="nt-hint">אפשר לבחור כמה. מורים בוחרים "צוות", ואם רוצים גם שכבה.</p><div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-nt-grade="${x}" aria-pressed="${p.grades.includes(x)}">${esc(GL[x])}</button>`).join("")}</div></div>
+  const ttc=PUSH_TT&&pushReady()?ttCls(store.get("ttClass",null)):null;
+  const ttSec=!PUSH_TT||!pushReady()?"":`<div class="nt-sec"><h4>שינויים במערכת שלי</h4>${ttc?`<div class="nt-tt"><div class="nt-topic ${p.tt?"on":""}"><label><input type="checkbox" data-nt-tt ${p.tt?"checked":""}><span>מילוי מקום, ביטול ושינוי חדר</span></label></div></div>
+      <p class="nt-hint">לפי ${esc(ttc.name)}${ttIsT(ttc.id)?"":" והקבוצות שבחרת"}. ההתראה נשלחת כשהשינוי מתפרסם בשחף, בין 6:00 ל-22:00. כדי לשלוח, ${ttIsT(ttc.id)?"השם שלך נשמר":"הכיתה והקבוצות נשמרות"} אצל בית הספר ליד כתובת הטלפון, ${ttIsT(ttc.id)?"ונמחק":"ונמחקות"} כשמכבים.</p>`:!TT&&!TTerr?`<p class="nt-hint">טוען את המערכת…</p>`:`<p class="nt-hint">קודם בוחרים כיתה או שם מורה, ואז אפשר לקבל התראה על כל שינוי.</p><button type="button" class="btn ghost" data-me-topic="tt">לבחירת המערכת שלי</button>`}</div>
+    <h4 class="nt-evh">תזכורות לאירועים</h4>`;
+  host.innerHTML=`${ttSec}<div class="nt-sec"><h4>1. על אילו שכבות?</h4><p class="nt-hint">אפשר לבחור כמה. מורים בוחרים "צוות", ואם רוצים גם שכבה.</p><div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-nt-grade="${x}" aria-pressed="${p.grades.includes(x)}">${esc(GL[x])}</button>`).join("")}</div></div>
     <div class="nt-sec"><h4>2. על מה ומתי להזכיר?</h4><p class="nt-hint">לכל נושא אפשר לבחור כמה תזכורות, למשל גם שבוע לפני וגם יום לפני.</p><div class="nt-topics"></div></div>
     <div class="nt-sec nt-hour"><h4><label for="ntHour">3. באיזו שעה?</label></h4><select id="ntHour" data-nt-hour>${NHOURS.map(h=>`<option value="${h}" ${h===p.hour?"selected":""}>${h}:00</option>`).join("")}</select></div>
     <p class="nt-err" role="alert"></p>
@@ -1843,18 +1851,20 @@ function mountNotify(host){
   };
   topics();
   const err=m=>{host.querySelector(".nt-err").textContent=m||""};
-  const valid=()=>{ if(!p.grades.length){err("בחרו לפחות שכבה אחת, או צוות.");return false} if(!p.topics.length){err("סמנו לפחות נושא אחד.");return false} err();return true };
+  const valid=ics=>{ if(!ics&&p.tt&&ttc&&!(p.grades.length&&p.topics.length)){err();return true} if(!p.grades.length){err("בחרו לפחות שכבה אחת, או צוות.");return false} if(!p.topics.length){err("סמנו לפחות נושא אחד.");return false} err();return true };
   host.onclick=ev=>{
     const b=ev.target.closest("button,input"); if(!b) return;
+    if("meTopic" in b.dataset) return;
     ev.stopPropagation();
     if("ntGrade" in b.dataset){const x=b.dataset.ntGrade,i=p.grades.indexOf(x); if(i<0)p.grades.push(x); else p.grades.splice(i,1); b.setAttribute("aria-pressed",i<0); topics(); err(); return}
     if("ntTopic" in b.dataset){const x=b.dataset.ntTopic,i=p.topics.indexOf(x); if(b.checked&&i<0)p.topics.push(x); if(!b.checked&&i>=0)p.topics.splice(i,1); topics(); err(); const f=host.querySelector(`[data-nt-topic="${x}"]`); if(f) f.focus(); return}
     if("ntDay" in b.dataset){const k=b.dataset.ntOf,d=+b.dataset.ntDay,a=p.when[k],i=a.indexOf(d);
       if(i>=0&&a.length===1){err("צריך לפחות תזכורת אחת לכל נושא מסומן. כדי לוותר על נושא, מורידים את הסימון שלו.");return}
       if(i<0)a.push(d); else a.splice(i,1); a.sort((x,y)=>y-x); b.setAttribute("aria-pressed",i<0); err(); return}
-    if("ntIcs" in b.dataset){ if(valid()) notifyIcs(p); return }
+    if("ntTt" in b.dataset){p.tt=b.checked; b.closest(".nt-topic").classList.toggle("on",p.tt); err(); return}
+    if("ntIcs" in b.dataset){ if(valid(true)) notifyIcs(p); return }
     if("ntPush" in b.dataset){ if(valid()) savePush(p,b); return }
-    if("ntOff" in b.dataset){ savePush(Object.assign({},p,{topics:[]}),b,true); return }
+    if("ntOff" in b.dataset){ savePush(Object.assign({},p,{topics:[],tt:false}),b,true); return }
   };
   host.onchange=ev=>{ if(ev.target.matches("[data-nt-hour]")) p.hour=+ev.target.value };
 }
@@ -1903,8 +1913,25 @@ async function pushToken(){
   return firebase.messaging().getToken({vapidKey:PUSH.vapidKey,serviceWorkerRegistration:reg});
 }
 async function pushSend(token,p){
-  const r=await fetch(CAL_URL,{method:"POST",body:JSON.stringify({action:"push-set",token,grades:p.grades,topics:p.topics,when:p.when,hour:p.hour})}).then(r=>r.json());
-  if(!r||!r.ok) throw new Error(r&&r.error||"no answer");
+  const tt=PUSH_TT&&p.tt?ttSub():null;
+  if(p.tt&&PUSH_TT&&!tt) throw new Error("timetable not loaded");
+  const r=await fetch(CAL_URL,{method:"POST",body:JSON.stringify({action:"push-set",token,grades:p.grades,topics:p.topics,when:p.when,hour:p.hour,tt})}).then(r=>r.json());
+  if(!r||!r.ok||(tt&&!r.tt)) throw new Error(r&&r.error||"no answer");
+  store.set("ttSubSent",tt?JSON.stringify(tt):null);
+}
+/* מה נשלח לבית הספר כדי לדעת אילו שינויים שייכים לטלפון הזה: שם מורה, או כיתה והשעות של כל מורה שלי. בלי שם התלמיד */
+function ttSub(){
+  const id=store.get("ttClass",null), c=ttCls(id); if(!c) return null;
+  if(ttIsT(id)) return {m:c.name};
+  const me=ttMine(id); if(!me.filter) return {c:id,w:1};
+  const t={}; for(const [d,h,items] of TT.regular[id]||[]) for(const x of ttCell(items,me,id,d,h)) if(x.t&&!x.k){const l=t[x.t]||(t[x.t]=[]), k=d+""+h; if(!l.includes(k)) l.push(k)}
+  return {c:id,t};
+}
+/* הבחירה או המערכת הקבועה השתנו: מעדכנים בשקט את מה שנשמר */
+let ttSubT=0;
+function ttSubSync(){
+  const p=nPrefs(); if(!PUSH_TT||!p||!p.push||!p.tt||!("Notification" in window)||Notification.permission!=="granted") return;
+  clearTimeout(ttSubT); ttSubT=setTimeout(()=>{const t=ttSub(); if(t&&JSON.stringify(t)!==store.get("ttSubSent",null)) pushToken().then(k=>pushSend(k,p)).catch(()=>{})},5000);
 }
 async function savePush(p,btn,off){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1919,7 +1946,7 @@ async function savePush(p,btn,off){
   const old=btn.textContent; btn.disabled=true; btn.textContent="רגע…";
   try{
     await pushSend(await pushToken(),p);
-    store.set("notify",off?null:{grades:p.grades,topics:p.topics,when:p.when,hour:p.hour,push:true}); store.set("pushAt",Date.now());
+    store.set("notify",off?null:{grades:p.grades,topics:p.topics,when:p.when,hour:p.hour,tt:!!p.tt,push:true}); store.set("pushAt",Date.now());
     ntDraft=null; render(); syncBell(); window.scrollTo(0,0);
     pushToast(off?"ההתראות כובו.":"מעולה! ההתראות מופעלות. אפשר לשנות את הבחירה מתי שרוצים.");
   }catch(err){
@@ -2444,7 +2471,7 @@ let TT=null, TTerr=false;
 const TT_SRC="https://shakeds.shahaf.site/";
 function ttLoad(){
   fetch("data/timetable.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()})
-    .then(d=>{TT=ttRooms(d);TTerr=false;ttFresh()})
+    .then(d=>{TT=ttRooms(d);TTerr=false;ttFresh();ttSubSync()})
     .catch(()=>{TTerr=true;ttFresh()});
 }
 /* בשחף "מורה -> חדר: X" הוא שינוי חדר, לא היעדרות */
@@ -2458,6 +2485,7 @@ function ttFresh(){
   const h=document.getElementById("ttHome"); if(h) h.innerHTML=ttToday();
   const m=document.getElementById("ttMe"); if(m) m.innerHTML=ttMeCard();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
+  const n=document.getElementById("ntHost"); if(n&&PUSH_TT) mountNotify(n);
 }
 const ttNorm=s=>String(s||"").replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
 /* שם המקצוע הכללי: "מתמטיקה 4" ו"מתמטיקה א2" שייכים לעמוד "מתמטיקה" */
@@ -2881,6 +2909,7 @@ document.addEventListener("click",e=>{
   else if("ttChange" in d){S.ttChange=true;S.ttOpen=true;top=true}
   else {if(!store.get("ttWhole",false)) all[id]=all[id]||[];store.set("ttGroups",all);S.ttOpen=false;S.ttChange=false;S.ttRole=null;top=true;
     if(tab()==="me"){location.hash="tt";window.scrollTo(0,0);return}}
+  ttSubSync();
   const y=window.scrollY, at=[...b.attributes].find(a=>a.name.startsWith("data-tt-"));
   const onMe=tab()==="me";
   render(); window.scrollTo(0,top&&!onMe?0:y);

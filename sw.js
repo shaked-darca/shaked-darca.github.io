@@ -81,7 +81,7 @@ self.addEventListener("notificationclick", e => {
   const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const c of list) {
-      if (c.url.startsWith(self.registration.scope) && "focus" in c) return c.focus();
+      if (c.url.startsWith(self.registration.scope) && "focus" in c) return c.focus().then(w => url.includes("#") && w && w.navigate ? w.navigate(url).catch(() => w) : w);
     }
     return self.clients.openWindow(url);
   }));
