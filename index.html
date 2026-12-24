@@ -4171,7 +4171,7 @@ function todayBoard(){
     if(nx.length&&e.date<=(nx[nx.length-1].end||nx[nx.length-1].date)) continue;
     if(nx.push(e)===2) break;
   }
-  const left=e=>{const n=Math.round((pd(e.date)-today)/864e5), z=e.end&&e.end>t0?pd(e.end):null; return n<=0?(z?`עד ${z.getDate()}.${z.getMonth()+1}`:"היום"):n===1?"מחר":n===2?"בעוד יומיים":`בעוד ${n} ימים`};
+  const left=e=>{const n=Math.round((pd(e.date)-today)/864e5), z=e.end&&e.end>t0?pd(e.end):null; return n<=0?(z?`עד ${z.getDate()}.${z.getMonth()+1}`:"היום"):n===1?"מחר":n===2?"יומיים":`${n} ימים`};
   const next=nx.map(e=>`<p class="tday-next"><b>${esc(e.title)}</b><span>${left(e)}</span></p>`).join("");
   const V=DATA.vision||{};
   return `<section class="tday" aria-label="היום">
