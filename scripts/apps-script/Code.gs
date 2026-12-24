@@ -69,6 +69,12 @@ const COMPUTERS_SECONDS = 2 * 60;
 const COMP_FIRST = 1, COMP_LAST = 25, CART_COL = 27, CRT5_COL = 29;
 const SITE_NOTE = "הוזמן מהאתר";
 
+/* כניסת מורים עם חשבון ההתיישבותי: מי שמופיע בלשונית "מורים" (בגיליון המנויים הפרטי) מזוהה לבד.
+ * מי שלא מופיע מקליד פעם אחת את סיסמת הצוות ושם, ונוסף ללשונית. */
+const STAFF_DOMAIN = "hityash.org.il";
+const TEACHERS_TAB = "מורים";
+const FB_WEB_KEY = "AIzaSyCzKsbMeLpPNuYITCvLtJXngLghzgJT13w";   // המפתח הציבורי של האתר (גלוי ממילא בקוד האתר)
+
 /* התראות: הנושאים, וכמה ימים לפני כל אירוע שולחים כברירת מחדל (חייב להתאים ל-NTOPICS באתר) */
 const TOPICS = {
   bagrut:   { days: [30],   icon: "📚", tail: "זה הזמן להתחיל לתכנן למידה." },
@@ -260,6 +266,9 @@ function isoDate_(s) {
 //          או {action:"cancel", wd, row, col, who, what}
 //          או {action:"edit", wd, row, col, who, what, to:{wd, row, who, what, fixed}}
 //          או {action:"freeze", wd, row, col, who, what, frozen, by}
+//          או {action:"me"} – פרטי המורה המחובר/ת וההזמנות שלו/ה
+//          או {action:"register", name, pw} – חיבור ראשון של מורה שלא ברשימה
+// מורה מחובר/ת שולח/ת גם idToken (אישור הכניסה מ-Google), ואז אין צורך בסיסמה והשם נלקח מהרשימה.
 // הזמנה קבועה (fixed) נכתבת במודגש, כמו שאחראי המחשבים מסמן הזמנות קבועות.
 function doPost(e) {
   let out;
@@ -272,18 +281,97 @@ function doPost(e) {
     }
     // הזמנה, עריכה וביטול – רק עם סיסמת הצוות. הסיסמה שמורה במאפייני הסקריפט (STAFF_PW) ולא בקוד, כי הקוד גלוי ב-GitHub.
     const staffPw = PropertiesService.getScriptProperties().getProperty("STAFF_PW");
-    if (!staffPw || String(req.pw || "") !== staffPw) {
+    const pwOk = !!staffPw && String(req.pw || "") === staffPw;
+    const me = req.idToken ? teacher_(req.idToken) : null;
+    if (me && me.error) return json_({ ok: false, badLogin: true, error: me.error });
+    if (me && req.action === "register" && !me.name) {
+      if (!pwOk) return json_({ ok: false, badPw: true, error: "סיסמת צוות שגויה" });
+      me.name = addTeacher_(me.email, req.name);
+    }
+    if (me && !me.name) return json_({ ok: false, needName: true, error: "צריך להשלים את החיבור הראשון" });
+    if (me && (req.action === "me" || req.action === "register")) {
+      return json_({ ok: true, me: { name: me.name }, mine: mine_(me.email) });
+    }
+    req.by = me ? me.email : "";   // תמיד מהשרת, לא ממה שנשלח
+    if (me) { if (req.action === "book") req.who = me.name; else if (req.to) req.to.who = me.name; }
+    if (!me && !pwOk) {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, badPw: true, error: "סיסמת צוות שגויה" })).setMimeType(ContentService.MimeType.JSON);
     }
     out = req.action === "cancel" ? cancel_(req) : req.action === "edit" ? edit_(req) : req.action === "freeze" ? {ok:false,error:"הקפאה אפשרית רק בטבלה, על ידי אחראי המחשבים"} : book_(req);
     CacheService.getScriptCache().remove(COMPUTERS_KEY);
     out.data = JSON.parse(buildComputers_());
+    if (me) { out.me = { name: me.name }; out.mine = mine_(me.email); }
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ---------- teacher sign-in ---------- */
+
+// בודק מול Google את אישור הכניסה, ומחזיר {email, name}. name ריק = המורה עוד לא ברשימה.
+function teacher_(idToken) {
+  const tok = String(idToken || ""), cache = CacheService.getScriptCache();
+  const key = "login:" + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, tok));
+  let email = cache.get(key);
+  if (!email) {
+    const r = UrlFetchApp.fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FB_WEB_KEY, {
+      method: "post", contentType: "application/json", payload: JSON.stringify({ idToken: tok }), muteHttpExceptions: true
+    });
+    const code = r.getResponseCode();
+    if (code !== 200) return { error: code === 400 ? "הכניסה פגה. צריך להיכנס שוב עם Google" : "לא הצלחנו לבדוק את הכניסה. אפשר לנסות שוב" };
+    const u = (JSON.parse(r.getContentText()).users || [])[0] || {};
+    const google = (u.providerUserInfo || []).some(p => p.providerId === "google.com");
+    email = String(u.email || "").toLowerCase();
+    if (!google || !u.emailVerified || u.disabled || email.split("@")[1] !== STAFF_DOMAIN) {
+      return { error: "אפשר להיכנס רק עם חשבון ההתיישבותי" };
+    }
+    cache.put(key, email, 300);
+  }
+  const row = teachersSheet_().getDataRange().getDisplayValues().slice(1).find(v => String(v[0]).trim().toLowerCase() === email);
+  return { email, name: row ? clean_(row[1], 40) : "" };
+}
+
+// הלשונית "מורים": כתובת | שם | נוסף. נוצרת לבד בפעם הראשונה, בסוף גיליון המנויים.
+function teachersSheet_() {
+  const ss = pushSheet_().getParent();
+  let sh = ss.getSheetByName(TEACHERS_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(TEACHERS_TAB, ss.getSheets().length);
+    sh.getRange(1, 1, 1, 3).setValues([["כתובת", "שם", "נוסף"]]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function addTeacher_(email, name) {
+  const n = clean_(name, 40);
+  if (!n) throw new Error("חסר שם");
+  const sh = teachersSheet_(), at = fmt_(new Date(), "yyyy-MM-dd HH:mm");
+  const i = sh.getDataRange().getDisplayValues().findIndex(v => String(v[0]).trim().toLowerCase() === email);
+  if (i > 0) sh.getRange(i + 1, 2, 1, 2).setValues([[safe_(n), at]]);
+  else sh.appendRow([email, safe_(n), at]);
+  return n;
+}
+
+// ההזמנות של המורה שעדיין רשומות בטבלה כמו שהוזמנו
+function mine_(email) {
+  const all = PropertiesService.getScriptProperties().getProperties(), out = [], days = {};
+  Object.keys(all).forEach(k => {
+    if (k.indexOf("cp:") !== 0) return;
+    let m; try { m = JSON.parse(all[k]); } catch (e) { return; }
+    if (m.by !== email) return;
+    const p = k.split(":"), wd = COMPUTERS_DAYS.indexOf(p[1]), row = Number(p[2]), col = Number(p[3]);
+    if (wd < 0) return;
+    const v = days[wd] || (days[wd] = daySheet_(wd).getDataRange().getDisplayValues()), line = v[row] || [];
+    if (String(line[col] || "").trim() !== m.who || String(line[col + 1] || "").trim() !== m.what) return;
+    out.push({ date: isoDate_(v[0] && v[0][0]), wd, row, col, who: m.who, what: m.what });
+  });
+  return out;
 }
 
 function daySheet_(wd) {
@@ -328,8 +416,8 @@ function book_(req) {
     }
     const free = shared;
     if (res.ok) {
-      if (what) { put_(sh, r, free, who, what, stamp, fixed); res.refs.push({ col: free, who, what }); }
-      if (cart) { put_(sh, r, CART_COL, who, "אורן", stamp, fixed); res.refs.push({ col: CART_COL, who, what: "אורן" }); }
+      if (what) { put_(sh, r, free, who, what, stamp, fixed, req.by); res.refs.push({ col: free, who, what }); }
+      if (cart) { put_(sh, r, CART_COL, who, "אורן", stamp, fixed, req.by); res.refs.push({ col: CART_COL, who, what: "אורן" }); }
     }
     results.push(res);
   });
@@ -345,6 +433,8 @@ function ownCell_(req) {
   const rng = sh.getRange(r + 1, c + 1, 1, 2);
   const v = rng.getDisplayValues()[0];
   const ok = String(v[0]).trim() === String(req.who || "").trim() && String(v[1]).trim() === String(req.what || "").trim() && isSite_(sh, r, c, v);
+  const own = owner_(sh, r, c);
+  if (ok && own && own !== req.by) throw new Error("את ההזמנה הזאת יכול לשנות רק מי שהזמין אותה, או אחראי המחשבים בטבלה");
   return { sh, r, c, rng, ok };
 }
 
@@ -367,12 +457,12 @@ function edit_(req) {
   const toWd = Number(to.wd), toRow = Number(to.row);
   const stamp = SITE_NOTE + " · " + fmt_(new Date(), "d/M HH:mm");
   if (toWd === Number(req.wd) && toRow === o.r) {
-    put_(o.sh, o.r, o.c, who, what, stamp, fixed);
+    put_(o.sh, o.r, o.c, who, what, stamp, fixed, req.by);
     SpreadsheetApp.flush();
     const vals = o.sh.getRange(1, 1).getDisplayValue();
     return { ok: true, date: isoDate_(vals), refs: [{ wd: toWd, row: o.r, col: o.c, who, what }] };
   }
-  const b = book_({ wd: toWd, rows: [toRow], who, what: cart ? "" : what, cart, fixed });
+  const b = book_({ wd: toWd, rows: [toRow], who, what: cart ? "" : what, cart, fixed, by: req.by });
   const res = b.results[0];
   if (!res || !res.ok) return { ok: false, error: (res && res.msg) || "לא הצלחנו להזמין במקום החדש, ההזמנה הקודמת נשארה" };
   o.rng.clearContent(); unmark_(o.sh, o.r, o.c); o.rng.setFontWeight("normal").setFontColor("#000000");
@@ -402,28 +492,31 @@ function freeze_(req) {
   return { ok: true };
 }
 
-function put_(sh, r, c, who, what, note, fixed) {
+function put_(sh, r, c, who, what, note, fixed, by) {
   const rng = sh.getRange(r + 1, c + 1, 1, 2);
   // צבע שחור: תא שהתפנה אחרי הזמנה מוקפאת נשאר אדום, ובלי זה הזמנה חדשה הייתה נראית מוקפאת
   rng.setValues([[safe_(who), safe_(what)]]).setFontWeight(fixed ? "bold" : "normal").setFontColor("#000000");
-  mark_(sh, r, c, who, what);
+  mark_(sh, r, c, who, what, by, fixed);
 }
 
 /* ---------- סימון נסתר של הזמנות מהאתר ----------
  * כדי שביטול/עריכה מהאתר ייגעו רק בהזמנות שנעשו מהאתר, הסקריפט זוכר אותן במאפייני הסקריפט
  * (מקום נסתר שרק הסקריפט רואה) – בלי לכתוב הערה בטבלה. */
 function markKey_(sh, r, c) { return "cp:" + sh.getName() + ":" + r + ":" + c; }
-function mark_(sh, r, c, who, what) {
+function mark_(sh, r, c, who, what, by, fixed) {
   const p = PropertiesService.getScriptProperties();
-  p.setProperty(markKey_(sh, r, c), JSON.stringify({ who, what, at: Date.now() }));
-  // ניקוי סימונים בני יותר משלושה שבועות (הטבלה מתחלפת כל שבוע)
+  p.setProperty(markKey_(sh, r, c), JSON.stringify({ who, what, at: Date.now(), by: by || undefined, fixed: fixed ? 1 : undefined }));
+  // ניקוי סימונים בני יותר משלושה שבועות (הטבלה מתחלפת כל שבוע). הזמנה קבועה של מורה מחובר/ת נשארת
   const all = p.getProperties(), old = Date.now() - 21 * 864e5;
-  Object.keys(all).forEach(k => { if (k.indexOf("cp:") === 0) { try { if (JSON.parse(all[k]).at < old) p.deleteProperty(k); } catch (e) { p.deleteProperty(k); } } });
+  Object.keys(all).forEach(k => { if (k.indexOf("cp:") === 0) { try { const m = JSON.parse(all[k]); if (m.at < old && !(m.by && m.fixed)) p.deleteProperty(k); } catch (e) { p.deleteProperty(k); } } });
 }
 function unmark_(sh, r, c) {
   PropertiesService.getScriptProperties().deleteProperty(markKey_(sh, r, c));
   const cell = sh.getRange(r + 1, c + 1);
   if (String(cell.getNote() || "").indexOf(SITE_NOTE) === 0) cell.clearNote(); // הערה ישנה, מלפני השינוי
+}
+function owner_(sh, r, c) {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(markKey_(sh, r, c))).by || ""; } catch (e) { return ""; }
 }
 function isSite_(sh, r, c, v) {
   const s = PropertiesService.getScriptProperties().getProperty(markKey_(sh, r, c));

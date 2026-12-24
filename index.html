@@ -433,6 +433,12 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .cp-item .tag{background:var(--surface);color:var(--palm)}
 .cp-meta{font-size:.82rem;color:var(--muted);margin:0}
 .cp-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cu{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.92rem}
+.cu-g{display:inline-flex;align-items:center;gap:8px}
+.cu-g i{display:inline-flex;background:#fff;border-radius:3px;padding:3px}
+.cu-sub{color:var(--muted);margin:0;font-size:.92rem}
+.cu-err{color:var(--exam);font-weight:700;margin:0}
+.linkish{border:0;background:none;padding:6px 0;color:var(--water);text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;justify-self:start}
 .cp-form{max-width:none}
 .cp-form h3{font-size:1.15rem}
 .cp-rows{display:grid;gap:6px}
@@ -2456,9 +2462,18 @@ function loadFirebase(){
   const v="https://www.gstatic.com/firebasejs/10.14.1/";
   return fbLoad=add(v+"firebase-app-compat.js").then(()=>add(v+"firebase-messaging-compat.js")).catch(e=>{fbLoad=null;throw e});
 }
+/* כניסת מורים: נטענת רק בעמוד הזמנת המחשבים */
+let fbAuthLoad=null;
+function loadAuth(){
+  if(fbAuthLoad) return fbAuthLoad;
+  return fbAuthLoad=loadFirebase().then(()=>new Promise((ok,bad)=>{const sc=document.createElement("script");sc.src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js";sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc)}))
+    .then(()=>{fbInit();const a=firebase.auth();a.languageCode="he";return new Promise(ok=>{const off=a.onAuthStateChanged(()=>{off();ok(a)})})})
+    .catch(e=>{fbAuthLoad=null;throw e});
+}
+function fbInit(){if(!firebase.apps.length) firebase.initializeApp({apiKey:PUSH.apiKey,authDomain:PUSH.authDomain,projectId:PUSH.projectId,messagingSenderId:PUSH.messagingSenderId,appId:PUSH.appId})}
 async function pushToken(){
   await loadFirebase();
-  if(!firebase.apps.length) firebase.initializeApp({apiKey:PUSH.apiKey,authDomain:PUSH.authDomain,projectId:PUSH.projectId,messagingSenderId:PUSH.messagingSenderId,appId:PUSH.appId});
+  fbInit();
   const reg=await navigator.serviceWorker.ready;
   return firebase.messaging().getToken({vapidKey:PUSH.vapidKey,serviceWorkerRegistration:reg});
 }
@@ -2704,10 +2719,89 @@ function bkSubscribe(){
 /* computer bookings: read-only view of the coordinator's sheet, served by the Apps Script */
 const CP={fz:null,data:store.get("computers",null),at:0,day:null,err:false,form:false,fDay:null,sel:[],who:store.get("cpWho",""),n:"",x:"",cart:false,fixed:false,edit:null,busy:false,res:null,done:""};
 const CART_COL=27, CP_LAST=25;
-function cpMine(){return (store.get("cpMine",[])||[]).filter(m=>m.date>=iso(today))}
+const cpKey=m=>[m.date,m.row,m.col].join("|");
+/* הזמנות שנעשו מהמכשיר הזה, ולמי שמחובר/ת – גם מכל מכשיר אחר */
+function cpMine(){
+  const local=store.get("cpMine",[])||[], mine=(CU.me&&CU.mine)||[], have=new Set(mine.map(cpKey));
+  return mine.concat(local.filter(m=>!have.has(cpKey(m)))).filter(m=>m.date>=iso(today));
+}
+/* במכשיר נשמרות רק הזמנות שנעשו בלי כניסה. של מי שמחובר/ת מגיעות תמיד מהשרת */
+function cpSave(list){
+  if(!CU.me) return store.set("cpMine",list);
+  const keep=new Set(list.map(cpKey)); store.set("cpMine",(store.get("cpMine",[])||[]).filter(m=>keep.has(cpKey(m))));
+}
+/* CU: המורה המחובר/ת. me={name} אחרי שהשרת זיהה, first=חיבור ראשון שמחכה לשם וסיסמה */
+const CU={me:store.get("cpMe",null),mine:store.get("cpMyList",[]),first:null,ready:false,busy:false,err:"",pwWay:false};
+const cpOn=()=>tab()==="computers"||tab()==="staff";
+function cuKeep(j){if(j&&j.me){CU.me=j.me;CU.mine=j.mine||[];CU.first=null;store.set("cpMe",CU.me);store.set("cpMyList",CU.mine);store.set("cpWho",j.me.name)}}
+function cuClear(){CU.me=null;CU.mine=[];CU.first=null;store.set("cpMe",null);store.set("cpMyList",[])}
+async function cuToken(){const a=await loadAuth();return a.currentUser?a.currentUser.getIdToken():""}
+function cuStart(){
+  if(CU.ready) return; CU.ready=true;
+  loadAuth().then(async a=>{
+    if(!a.currentUser){if(CU.me){cuClear();if(cpOn())render()}return}
+    if(CU.me||!CU.first) await cuMe();
+  }).catch(()=>{CU.ready=false});
+}
+async function cuMe(){
+  const j=await cpPost({action:"me"});
+  if(j.needName){const a=await loadAuth();cuClear();CU.first={name:(a.currentUser&&a.currentUser.displayName)||""}}
+  else if(!j.ok&&!j.badLogin) CU.err=j.error||"הכניסה לא הושלמה. אפשר לנסות שוב.";
+  if(cpOn()) render();
+}
+async function cuLogin(){
+  if(CU.busy) return; CU.err="";
+  try{
+    /* החלון של Google חייב להיפתח מיד עם הלחיצה, ולכן הקוד כבר נטען כשהעמוד נפתח */
+    const a=await loadAuth(), g=new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({hd:"hityash.org.il",prompt:"select_account"});
+    const u=(await a.signInWithPopup(g)).user;
+    if(!/@hityash\.org\.il$/i.test(u.email||"")){await a.signOut();CU.err="צריך לבחור את חשבון ההתיישבותי, ולא חשבון פרטי.";return render()}
+    CU.busy=true; render(); await cuMe();
+  }catch(e){
+    const c=String(e&&e.code||"");
+    CU.err=/popup-closed|cancelled-popup/.test(c)?"":/popup-blocked/.test(c)?"הדפדפן חסם את החלון של Google. צריך לאשר חלונות קופצים לאתר ולנסות שוב.":"הכניסה לא הצליחה. אפשר לנסות שוב.";
+  }
+  CU.busy=false; if(cpOn()) render();
+}
+async function cuOut(){try{(await loadAuth()).signOut()}catch(e){} cuClear();CP.form=false;CP.edit=null;CP.done="";render()}
+const G_ICON=`<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>`;
+/* שורת הכניסה שמעל הטבלה */
+function cuLine(){
+  if(CU.me) return `<div class="cu"><span>מחובר/ת: <b>${esc(CU.me.name)}</b></span><button class="linkish" type="button" data-cuout>יציאה</button></div>`;
+  if(CU.first||(CP.form&&cpGated())) return "";
+  return `<div class="cu"><button class="btn ghost cu-g" type="button" data-culogin ${CU.busy?"disabled":""}>${G_ICON}<span>${CU.busy?"מתחבר…":"כניסה עם Google"}</span></button><span class="cu-sub">למורים, עם חשבון ההתיישבותי</span>${CU.err?`<span class="cu-err" role="alert">${esc(CU.err)}</span>`:""}</div>`;
+}
+/* מה שמופיע במקום טופס ההזמנה עד שהמורה מזוהה */
+function cuGate(){
+  if(CU.first) return `<form class="panel cp-form" id="cuForm" autocomplete="off"><h3>חיבור ראשון</h3><p class="cu-sub">פעם אחת בלבד. בפעם הבאה הכניסה עם Google מספיקה.</p>
+    <div class="cp-two"><div class="field"><label for="cuName">שם בטבלה</label><input id="cuName" value="${esc(CU.first.name)}" maxlength="40" required></div>
+    <div class="field"><label for="cuPw">סיסמת צוות</label><input id="cuPw" type="password" maxlength="40" value="${esc(CU.first.pw||"")}" autocomplete="off" required></div></div>
+    ${CU.err?`<p class="cu-err" role="alert">${esc(CU.err)}</p>`:""}
+    <div class="row"><button class="btn" type="submit" ${CU.busy?"disabled":""}>${CU.busy?"שולח…":"שמירה"}</button><button class="btn ghost" type="button" data-cuout>ביטול</button></div></form>`;
+  return `<section class="panel cp-form"><h3>כניסה להזמנה</h3><p class="cu-sub">למורים, עם חשבון ההתיישבותי. השם מתמלא לבד, ואפשר לערוך ולבטל הזמנות מכל מכשיר.</p>
+    <div class="row"><button class="btn cu-g" type="button" data-culogin ${CU.busy?"disabled":""}><i>${G_ICON}</i><span>${CU.busy?"מתחבר…":"כניסה עם Google"}</span></button><button class="btn ghost" type="button" data-cpclose>סגירה</button></div>
+    ${CU.err?`<p class="cu-err" role="alert">${esc(CU.err)}</p>`:""}
+    <button class="linkish" type="button" data-cupw>הזמנה עם סיסמת צוות, בלי כניסה</button></section>`;
+}
+const cpGated=()=>CU.first||(!CU.me&&!CU.pwWay&&!store.get("cpPw",""));
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-culogin],[data-cuout],[data-cupw]"); if(!b) return;
+  if("culogin" in b.dataset) cuLogin(); else if("cuout" in b.dataset) cuOut(); else {CU.pwWay=true;render()}});
+document.addEventListener("input",ev=>{if(CU.first){if(ev.target.id==="cuName")CU.first.name=ev.target.value;else if(ev.target.id==="cuPw")CU.first.pw=ev.target.value}});
+document.addEventListener("submit",async ev=>{
+  if(ev.target.id!=="cuForm") return; ev.preventDefault(); ev.stopImmediatePropagation(); if(CU.busy) return;
+  const f=CU.first; CU.busy=true; CU.err=""; render();
+  try{const j=await cpPost({action:"register",name:String(f.name||"").trim(),pw:String(f.pw||"").trim()}); if(!j.ok) CU.err=j.badPw?"סיסמת הצוות שגויה.":(j.error||"החיבור לא הצליח")}
+  catch(e){CU.err="אין חיבור. אפשר לנסות שוב."}
+  CU.busy=false; render();
+},true);
 async function cpPost(body){
-  const r=await fetch(CAL_URL,{method:"POST",body:JSON.stringify({...body,pw:store.get("cpPw","")})});
+  const idToken=CU.me||CU.first||body.action==="me"?await cuToken():"";
+  if(CU.me&&!idToken){cuClear();return {ok:false,badLogin:true,error:"צריך להיכנס שוב עם Google."}}
+  const r=await fetch(CAL_URL,{method:"POST",body:JSON.stringify(idToken?{...body,idToken}:{...body,pw:store.get("cpPw","")})});
   const j=await r.json();
+  cuKeep(j);
+  if(j&&j.badLogin){cuClear();CU.err=j.error||""}
+  if(idToken) {if(j&&j.data&&j.data.ok){CP.data=j.data;store.set("computers",j.data);CP.at=Date.now()} return j}
   if(j&&j.badPw){store.set("cpPw","");CP.pw="";j.error="סיסמת הצוות שגויה. אפשר להקליד אותה שוב.";if(j.results)j.results=null}
   if(j&&j.data&&j.data.ok){CP.data=j.data;store.set("computers",j.data);CP.at=Date.now()}
   return j;
@@ -2740,10 +2834,10 @@ function cpForm(days){
     <label class="cp-opt cp-fixed"><input type="checkbox" id="cpFixed" ${CP.fixed?"checked":""}><span><b>הזמנה קבועה – כל שבוע</b><small>תירשם בטבלה במודגש, כמו שאחראי המחשבים מסמן הזמנות קבועות${CP.fixed&&days.some(d=>d.date&&d.date<iso(today))?". אפשר לבחור גם יום שכבר עבר השבוע – ההזמנה תחול מהשבוע הבא":""}</small></span></label>
     <div class="field"><label>יום</label><div class="cp-days">${open.map(d=>`<button type="button" class="chip" data-cpfday="${d.wd}" aria-pressed="${d.wd===CP.fDay}">יום ${DAYL[d.wd]}${d.date?`<small>${d.date<iso(today)?"מהשבוע הבא":shortDate(d.date)}</small>`:""}</button>`).join("")}</div></div>
     <div class="field"><label>${E?"שיעור":"שיעורים (אפשר לסמן כמה)"}</label><div class="cp-rows">${rows}</div></div>
-    <div class="field"><label for="cpWho">שם המורה</label><input id="cpWho" value="${esc(CP.who)}" maxlength="40" required></div>
+    ${CU.me?"":`<div class="field"><label for="cpWho">שם המורה</label><input id="cpWho" value="${esc(CP.who)}" maxlength="40" required></div>`}
     ${CP.cart&&!E?`<p class="cp-note">ההזמנה תירשם בטבלה בעמודת אורן – המפתח לעגלת המחשבים שבבית אורן.</p>`:`<div class="cp-two"><div class="field"><label for="cpN">מס' מחשבים</label><input id="cpN" type="number" inputmode="numeric" min="1" max="60" value="${esc(CP.n)}"></div>
       <div class="field"><label for="cpX">ציוד נוסף (לא חובה)</label><input id="cpX" value="${esc(CP.x)}" maxlength="40" placeholder="עכברים, אוזניות…"></div></div>`}
-    ${store.get("cpPw","")?"":`<div class="field"><label for="cpPw">סיסמת צוות</label><input id="cpPw" type="password" value="${esc(CP.pw||"")}" maxlength="40" autocomplete="current-password"><small class="cp-note">פעם אחת בלבד – הטלפון יזכור אותה</small></div>`}
+    ${CU.me||store.get("cpPw","")?"":`<div class="field"><label for="cpPw">סיסמת צוות</label><input id="cpPw" type="password" value="${esc(CP.pw||"")}" maxlength="40" autocomplete="current-password"><small class="cp-note">פעם אחת בלבד – הטלפון יזכור אותה</small></div>`}
     ${res}
     <div class="row"><button class="btn" type="submit" ${CP.busy?"disabled":""}>${CP.busy?"שולח…":E?"שמירת השינויים":"הזמנה"}</button><button class="btn ghost" type="button" data-cpclose>סגירה</button></div>
   </form>`;
@@ -2758,7 +2852,7 @@ function cpFreezeBox(day,l){
 }
 function shortDate(s){if(!s)return"";const[y,m,d]=s.split("-").map(Number);return d+"."+m}
 function computersView(){
-  loadComp();
+  loadComp(); cuStart();
   const link=`<a class="btn" href="${esc(DATA.computersUrl)}" target="_blank" rel="noopener">להזמנה – פתיחת הטבלה</a>`;
   /* זמני: ההזמנה דרך האתר מושבתת עד שנתקן. להחזרה – לשנות ל-false */
   const CP_PAUSED=false;
@@ -2782,10 +2876,11 @@ function computersView(){
   <div class="cp">
     <div class="cp-top"><span class="cp-week">${week}</span><div class="cp-actions">${CP.form?"":`<button class="btn" data-cpnew="laptops">הזמנת מחשבים ניידים</button><button class="btn" data-cpnew="cart">הזמנת עגלת המחשבים בבית אורן</button>`}<a class="btn ghost" href="${esc(DATA.computersUrl)}" target="_blank" rel="noopener">פתיחת הטבלה</a></div></div>
     ${CP.done?`<div class="cp-done" role="status">${esc(CP.done)}</div>`:""}
-    ${CP.form?cpForm(days):""}
+    ${cuLine()}
+    ${CU.first||(CP.form&&cpGated())?cuGate():CP.form?cpForm(days):""}
     <div class="cp-days" role="group" aria-label="יום">${days.map(d=>`<button class="chip" data-cpday="${d.wd}" aria-pressed="${d.wd===CP.day}">יום ${DAYL[d.wd]||d.name}${d.date?`<small>${shortDate(d.date)}</small>`:""}</button>`).join("")}</div>
     <div class="cp-list">${day.lessons.length?day.lessons.map(l=>`<div class="cp-lesson ${l.bookings.length?"":"free"}"><div class="ln"><span>${esc(l.name)}</span>${l.time?`<small dir="ltr">${esc(l.time)}</small>`:""}</div><div class="cp-items">${l.bookings.length?l.bookings.map(b=>item(b,l)).join(""):`<span class="empty">אין הזמנות</span>`}</div>${cpFreezeBox(day,l)}</div>`).join(""):`<p class="empty">אין שיעורים ביום הזה בטבלה.</p>`}</div>
-    <p class="cp-meta"><span class="cp-item fixed" style="font-size:.8rem;padding:1px 8px"><span class="tag">קבוע</span></span> הזמנה קבועה (מודגשת בטבלה). <span class="cp-item frozen" style="font-size:.8rem;padding:1px 8px"><span class="tag ice">מוקפא – פנוי</span></span> הזמנה קבועה שהוקפאה (באדום בטבלה) – המחשבים שלה פנויים. הזמנה שעשית מהטלפון הזה מסומנת במסגרת, ואפשר לערוך אותה או לבטל ב־×. שינוי של כל הזמנה אחרת – בטבלה.${D.syncedAt?` · עודכן ${esc(D.syncedAt.slice(11))}`:""}${CP.err?" · אין חיבור, מוצג המידע האחרון שנטען":""}</p>
+    <p class="cp-meta"><span class="cp-item fixed" style="font-size:.8rem;padding:1px 8px"><span class="tag">קבוע</span></span> הזמנה קבועה (מודגשת בטבלה). <span class="cp-item frozen" style="font-size:.8rem;padding:1px 8px"><span class="tag ice">מוקפא – פנוי</span></span> הזמנה קבועה שהוקפאה (באדום בטבלה) – המחשבים שלה פנויים. ${CU.me?"ההזמנות שלך מסומנות":"הזמנה שנעשתה מהמכשיר הזה מסומנת"} במסגרת, ואפשר לערוך אותה או לבטל ב־×. שינוי של כל הזמנה אחרת – בטבלה.${D.syncedAt?` · עודכן ${esc(D.syncedAt.slice(11))}`:""}${CP.err?" · אין חיבור, מוצג המידע האחרון שנטען":""}</p>
   </div>`;
 }
 function renderBkTable(){
@@ -3700,7 +3795,7 @@ document.addEventListener("click",async ev=>{
   else if(d.cpcancel){const m=cpMine()[Number(d.cpcancel)]; if(!m||!confirm("לבטל את ההזמנה של "+m.who+"?")) return;
     b.disabled=true; CP.done="";
     try{const j=await cpPost({action:"cancel",wd:m.wd,row:m.row,col:m.col,who:m.who,what:m.what});
-      store.set("cpMine",cpMine().filter(x=>!(x.date===m.date&&x.row===m.row&&x.col===m.col)));
+      cpSave(cpMine().filter(x=>!(x.date===m.date&&x.row===m.row&&x.col===m.col)));
       CP.done=j.ok?"ההזמנה בוטלה.":(j.error||"הביטול לא הצליח");}
     catch(e){CP.done="אין חיבור, הביטול לא נשלח. נסו שוב או בטלו בטבלה."}
     render()}
@@ -3738,18 +3833,18 @@ document.addEventListener("submit",async ev=>{
     CP.busy=false;render();return}
   if(ev.target.id!=="cpForm") return;
   ev.preventDefault(); ev.stopImmediatePropagation();
-  const n=String(CP.n||"").trim(), x=String(CP.x||"").trim(), who=String(CP.who||"").trim();
+  const n=String(CP.n||"").trim(), x=String(CP.x||"").trim(), who=CU.me?CU.me.name:String(CP.who||"").trim();
   const what=CP.cart?"":(n&&x?n+"+"+x:(n||x)), err=[];
   if(!CP.sel.length) err.push("צריך לסמן לפחות שיעור אחד.");
   if(!who) err.push("צריך למלא שם.");
   if(!what&&!CP.cart) err.push("צריך למלא מספר מחשבים.");
-  if(!store.get("cpPw","")){const p=String(CP.pw||"").trim(); if(p) store.set("cpPw",p); else err.push("צריך להקליד את סיסמת הצוות.");}
+  if(!CU.me&&!store.get("cpPw","")){const p=String(CP.pw||"").trim(); if(p) store.set("cpPw",p); else err.push("צריך להקליד את סיסמת הצוות.");}
   if(err.length){CP.res=err.map(t=>({ok:false,text:t}));render();return}
   store.set("cpWho",who); CP.busy=true; CP.res=null; render();
   const wd=CP.fDay;
   if(CP.edit){const m=CP.edit;
     try{const j=await cpPost({action:"edit",wd:m.wd,row:m.row,col:m.col,who:m.who,what:m.what,to:{wd,row:CP.sel[0],who,what,fixed:CP.fixed}});
-      if(j.ok){store.set("cpMine",cpMine().filter(x=>!(x.date===m.date&&x.row===m.row&&x.col===m.col)).concat((j.refs||[]).map(f=>({date:j.date,wd:f.wd,row:f.row,col:f.col,who:f.who,what:f.what}))));
+      if(j.ok){cpSave(cpMine().filter(x=>!(x.date===m.date&&x.row===m.row&&x.col===m.col)).concat((j.refs||[]).map(f=>({date:j.date,wd:f.wd,row:f.row,col:f.col,who:f.who,what:f.what}))));
         CP.form=false;CP.edit=null;CP.sel=[];CP.n="";CP.x="";CP.cart=false;CP.fixed=false;CP.day=wd;CP.done="השינויים נשמרו בטבלה."}
       else CP.res=[{ok:false,text:j.error||"השמירה לא הצליחה"}]}
     catch(e){CP.res=[{ok:false,text:"אין חיבור, השינויים לא נשמרו. אפשר לנסות שוב."}]}
@@ -3759,7 +3854,7 @@ document.addEventListener("submit",async ev=>{
     if(j.error&&!j.results){CP.res=[{ok:false,text:j.error}]}
     else{
       const mine=cpMine(); (j.results||[]).forEach(r=>(r.refs||[]).forEach(f=>mine.push({date:j.date,wd,row:r.row,col:f.col,who:f.who,what:f.what})));
-      store.set("cpMine",mine);
+      cpSave(mine);
       const bad=(j.results||[]).filter(r=>!r.ok), good=(j.results||[]).filter(r=>r.ok);
       if(!bad.length){CP.form=false;CP.res=null;CP.sel=[];CP.n="";CP.x="";CP.cart=false;CP.fixed=false;CP.day=wd;
         CP.done="ההזמנה נקלטה בטבלה: "+good.map(r=>r.lesson).join(", ")+"."}
