@@ -1454,11 +1454,11 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 /* שורת החג והחזון */
 .tday{background:var(--hero);color:var(--hero-mute);padding-top:0;margin-bottom:22px}
 .tday::before,.tday-wave{display:none}
-.tday .tday-in>div{display:block}
+.tday .tday-in>div{display:flex;flex-wrap:wrap;gap:2px 28px}
 .tday-in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:start;gap:2px 28px;padding-block:9px;border-top:1px solid var(--hero-line)}
 .tday-next{font-size:.88rem;color:var(--hero-mute)}
 .tday-next b{color:var(--hero-ink)}
-.tday-quote{border:0;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.tday-quote{margin-inline-start:auto;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 .tday-quote blockquote{font-family:var(--f-body);font-size:.88rem;color:var(--hero-mute)}
 .tday-quote figcaption{color:var(--hero-mute);font-size:.88rem;font-weight:400}
 /* עמוד הבית: כל נושא מתחיל בקו, בלי קופסה */
@@ -1521,7 +1521,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .daily .tt-rh small{text-align:right}
 .pa-line{display:flex;align-items:center;gap:0 18px;min-height:48px}
 .pa-line b{font-weight:700;white-space:nowrap}
-.pa-line span{display:flex;gap:0 18px;flex:1;min-width:0}
+.pa-line span{display:flex;flex-wrap:wrap;gap:0 18px;flex:1;min-width:0}
 .pa-line .tt-link{padding:0;min-width:0;font-weight:500;white-space:nowrap;text-decoration:none}
 .pa-line .tt-link:hover{text-decoration:underline}
 .pa-x{flex:none;width:36px;height:44px;margin-inline-end:-4px;border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer}
@@ -1531,10 +1531,11 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .daily:not(:has(.day-side:not(:empty))){margin-bottom:0}
 .day-side:has(#paSide:empty:last-child){display:none}
 @media (max-width:640px){.pa-line{gap:0 12px;font-size:.88rem}.pa-line span{gap:0 12px}.pa-x{width:28px}}
+@media (max-width:380px){.pa-line,.pa-line span{gap:0 9px}.pa-line{font-size:.82rem}}
 .day-ctl:not(:has(.ms-seg)){display:contents}
 .day-ctl .tt-link{position:absolute;inset-block-start:10px;inset-inline-end:32px}
 @media (min-width:641px){.day-ctl:has(.ms-seg){position:absolute;inset-block-start:14px;inset-inline-end:36px}.day-ctl .ms-seg button{min-height:36px;padding:2px 16px}.day-ctl:has(.ms-seg) .tt-link{position:static}}
-@media (max-width:640px){.tday-quote{display:none!important}}
+@media (max-width:640px){.tday .tday-in>div{gap:2px 20px}.tday-quote{margin-inline-start:0;display:block}.tday-quote blockquote,.tday-quote figcaption{display:inline;font-size:.82rem}.tday-quote figcaption{margin-inline-start:.35em}}
 /* שוקדים */
 .letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start;font-family:var(--f-body)}
 .mag-lead{border:0;padding:0}
@@ -1574,6 +1575,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
   .dock [aria-current="page"]{background:none;font-weight:700;color:var(--palm)}
   .dock [aria-current="page"]::before{display:block;top:-1px;inset-inline:24%;width:auto;height:2px;border-radius:0;background:var(--palm);transform:none}
 }
+@media (min-width:641px) and (max-width:900px){.navbar nav.tabs a{font-size:.86rem;padding-inline:5px}.pa-btn{padding-inline:10px}}
 @media (min-width:641px){
   .navbar{background:none}
 }
@@ -3857,12 +3859,14 @@ function hebDate(d){
   }catch(e){ return "" }
 }
 function todayBoard(){
-  /* החג או החופשה הבאים בלוח הכללי */
-  const t0=iso(today);
-  const nx=(DATA.events||[]).filter(e=>e.type==="holiday"&&e.grades.includes("all")&&(e.end||e.date)>=t0).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  let next="";
-  if(nx){ const diff=Math.round((pd(nx.date)-today)/864e5);
-    next=`<p class="tday-next"><b>${esc(nx.title)}</b><span>${diff<=0?"היום":diff===1?"מחר":`בעוד ${diff} ימים`}</span></p>`; }
+  /* שני החגים או החופשות הבאים בלוח הכללי. בלי ערבי חג וצומות, ובלי חג שנופל בתוך חופשה שכבר מוצגת */
+  const t0=iso(today), nx=[], minor=/^(ערב |צום |תענית |שושן |עשרה בטבת|י[״"]ז בתמוז)/;
+  for(const e of (DATA.events||[]).filter(e=>e.type==="holiday"&&e.grades.includes("all")&&(e.end||e.date)>=t0&&!minor.test(e.title)).sort((a,b)=>a.date.localeCompare(b.date)||(b.end||b.date).localeCompare(a.end||a.date))){
+    if(nx.length&&e.date<=(nx[nx.length-1].end||nx[nx.length-1].date)) continue;
+    if(nx.push(e)===2) break;
+  }
+  const left=e=>{const n=Math.round((pd(e.date)-today)/864e5), z=e.end&&e.end>t0?pd(e.end):null; return n<=0?(z?`עד ${z.getDate()}.${z.getMonth()+1}`:"היום"):n===1?"מחר":n===2?"בעוד יומיים":`בעוד ${n} ימים`};
+  const next=nx.map(e=>`<p class="tday-next"><b>${esc(e.title)}</b><span>${left(e)}</span></p>`).join("");
   const V=DATA.vision||{};
   return `<section class="tday" aria-label="היום">
     <div class="tday-in">
