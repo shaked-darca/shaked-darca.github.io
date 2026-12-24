@@ -143,6 +143,12 @@ a.tl:hover b{text-decoration:underline}
 .tt-opts.major{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .tt-gsec .nt-hint{margin-bottom:8px}
 .tt-gsec .tt-par{margin-top:14px}
+.tt-file{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.tt-file h3{font-size:1.1rem;color:var(--palm)}
+.tt-file .nt-hint{margin:0}
+.tt-file .nt-hint:empty{display:none}
+.tt-fbtn{display:flex;flex-wrap:wrap;gap:10px}
+.tt-fbtn .btn{min-height:48px;flex:1 1 130px;max-width:240px}
 .tt-gsec h4{margin:0 0 6px}
 .tt-done{position:sticky;bottom:0;background:var(--surface);padding:10px 0;border-top:1px solid var(--line)}
 .tt-done .btn{width:100%;min-height:48px}
@@ -2633,10 +2639,71 @@ function ttView(){
     ${rows.length?ttList(rows,h=>items(sd,h)):`<div class="empty-box">אין שיעורים ביום הזה.</div>`}</div>`;
   return head+`<div class="tt">${who}${ttNewsCard(id,me)}
     <div class="tt-weeks" role="group" aria-label="בחירת שבוע">${[[0,"השבוע"],[1,"השבוע הבא"],[2,"קבועה"]].filter(([v])=>v===2||(weeks[v]&&v>=wk0)).map(([v,l])=>`<button type="button" data-tt-week="${v}" aria-pressed="${wk===v}">${v===wk0&&v===1&&today.getDay()!==6?"השבוע":l}</button>`).join("")}</div>
-    ${grid}${dayList}${ttExams(id,me)}
+    ${grid}${dayList}${me.filter||me.whole?ttFileCard():""}${ttExams(id,me)}
     <p class="tt-src">${TT.shahafUpdated?`עודכן בשחף ב-${esc(TT.shahafUpdated)}. `:""}<a href="${TT_SRC}?cls=${id}&tab=changestable" target="_blank" rel="noopener">פתיחה בשחף</a></p>
   </div>`;
 }
+/* קובץ של המערכת האישית: המערכת הקבועה (בלי שינויים של השבוע) בעמוד A4 לרוחב, כתמונה או כ-PDF.
+   מצויר על canvas בטלפון עצמו, בלי שרת. בכיתה שלמה יש הרבה שיעורים בשעה, ואז העמוד מתארך */
+function ttSheet(id,me){
+  const c=ttCls(id), W=2339, A4=1654, M=70, HW=170, at={};
+  for(const [d,h,items] of TT.regular[id]||[]){const v=ttCell(items,me,id,d,h).filter(x=>x.s&&!x.k); if(v.length) at[d+"_"+h]=v}
+  const days=[0,1,2,3,4,5].filter(d=>Object.keys(at).some(k=>k.startsWith(d+"_"))), hs=ttHours().filter(h=>days.some(d=>at[d+"_"+h]));
+  const cv=document.createElement("canvas"), g=cv.getContext("2d"), CW=(W-2*M-HW)/days.length, F='"Assistant",system-ui,sans-serif';
+  const font=(px,w)=>{g.font=`${w} ${Math.round(px)}px ${F}`};
+  const wrap=(t,w)=>{const out=[]; let l=""; for(const x of String(t).split(/\s+/)){const n=l?l+" "+x:x; if(l&&g.measureText(n).width>w){out.push(l);l=x} else l=n} if(l) out.push(l); return out};
+  const lay=k=>{ /* שורות הטקסט בכל תא, בגודל k */
+    const T={}, H=hs.map(h=>{let max=Math.max(96*k,88); for(const d of days){const L=[]; (at[d+"_"+h]||[]).forEach((x,i)=>{
+        font(32*k,700); wrap(x.s,CW-28).forEach((t,j)=>L.push([t,32*k,700,i&&!j?14*k:0]));
+        font(25*k,400); wrap([x.t,x.r].filter(Boolean).join(" · "),CW-28).forEach(t=>L.push([t,25*k,400,0]))});
+      T[d+"_"+h]=L; max=Math.max(max,L.reduce((a,l)=>a+l[1]*1.22+l[3],0)+20*k)} return max});
+    return {T,H,sum:H.reduce((a,b)=>a+b,0)}};
+  const TOP=250, FOOT=70; let k=1.15, L=lay(k); while(L.sum>A4-TOP-FOOT&&k>.62){k-=.04;L=lay(k)}
+  const spare=Math.max(0,A4-TOP-FOOT-L.sum)/hs.length, extra=Math.min(spare,40); L.H=L.H.map(x=>x+extra);
+  const HT=Math.max(A4,Math.round(TOP+FOOT+L.H.reduce((a,b)=>a+b,0)));
+  cv.width=W; cv.height=HT; g.fillStyle="#fff"; g.fillRect(0,0,W,HT); g.direction="rtl"; g.textAlign="right"; g.textBaseline="middle";
+  const R=W-M; g.fillStyle="#163a32"; font(64,700); g.fillText("מערכת שעות "+c.name,R,86);
+  font(30,400); g.fillStyle="#4a5a55"; g.fillText([me.whole?"כל הכיתה":me.majors.map(m=>"מגמת "+m).join(", "),"מחנכים: "+c.teacher].filter(Boolean).join(" · "),R,142);
+  g.textAlign="left"; g.fillText("שק״ד דרכא",M,86); font(24,400); g.fillText("המערכת הקבועה, נכון ל-"+today.toLocaleDateString("he-IL"),M,142);
+  g.textAlign="center"; g.fillStyle="#163a32"; g.fillRect(M,180,W-2*M,TOP-180); g.fillStyle="#fff"; font(34,700);
+  const x0=i=>R-HW-(i+1)*CW; days.forEach((d,i)=>g.fillText("יום "+WD[d],x0(i)+CW/2,(180+TOP)/2));
+  let y=TOP; hs.forEach((h,r)=>{const H=L.H[r]; if(r%2){g.fillStyle="#f1f5f3";g.fillRect(M,y,W-2*M,H)}
+    g.fillStyle="#163a32"; font(36,700); g.fillText(h===10?"מוקדם":h,R-HW/2,y+H/2-18); font(23,400); g.fillStyle="#4a5a55"; g.direction="ltr"; g.fillText(TT.hours[h].join("–"),R-HW/2,y+H/2+20); g.direction="rtl";
+    days.forEach((d,i)=>{const l=L.T[d+"_"+h]; let yy=y+(H-l.reduce((a,z)=>a+z[1]*1.22+z[3],0))/2;
+      for(const [t,px,w,gap] of l){yy+=gap; font(px,w); g.fillStyle=w===700?"#16201e":"#4a5a55"; g.fillText(t,x0(i)+CW/2,yy+px*.61); yy+=px*1.22}});
+    y+=H});
+  g.strokeStyle="#b9c7c1"; g.lineWidth=2; let ly=TOP; for(const H of [...L.H,0]){g.beginPath();g.moveTo(M,ly);g.lineTo(R,ly);g.stroke();ly+=H}
+  const bot=TOP+L.H.reduce((a,b)=>a+b,0); [M,R,...days.map((d,i)=>x0(i)+CW)].forEach(x=>{g.beginPath();g.moveTo(x,TOP);g.lineTo(x,bot);g.stroke()});
+  return cv;
+}
+const ttBytes=(cv,type,q)=>Uint8Array.from(atob(cv.toDataURL(type,q).split(",")[1]),x=>x.charCodeAt(0));
+/* PDF של עמוד אחד שבתוכו התמונה */
+function ttPdf(cv){
+  const jpg=ttBytes(cv,"image/jpeg",.92), w=842, h=Math.round(842*cv.height/cv.width), enc=new TextEncoder(), parts=[], off=[]; let n=0;
+  const put=x=>{const b=typeof x==="string"?enc.encode(x):x; parts.push(b); n+=b.length}, obj=(i,x)=>{off[i]=n; put(i+" 0 obj\n"+x)};
+  const draw=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+  put("%PDF-1.4\n");
+  obj(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n"); obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n");
+  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>\nendobj\n`);
+  obj(4,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); put(jpg); put("\nendstream\nendobj\n");
+  obj(5,`<</Length ${draw.length}>>\nstream\n${draw}\nendstream\nendobj\n`);
+  const x=n; put("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+/* בטלפון נפתח חלון השיתוף (שמירה, הדפסה, שליחה). במחשב הקובץ יורד */
+async function ttSave(kind){
+  const id=store.get("ttClass",null), c=ttCls(id), msg=t=>{const m=document.getElementById("ttFileMsg"); if(m) m.textContent=t};
+  try{
+    const cv=ttSheet(id,ttMine(id)), png=kind==="png", blob=png?new Blob([ttBytes(cv,"image/png")],{type:"image/png"}):ttPdf(cv), name=`מערכת שעות ${c.name}.${png?"png":"pdf"}`;
+    const file=new File([blob],name,{type:blob.type});
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});msg("");return}catch(e){if(e.name==="AbortError") return}}
+    await LOCAL_DL.save({filename:name,data:blob}); msg("הקובץ ירד למכשיר.");
+  }catch(e){msg("יצירת הקובץ לא הצליחה. נסו שוב.")}
+}
+const ttFileCard=()=>`<section class="tt-file" aria-labelledby="ttFileH"><h3 id="ttFileH">קובץ של המערכת שלי</h3>
+  <p class="nt-hint">עמוד אחד עם המערכת הקבועה, לשמירה, להדפסה או לשליחה. מילויי מקום לא נכללים.</p>
+  <div class="tt-fbtn"><button type="button" class="btn" data-tt-file="pdf">קובץ PDF</button><button type="button" class="btn ghost" data-tt-file="png">תמונה</button></div><p class="nt-hint" id="ttFileMsg" role="status"></p></section>`;
 /* עמודי מקצוע */
 function ttSubjects(){
   const R={};
@@ -2679,11 +2746,12 @@ function subjectPage(x){
   <section class="me-card"><h3>קבוצות ומורים</h3>${gs.map(g=>`<details class="sj-grade" ${gs.length===1||g===mine?"open":""}><summary>שכבת ${GN(g)}</summary><ul class="sj-groups">${G.filter(z=>z.grade===g).sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t)}</span><small>${[...z.cls].join(", ")} · ${z.slots.size===1?"שעה בשבוע":z.slots.size+" שעות בשבוע"}</small></li>`).join("")}</ul></details>`).join("")}</section></div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-done]"); if(!b) return;
+  const b=e.target.closest("[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
   const d=b.dataset; /* summary: הדפדפן פותח וסוגר בעצמו, כאן רק זוכרים */
   if("ttFold" in d){S.ttOpen=!b.parentNode.open;return}
   if("ttNews" in d){S.ttNews=!b.parentNode.open; if(S.ttNews) ttMarkSeen(store.get("ttClass",null)); return}
   if("ttGonews" in d){S.ttNews=true;return} /* הקישור עצמו פותח את עמוד המערכת */
+  if(d.ttFile){ttSave(d.ttFile);return}
   if("mwFold" in d){store.set("mwOpen",!b.parentNode.open);return}
   if("ttHome" in d){store.set("ttHomeOpen",!b.parentNode.open);return}
   const id=store.get("ttClass",null), all=store.get("ttGroups",{}); let top=false;
