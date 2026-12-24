@@ -2795,7 +2795,7 @@ function openViewer(id,i){
 
 /* ---------- "my week" on the home page (grade remembered on this device) ---------- */
 /* כותרת שנפתחת ונסגרת. פתוח כברירת מחדל, והמצב נזכר במכשיר */
-const mwFold=(sum,body)=>`<details class="myweek tt-fold" ${store.get("mwOpen",true)?"open":""}><summary data-mw-fold><span class="tt-ft"><h2>השבוע</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
+const mwFold=(sum,body)=>`<details class="myweek tt-fold" ${store.get("mwOpen",false)?"open":""}><summary data-mw-fold><span class="tt-ft"><h2>השבוע</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
 function myWeek(){
   const g=store.get("myGrade",null);
   if(!g||!GL[g]||g==="all"){
@@ -3506,7 +3506,7 @@ document.addEventListener("click",e=>{
 });
 /* parents page: school buses + cafeteria. Times from the school (Dec 2026). */
 const PAR_OPEN={}; /* what the visitor opened or closed on the parents page, kept across re-renders */
-const parOpen=id=>(PAR_OPEN[id]??matchMedia("(min-width:1080px)").matches)?" open":"";
+const parOpen=id=>(PAR_OPEN[id]??store.get("parOpen",{})[id])?" open":"";
 function parentsView(){
   const my=store.get("parTown",""), wd=new Date().getDay(), mb=my in BUS_BY?BUS_AM[BUS_BY[my]]:null;
   const today=BUS[wd]||null, next=today||BUS[0];
@@ -3537,7 +3537,7 @@ function parentsView(){
   </div></details></div>`).replace(SHOW_BUS?"":/<details class="guide solo" id="buses"[\s\S]*?<!--\/buses-->/,"");
 }
 
-document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.solo")&&d.isConnected)PAR_OPEN[d.id]=d.open},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.solo")&&d.isConnected){PAR_OPEN[d.id]=d.open;store.set("parOpen",{...store.get("parOpen",{}),[d.id]:d.open})}},true);
 document.addEventListener("change",e=>{if(e.target.id==="parTown"){store.set("parTown",e.target.value);render();}});
 
 /* ---------- render ---------- */
@@ -3899,7 +3899,7 @@ function issueCard(p,mode){
   const fallback=!stories.length&&!feat&&p.toc&&p.toc.length?`<div class="toc"><span class="label">עוד בגיליון</span><ul>${p.toc.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"";
   const when=`${esc(p.heb||"")}${p.heb?", ":""}${fmt(p.date)}`;
   /* בעמוד הבית הגיליון הוא כותרת נפתחת, כמו המערכת היומית והשבוע שלי */
-  const fold=x=>home?`<details class="tt-fold mag-fold" ${store.get("magOpen",true)?"open":""}><summary data-mag-fold><span class="tt-ft"><h2>השוקדים: מה קורה בשקד?</h2><small>${esc(p.title)} · ${when}</small></span></summary>${x}</details>`:x;
+  const fold=x=>home?`<details class="tt-fold mag-fold" ${store.get("magOpen",false)?"open":""}><summary data-mag-fold><span class="tt-ft"><h2>השוקדים: מה קורה בשקד?</h2><small>${esc(p.title)} · ${when}</small></span></summary>${x}</details>`:x;
   return fold(`<article class="issue mag">
     ${home?"":`<header class="issue-head"><span class="kicker">שוקדים על המלאכה</span><span class="meta">${when}</span></header>
     <h2>${esc(p.title)}</h2>`}
