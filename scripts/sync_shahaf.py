@@ -5,7 +5,7 @@ Usage: python3 scripts/sync_shahaf.py data/timetable.json
 Prints CHANGED, UNCHANGED or FAILED.
 
 Source: https://shakeds.shahaf.site (public, the same pages students see in Shahaf).
-Every school-day hour GitHub Actions runs this, so the site follows Shahaf by itself:
+Every 15 minutes on school days GitHub Actions runs this, so the site follows Shahaf by itself:
 the regular timetable, this week and next week with substitutions and cancellations,
 and the upcoming exams. Nothing personal is stored; a student's choice of class and
 groups stays in their own phone.
@@ -149,7 +149,15 @@ def main(path):
     if len(cls) < 10:
         raise RuntimeError("class list not found")
     upd = re.search(r"מעודכן ל:\s*([\d.]+),\s*שעה:\s*([\d:]+)", first)
-    out = {"source": BASE, "shahafUpdated": f"{upd.group(1)} {upd.group(2)}" if upd else "",
+    stamp = f"{upd.group(1)} {upd.group(2)}" if upd else ""
+    try:
+        old = json.load(open(path, encoding="utf-8"))
+    except FileNotFoundError:
+        old = {}
+    # Shahaf was not exported again since the last sync today: one page was enough to know
+    if stamp and old.get("shahafUpdated") == stamp and old.get("syncedAt", "")[:10] == today.isoformat():
+        print("UNCHANGED"); return
+    out = {"source": BASE, "shahafUpdated": stamp,
            "classes": cls, "hours": {}, "regular": {}, "weeks": {}, "exams": {}}
     for c in cls:
         i = c["id"]
@@ -166,14 +174,6 @@ def main(path):
         out["exams"][str(i)] = ex
         time.sleep(0.3)
     out["hours"] = dict(sorted(out["hours"].items(), key=lambda kv: int(kv[0])))
-    new = json.dumps(out, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
-    try:
-        old = json.load(open(path, encoding="utf-8"))
-        old.pop("syncedAt", None)
-        if json.dumps(old, ensure_ascii=False, separators=(",", ":")) == new:
-            print("UNCHANGED"); return
-    except FileNotFoundError:
-        pass
     out["syncedAt"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

@@ -2,8 +2,9 @@ name: סנכרון מערכת שעות משחף
 
 on:
   schedule:
-    # every hour, 05:00-19:00 Israel time (03-17 UTC in winter), Sunday to Friday
-    - cron: "7 3-17 * * 0-5"
+    # every 15 minutes, 05:00-21:00 Israel time (03-19 UTC in winter), Sunday to Friday.
+    # GitHub skips many scheduled runs, so we ask often; a run with nothing new reads one page and stops.
+    - cron: "7,22,37,52 3-19 * * 0-5"
   workflow_dispatch: {}
 
 permissions:
