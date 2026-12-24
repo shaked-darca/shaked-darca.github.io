@@ -143,6 +143,11 @@ a.tl:hover b{text-decoration:underline}
 .tt-opts.major{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .tt-gsec .nt-hint{margin-bottom:8px}
 .tt-gsec .tt-par{margin-top:14px}
+.tt-tfind label{font-weight:700}
+.tt-tfind input{font:inherit;font-size:1.05rem;min-height:48px;padding:10px 12px;border:1px solid var(--muted);border-radius:10px;background:var(--surface);color:inherit;width:100%}
+.tt-tfind .nt-hint{margin:0}
+.tt-tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;max-height:272px;overflow-y:auto;align-content:start}
+.tt-tlist .tt-opt[hidden]{display:none}
 .tt-file{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .tt-file h3{font-size:1.1rem;color:var(--palm)}
 .tt-file .nt-hint{margin:0}
@@ -2541,7 +2546,10 @@ function ttPicker(){
   return `<div class="tt-step"><h3 id="ttQ0">של מי המערכת?</h3><div class="tt-opts wide" role="group" aria-labelledby="ttQ0">
       <button type="button" class="tt-opt" data-tt-role="c" aria-pressed="${!T}"><b>לפי כיתה</b><small>תלמידים ומחנכים</small></button>
       <button type="button" class="tt-opt" data-tt-role="m" aria-pressed="${T}"><b>לפי שם מורה</b><small>מורים מקצועיים</small></button></div></div>
-    ${T?`<label class="bus-pick"><span>מה השם שלך?</span><select id="ttTeacher"><option value="">בחירה מהרשימה</option>${ttTeachers().map(t=>`<option value="${esc(t)}" ${cur==="m:"+t?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`:ttClassPick(grades,cur,g)}`;
+    ${T?`<div class="tt-step tt-tfind"><label for="ttTq">מה השם שלך?</label>
+      <input id="ttTq" type="search" autocomplete="off" enterkeyhint="search" placeholder="שם פרטי או שם משפחה" aria-describedby="ttTn">
+      <p class="nt-hint" id="ttTn" role="status">מקלידים כמה אותיות, או בוחרים מהרשימה.</p>
+      <div class="tt-tlist" role="group" aria-label="שמות המורים">${ttTeachers().map(t=>`<button type="button" class="tt-opt" data-tt-teacher="${esc(t)}" aria-pressed="${cur==="m:"+t}">${esc(t)}</button>`).join("")}</div></div>`:ttClassPick(grades,cur,g)}`;
 }
 function ttClassPick(grades,cur,g){
   return `<div class="tt-step"><h3 id="ttQ1">באיזו שכבה לומדים?</h3>
@@ -2750,8 +2758,14 @@ async function ttSave(kind){
 const ttFileCard=()=>`<section class="tt-file" aria-labelledby="ttFileH"><h3 id="ttFileH">קובץ של המערכת שלי</h3>
   <p class="nt-hint">עמוד אחד עם המערכת הקבועה, לשמירה, להדפסה או לשליחה. מילויי מקום לא נכללים.</p>
   <div class="tt-fbtn"><button type="button" class="btn" data-tt-file="pdf">קובץ PDF</button><button type="button" class="btn ghost" data-tt-file="png">תמונה</button></div><p class="nt-hint" id="ttFileMsg" role="status"></p></section>`;
-document.addEventListener("change",e=>{ if(e.target.id!=="ttTeacher"||!e.target.value) return;
-  store.set("ttClass","m:"+e.target.value); Object.assign(S,{ttChange:false,ttRole:null,ttGrade:null,ttOpen:false}); render();
+/* חיפוש מורה: כל מילה שהוקלדה היא תחילת שם פרטי או שם משפחה, בכל סדר */
+document.addEventListener("input",e=>{ if(e.target.id!=="ttTq") return;
+  const q=ttNorm(e.target.value).split(" ").filter(Boolean); let n=0;
+  document.querySelectorAll(".tt-tlist .tt-opt").forEach(b=>{const w=ttNorm(b.dataset.ttTeacher).split(" "), ok=q.every(x=>w.some(y=>y.startsWith(x))); b.hidden=!ok; if(ok)n++});
+  document.getElementById("ttTn").textContent=!q.length?"מקלידים כמה אותיות, או בוחרים מהרשימה.":n===0?"לא נמצא שם כזה. אפשר לנסות רק שם משפחה.":n===1?"נמצא שם אחד.":`נמצאו ${n} שמות.`;
+});
+document.addEventListener("keydown",e=>{ if(e.target.id!=="ttTq"||e.key!=="Enter") return;
+  e.preventDefault(); const l=document.querySelectorAll(".tt-tlist .tt-opt:not([hidden])"); if(l.length===1) l[0].click(); else e.target.blur();
 });
 /* עמודי מקצוע */
 function ttSubjects(){
@@ -2795,7 +2809,7 @@ function subjectPage(x){
   <section class="me-card"><h3>קבוצות ומורים</h3>${gs.map(g=>`<details class="sj-grade" ${gs.length===1||g===mine?"open":""}><summary>שכבת ${GN(g)}</summary><ul class="sj-groups">${G.filter(z=>z.grade===g).sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t)}</span><small>${[...z.cls].join(", ")} · ${z.slots.size===1?"שעה בשבוע":z.slots.size+" שעות בשבוע"}</small></li>`).join("")}</ul></details>`).join("")}</section></div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-tt-role],[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
+  const b=e.target.closest("[data-tt-role],[data-tt-teacher],[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
   const d=b.dataset; /* summary: הדפדפן פותח וסוגר בעצמו, כאן רק זוכרים */
   if("ttFold" in d){S.ttOpen=!b.parentNode.open;return}
   if("ttNews" in d){S.ttNews=!b.parentNode.open; if(S.ttNews) ttMarkSeen(store.get("ttClass",null)); return}
@@ -2805,6 +2819,7 @@ document.addEventListener("click",e=>{
   if("ttHome" in d){store.set("ttHomeOpen",!b.parentNode.open);return}
   const id=store.get("ttClass",null), all=store.get("ttGroups",{}); let top=false;
   if(d.ttRole){S.ttRole=d.ttRole;S.ttOpen=true}
+  else if(d.ttTeacher){store.set("ttClass","m:"+d.ttTeacher); Object.assign(S,{ttChange:false,ttRole:null,ttGrade:null,ttOpen:false}); top=true}
   else if(d.ttGrade) S.ttGrade=d.ttGrade;
   else if(d.ttClass){store.set("ttClass",+d.ttClass);S.ttChange=false;S.ttRole=null;S.ttGrade=null;S.ttOpen=undefined;top=true}
   else if(d.ttGroup){ /* קבוצה חדשה מחליפה קבוצה אחרת של אותו מקצוע שיושבת באותה שעה */
