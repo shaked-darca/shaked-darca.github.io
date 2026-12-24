@@ -121,7 +121,6 @@ a.tl:hover b{text-decoration:underline}
 .tt-fold>summary::-webkit-details-marker{display:none}
 .tt-fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-inline-start:auto}
 .tt-fold[open]>summary::after{transform:translateY(3px) rotate(225deg)}
-.me-side{display:grid;gap:14px;align-content:start;min-width:0}
 .tt-fold{scroll-margin-top:90px}
 .tt-ft{display:grid;line-height:1.35}
 .tt-ft b{font-size:1.1rem;color:var(--palm)}
@@ -617,11 +616,24 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .me{display:grid;gap:14px;max-width:640px}
 .me-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:16px 18px;display:grid;gap:14px}
 .me-card h3{margin:0;font-size:1.1rem;color:var(--palm)}
+.me.mz{max-width:900px}
+.mz>.me-card{align-content:start;min-width:0}
+.mz>.me-card>h3{font-size:1.35rem}
+.mz-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mz-t{display:flex;align-items:flex-start;gap:9px;min-width:0;min-height:64px;padding:11px 12px;border:1px solid var(--line);border-radius:var(--r,14px);background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mz-t svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--palm)}
+.mz-t span{display:grid;gap:1px;min-width:0;line-height:1.3}
+.mz-t small{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mz-t[aria-current]{background:var(--palm-soft);border-color:var(--palm);box-shadow:inset 0 0 0 1px var(--palm)}
+.mz-t[aria-current] small{color:var(--ink)}
+.mz .tt-fb{padding:0}
+.mz .me-go{justify-self:start}
+#ttMe{scroll-margin-top:90px}
+@media (min-width:761px){
+  .mz-index{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .me-card h4{margin:0 0 4px;font-size:1rem}
 .me-card>.nt-hint{margin:-8px 0 0}
-.me-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.me-status{font-size:.85rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--muted)}
-.me-status.on{background:#e1efe3;color:var(--palm)}
 #ntHost{display:grid;gap:14px}
 .me-off{justify-self:start;color:var(--exam)}
 .me-up{list-style:none;margin:0;padding:0;display:grid}
@@ -988,7 +1000,6 @@ html[data-fs="2"]{font-size:125%}
 :root[data-theme="dark"] .btn.wa,:root[data-theme="dark"] .nt-day[aria-pressed="true"]{color:#06120e}
 :root[data-theme="dark"] .btn.wa{background:#5fd08f}
 :root[data-theme="dark"] .cp-item.cart,:root[data-theme="dark"] .cp-note{background:var(--holiday-soft)}
-:root[data-theme="dark"] .me-status.on{background:var(--palm-soft)}
 :root[data-theme="dark"] .cp-item .tag.ice{background:var(--exam-soft);color:var(--exam)}
 :root[data-theme="dark"] .page-thumb img,:root[data-theme="dark"] .sec-imgs img,:root[data-theme="dark"] .photo img{filter:brightness(.92)}
 :root[data-theme="dark"] .cell.today,:root[data-theme="dark"] .cell.today.sel{box-shadow:none}
@@ -1316,8 +1327,12 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
   /* הזמנת מחשבים, האזור שלי, שיבוצים */
   .cp{max-width:none}
   .cp-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .me:not(.sj){max-width:none;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
-  .me:not(.sj)>.me-card:nth-child(2){grid-column:2;grid-row:1/span 3}
+  .me.mz{max-width:none;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}
+  .mz-index{grid-template-columns:1fr;position:sticky;top:calc(var(--bar-h) + 20px)}
+  .mz>.me-card{padding:22px 24px}
+  .mz .nt-topic{display:flex;align-items:center;flex-wrap:wrap}
+  .mz .nt-topic>label{flex:0 0 220px}
+  .mz .nt-when{padding:8px 12px}
   .cards{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 }
 .par-form{display:none}
@@ -1770,25 +1785,48 @@ function ntUpcoming(p,n){
   notifyEvents(p).forEach(e=>nWhenOf(p,topicOf(e)).forEach(d=>{const at=pd(e.date); at.setDate(at.getDate()-d); at.setHours(p.hour||17,0,0,0); if(at>now) out.push({at,e,d})}));
   return out.sort((a,b)=>a.at-b.at).slice(0,n);
 }
+/* אינדקס של נושאים, ונושא אחד פתוח בכל פעם. בכל נושא באינדקס רשום מה כבר מוגדר */
+const ME_IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ME_TOPICS=[
+  ["grade","השכבה שלי",ME_IC('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>')],
+  ["tt","מערכת השעות",ME_IC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')],
+  ["nt","התראות",NT_BELL],
+  ["up","התזכורות הקרובות",ME_IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')]];
+const meDay=d=>`יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}`;
+function meTtSum(){
+  if(!TT) return TTerr?"לא נטענה":"טוען…";
+  const c=ttCls(store.get("ttClass",null)); return c?ttSum(c,ttMine(c.id)):"עוד לא נבחרה";
+}
 function meView(){
-  const g=store.get("myGrade",null), saved=nPrefs(), on=!!(saved&&saved.push);
-  const up=on?ntUpcoming(saved,5):[];
-  return `<div class="masthead"><h2>האזור שלי</h2><p>ההגדרות נשמרות בטלפון הזה בלבד, בלי כניסה ובלי סיסמה.</p></div>
-  <div class="me">
-    <div class="me-side">
-    <section class="me-card"><h3>השכבה שלי</h3><p class="nt-hint">עמוד הבית מציג את "השבוע שלי" לפי השכבה הזו.</p>
-      <div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-my-grade="${x}" aria-pressed="${g===x}">${esc(GL[x])}</button>`).join("")}</div></section>
-    <div id="ttMe">${ttMeCard()}</div></div>
-    <section class="me-card"><div class="me-head"><h3>התראות</h3><span class="me-status ${on?"on":""}">${on?"פעילות בטלפון הזה":"כבויות"}</span></div><div id="ntHost"></div></section>
-    ${up.length?`<section class="me-card"><h3>התזכורות הקרובות</h3><ul class="me-up">${up.map(x=>`<li><span class="me-up-t">יום ${WD[x.at.getDay()]} ${x.at.getDate()}.${x.at.getMonth()+1}, ${x.at.getHours()}:00</span><span class="me-up-e">${esc(x.e.title)}</span><small>${ntDays(x.d)}</small></li>`).join("")}</ul></section>`:""}
+  const g=store.get("myGrade",null), saved=nPrefs(), on=!!(saved&&saved.push), up=on?ntUpcoming(saved,5):[], cur=S.meT||"grade";
+  const sum={grade:GL[g]?esc(GL[g]):"עוד לא נבחרה", tt:meTtSum(), nt:on?"פעילות":"כבויות", up:up.length?"הקרובה: "+meDay(up[0].at):"אין תזכורות"};
+  const body={
+    grade:()=>`<p class="nt-hint">עמוד הבית מציג את "השבוע שלי" לפי השכבה הזו.</p>
+      <div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-my-grade="${x}" aria-pressed="${g===x}">${esc(GL[x])}</button>`).join("")}</div>`,
+    tt:()=>`<div id="ttMe">${ttMeCard()}</div>`,
+    nt:()=>`<div id="ntHost"></div>`,
+    up:()=>up.length?`<ul class="me-up">${up.map(x=>`<li><span class="me-up-t">${meDay(x.at)}, ${x.at.getHours()}:00</span><span class="me-up-e">${esc(x.e.title)}</span><small>${ntDays(x.d)}</small></li>`).join("")}</ul>`
+      :on?`<p class="nt-hint">אין כרגע אירועים קרובים בנושאים ובשכבות שבחרת.</p>`
+      :`<p class="nt-hint">אחרי שמפעילים התראות, התזכורות הבאות יופיעו כאן לפי הסדר.</p><button type="button" class="btn me-go" data-me-topic="nt">להגדרת ההתראות</button>`};
+  const [k,name]=ME_TOPICS.find(t=>t[0]===cur);
+  return `<div class="masthead"><h2>האזור שלי</h2><p>ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה.</p></div>
+  <div class="me mz">
+    <nav class="mz-index" aria-label="נושאים באזור שלי">${ME_TOPICS.map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="tt"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}</nav>
+    <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${name}</h3>${body[k]()}</section>
   </div>`;
 }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-me-topic]"); if(!b) return;
+  const y=window.scrollY; S.meT=b.dataset.meTopic; render(); window.scrollTo(0,y);
+  const v=document.querySelector("#view .view"); if(v) v.style.animation="none"; /* בלי הבהוב בכל מעבר */
+  const t=document.querySelector(`.mz-t[data-me-topic="${S.meT}"]`); if(t) t.focus({preventScroll:true});
+});
 function mountNotify(host){
   if(!host) return;
   const p=ntDraft||(ntDraft=ntStart());
-  host.innerHTML=`<div class="nt-sec"><h4>על אילו שכבות</h4><p class="nt-hint">אפשר לבחור כמה. מורים בוחרים "צוות", ואם רוצים גם שכבה.</p><div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-nt-grade="${x}" aria-pressed="${p.grades.includes(x)}">${esc(GL[x])}</button>`).join("")}</div></div>
-    <div class="nt-sec"><h4>נושאים ומתי</h4><p class="nt-hint">לכל נושא אפשר לבחור כמה תזכורות, למשל גם שבוע לפני וגם יום לפני.</p><div class="nt-topics"></div></div>
-    <div class="nt-sec nt-hour"><h4><label for="ntHour">באיזו שעה?</label></h4><select id="ntHour" data-nt-hour>${NHOURS.map(h=>`<option value="${h}" ${h===p.hour?"selected":""}>${h}:00</option>`).join("")}</select></div>
+  host.innerHTML=`<div class="nt-sec"><h4>1. על אילו שכבות?</h4><p class="nt-hint">אפשר לבחור כמה. מורים בוחרים "צוות", ואם רוצים גם שכבה.</p><div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-nt-grade="${x}" aria-pressed="${p.grades.includes(x)}">${esc(GL[x])}</button>`).join("")}</div></div>
+    <div class="nt-sec"><h4>2. על מה ומתי להזכיר?</h4><p class="nt-hint">לכל נושא אפשר לבחור כמה תזכורות, למשל גם שבוע לפני וגם יום לפני.</p><div class="nt-topics"></div></div>
+    <div class="nt-sec nt-hour"><h4><label for="ntHour">3. באיזו שעה?</label></h4><select id="ntHour" data-nt-hour>${NHOURS.map(h=>`<option value="${h}" ${h===p.hour?"selected":""}>${h}:00</option>`).join("")}</select></div>
     <p class="nt-err" role="alert"></p>
     <div class="nt-acts">${pushReady()?`<button type="button" class="btn" data-nt-push>${p.push?"שמירת השינויים":"הפעלת התראות בטלפון"}</button>`:""}<button type="button" class="btn ghost" data-nt-ics>הוספה ליומן בטלפון</button></div>
     ${p.push&&pushReady()?`<button type="button" class="link-btn me-off" data-nt-off>כיבוי כל ההתראות בטלפון הזה</button>`:""}`;
@@ -1884,7 +1922,7 @@ async function savePush(p,btn,off){
     pushToast("לא הצלחנו "+(off?"לכבות":"להפעיל")+" את ההתראות כרגע. נסו שוב בעוד כמה דקות.");
   }
 }
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-notify]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); if(location.hash!=="#me") location.hash="#me"; else render(); window.scrollTo(0,0);});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-notify]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); if(b.id!=="bellBtn") S.meT="nt"; if(location.hash!=="#me") location.hash="#me"; else render(); window.scrollTo(0,0);});
 /* Firebase sometimes changes a phone's address; once a week the app quietly sends the current one again */
 window.addEventListener("load",()=>{
   const p=nPrefs();
@@ -2414,6 +2452,7 @@ function ttFresh(){
   if(["tt","subjects"].includes(tab())) return render();
   const h=document.getElementById("ttHome"); if(h) h.innerHTML=ttToday();
   const m=document.getElementById("ttMe"); if(m) m.innerHTML=ttMeCard();
+  const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
 }
 const ttNorm=s=>String(s||"").replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
 /* שם המקצוע הכללי: "מתמטיקה 4" ו"מתמטיקה א2" שייכים לעמוד "מתמטיקה" */
@@ -2550,19 +2589,23 @@ function ttClassPick(grades,cur,g){
 }
 const GN=g=>g.length>1?g[0]+"״"+g[1]:g+"׳";
 /* ההגדרה האישית: כותרת שנפתחת ונסגרת. פתוחה לבד רק עד שבוחרים */
-function ttSetup(c,me){
+function ttSum(c,me){
+  const np=me.picked?me.elect.filter(x=>me.picked.includes(x.k)).length:0;
+  const mine=[...me.majors.map(m=>"מגמת "+esc(m)),np?(np===1?"קבוצה אחת":np+" קבוצות"):""].filter(Boolean).join(" · ")||"עוד לא נבחרו קבוצות";
+  return me.teacher?"המערכת של "+esc(c.name):`${esc(c.name)} ${esc(c.teacher)}${me.whole?" · מערכת כיתתית":me.elect.length?" · "+mine:""}`;
+}
+function ttSetup(c,me,flat){
   const pick=!c||S.ttChange, open=S.ttOpen??(!c||(!!me.elect.length&&!me.picked&&!me.whole));
-  const np=me&&me.picked?me.elect.filter(x=>me.picked.includes(x.k)).length:0;
-  const mine=!me?"":[...me.majors.map(m=>"מגמת "+esc(m)),np?(np===1?"קבוצה אחת":np+" קבוצות"):""].filter(Boolean).join(" · ")||"עוד לא נבחרו קבוצות";
-  const sum=!c?"בוחרים כיתה או שם מורה, פעם אחת":me.teacher?"המערכת של "+esc(c.name):`${esc(c.name)} ${esc(c.teacher)}${me.whole?" · מערכת כיתתית":me.elect.length?" · "+mine:""}`;
-  return `<details class="tt-fold" ${open?"open":""}><summary data-tt-fold><span class="tt-ft"><b>הגדרת המערכת האישית</b><small>${sum}</small></span></summary>
-    <div class="tt-fb">${pick?ttPicker():`<div class="tt-who"><span>${me.teacher?"המערכת של:":"הכיתה שלי:"}</span><b>${esc(c.name)}</b><button type="button" class="tt-link" data-tt-change>${me.teacher?"החלפה":"החלפת כיתה"}</button></div>
+  const sum=c?ttSum(c,me):"בוחרים כיתה או שם מורה, פעם אחת";
+  const body=`<div class="tt-fb">${pick?ttPicker():`<div class="tt-who"><span>${me.teacher?"המערכת של:":"הכיתה שלי:"}</span><b>${esc(c.name)}</b><button type="button" class="tt-link" data-tt-change>${me.teacher?"החלפה":"החלפת כיתה"}</button></div>
       ${me.teacher?"":`<div class="tt-step"><h3 id="ttQ3">מה להציג?</h3><div class="tt-opts wide" role="group" aria-labelledby="ttQ3">
         <button type="button" class="tt-opt" data-tt-whole="0" aria-pressed="${!me.whole}"><b>רק הקבוצות שלי</b><small>לתלמידים</small></button>
         <button type="button" class="tt-opt" data-tt-whole="1" aria-pressed="${me.whole}"><b>כל הכיתה</b><small>למחנכים</small></button></div></div>`}
       ${me.elect.length&&!me.whole?ttGroupsCard(c.id,me):""}`}
     <p class="nt-hint">הבחירה נשמרת במכשיר הזה, גם אחרי שסוגרים את האתר.</p>
-    ${pick?"":`<div class="tt-done"><button type="button" class="btn" data-tt-done>סיום</button></div>`}</div></details>`;
+    ${pick?"":`<div class="tt-done"><button type="button" class="btn" data-tt-done>${flat?"שמירה ומעבר למערכת":"סיום"}</button></div>`}</div>`;
+  return flat?body:`<details class="tt-fold" ${open?"open":""}><summary data-tt-fold><span class="tt-ft"><b>הגדרת המערכת האישית</b><small>${sum}</small></span></summary>
+    ${body}</details>`;
 }
 /* עדכונים: כל מילוי מקום, ביטול ופעילות מיוחדת מהיום והלאה, לפי הבחירה של התלמיד או המחנך.
    שעות רצופות עם אותו שינוי מתאחדות. "חדש" = לא היה ברשימה בפעם הקודמת שפתחו אותה במכשיר הזה */
@@ -2602,7 +2645,7 @@ function ttSaveMajors(id,list){const a=store.get("ttMajors",{}); a[id]=list; sto
 function ttMeCard(){
   if(!TT) return `<div class="empty-box" role="status">${TTerr?"הגדרת המערכת לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען את הגדרת המערכת…"}</div>`;
   const id=store.get("ttClass",null), c=ttCls(id);
-  return ttSetup(c,c?ttMine(id):null)+(c?`<a class="tt-link" href="#tt">למערכת שלי</a>`:"");
+  return ttSetup(c,c?ttMine(id):null,true);
 }
 /* עמוד הבית: הלו"ז להיום, למי שבחר כיתה. נסגר ונפתח, והמצב נזכר במכשיר */
 function ttToday(){
@@ -2821,11 +2864,12 @@ document.addEventListener("click",e=>{
   else if(d.ttWeek!==undefined) S.ttWeek=+d.ttWeek;
   else if(d.ttDay!==undefined) S.ttDay=+d.ttDay;
   else if("ttChange" in d){S.ttChange=true;S.ttOpen=true;top=true}
-  else {if(!store.get("ttWhole",false)) all[id]=all[id]||[];store.set("ttGroups",all);S.ttOpen=false;S.ttChange=false;S.ttRole=null;top=true}
+  else {if(!store.get("ttWhole",false)) all[id]=all[id]||[];store.set("ttGroups",all);S.ttOpen=false;S.ttChange=false;S.ttRole=null;top=true;
+    if(tab()==="me"){location.hash="tt";window.scrollTo(0,0);return}}
   const y=window.scrollY, at=[...b.attributes].find(a=>a.name.startsWith("data-tt-"));
   const onMe=tab()==="me";
   render(); window.scrollTo(0,top&&!onMe?0:y);
-  if(top&&onMe) document.querySelector("#ttMe .tt-fold").scrollIntoView({block:"start"});
+  if(top&&onMe) document.querySelector("#ttMe").scrollIntoView({block:"start"});
   if(!top){const v=document.querySelector("#view .view"); if(v) v.style.animation="none"} /* בלי הבהוב בכל לחיצה */
   const again=at&&!top&&document.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`); if(again) again.focus({preventScroll:true});
 });
