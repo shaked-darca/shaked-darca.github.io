@@ -2352,8 +2352,8 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-me-grp]")) S.gr
 function mountNotify(host){
   if(!host) return;
   const p=ntDraft||(ntDraft=ntStart());
-  const ttc=PUSH_TT&&pushReady()?ttCls(store.get("ttClass",null)):null;
-  const b2=ttc&&meRole()==="t"?ttTwo():{}, H2=ttCls(b2.cls), N2=ttCls(b2.name), ttFor=H2&&N2?`השיעורים של ${N2.name} וכיתה ${H2.name}`:ttc?ttc.name+(ttIsT(ttc.id)||meRole()==="t"?"":" והקבוצות שבחרת"):"";
+  const ttc=PUSH_TT&&pushReady()?ttCls(store.get("ttClass",null))||ttCls(ttKidCls()[0]):null;
+  const kc=ttKidCls(), b2=ttc&&meRole()==="t"?ttTwo():{}, H2=ttCls(b2.cls), N2=ttCls(b2.name), ttFor=kc.length>1?`${kc.map(x=>ttCls(x).name).join(", ")} והקבוצות שנבחרו בכל כיתה`:H2&&N2?`השיעורים של ${N2.name} וכיתה ${H2.name}`:ttc?ttc.name+(ttIsT(ttc.id)||meRole()==="t"?"":" והקבוצות שבחרת"):"";
   const ttSec=!PUSH_TT||!pushReady()?"":`<div class="nt-sec"><h4>שינויים במערכת האישית</h4>${ttc?`<div class="nt-tt"><div class="nt-topic ${p.tt?"on":""}"><label><input type="checkbox" data-nt-tt ${p.tt?"checked":""}><span>מילוי מקום, ביטול ושינוי חדר</span></label></div></div>
       <p class="nt-hint">לפי ${esc(ttFor)}. ההתראה נשלחת כשהשינוי מתפרסם בשחף, בין 6:00 ל-22:00. כדי לשלוח, הבחירה הזו נשמרת אצל בית הספר ליד כתובת הטלפון, ונמחקת כשמכבים.</p>`:!TT&&!TTerr?`<p class="nt-hint">טוען את המערכת…</p>`:`<p class="nt-hint">קודם בוחרים כיתה או שם מורה, ואז אפשר לקבל התראה על כל שינוי.</p><button type="button" class="btn ghost" data-me-topic="tt">לבחירת מערכת אישית</button>`}</div>
     <h4 class="nt-evh">תזכורות לאירועים</h4>`;
@@ -2440,10 +2440,14 @@ async function pushSend(token,p){
   store.set("ttSubSent",tt?JSON.stringify(tt):null);
 }
 /* מה נשלח לבית הספר כדי לדעת אילו שינויים שייכים לטלפון הזה: שם מורה, או כיתה והשעות של כל מורה שלי. בלי שם התלמיד */
+function ttKidCls(){return meRole()==="p"?[...new Set(meKids().map(k=>k.cls))].filter(x=>x!=null&&ttCls(x)):[]} /* הכיתות של כל הילדים */
 function ttSub(){
+  const ks=ttKidCls(); if(ks.length) return ks.length>1?{k:ks.slice(0,8).map(ttSubCls)}:ttSubCls(ks[0]);
   const id=store.get("ttClass",null), c=ttCls(id); if(!c) return null;
   if(meRole()==="t"){const b=ttTwo(), H=ttCls(b.cls), N=ttCls(b.name); if(H&&N) return {m:N.name,c:H.id,w:1}} /* גם כיתת החינוך וגם השיעורים שלי */
-  if(ttIsT(id)) return {m:c.name};
+  return ttIsT(id)?{m:c.name}:ttSubCls(id);
+}
+function ttSubCls(id){
   const me=ttMine(id); if(!me.filter) return {c:id,w:1};
   const t={}; for(const [d,h,items] of TT.regular[id]||[]) for(const x of ttCell(items,me,id,d,h)) if(x.t&&!x.k){const l=t[x.t]||(t[x.t]=[]), k=d+""+h; if(!l.includes(k)) l.push(k)}
   return {c:id,t};
