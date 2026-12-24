@@ -1407,7 +1407,9 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .daily .tt-ft h2{font-size:1.5rem}
 /* טקסט רץ: מיושר לימין, בלי רווחים מתוחים בין המילים */
 .letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start}
-.home .sec-h h2{font-size:1.5rem}
+.home .sec-h h2,.mag-fold .tt-ft h2{font-size:1.5rem}
+.mag-fold>summary{padding:14px 20px}
+.mag-fold .issue{border:0;background:none;padding:6px 20px 20px}
 :root{--event:var(--water)}
 .home,.daily{--water:var(--palm)}
 .daily .mw-ev.t-event{--c:var(--event)}
@@ -1416,12 +1418,18 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
   .tday-in{padding-block:10px;justify-content:start}
   .daily{gap:12px;margin-bottom:20px}
   .tday{margin-bottom:14px}
-  .daily .tt-fold>summary{padding:12px 16px}
+  .daily .tt-fold>summary,.mag-fold>summary{padding:12px 16px}
+  .mag-fold .issue{padding:4px 16px 16px}
 }
 @media (min-width:1080px){
   .tday-in{grid-template-columns:auto auto;justify-content:space-between;padding-block:14px}
   .tday-quote{display:flex;align-items:baseline;gap:12px}
   .daily .mw-days{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+  /* שוקדים סגור: הכותרת לרוחב העמוד, והתמונות מתחתיה זו לצד זו */
+  .home:has(.mag-fold:not([open])){grid-template-columns:minmax(0,1fr)}
+  .home:has(.mag-fold:not([open]))>.col:last-child{position:static}
+  .home:has(.mag-fold:not([open])) .slides{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .home:has(.mag-fold:not([open])) .slide-ctl{grid-column:1/-1}
   #root>.foot{margin-top:0}
 }
 @media print{.daily{display:block}}
@@ -3166,12 +3174,13 @@ function subjectPage(x){
   <section class="me-card"><h3>קבוצות ומורים</h3>${gs.map(g=>`<details class="sj-grade" ${gs.length===1||g===mine?"open":""}><summary>שכבת ${GN(g)}</summary><ul class="sj-groups">${G.filter(z=>z.grade===g).sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t)}</span><small>${[...z.cls].join(", ")} · ${z.slots.size===1?"שעה בשבוע":z.slots.size+" שעות בשבוע"}</small></li>`).join("")}</ul></details>`).join("")}</section></div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-tt-teacher],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-week],[data-tt-day],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
+  const b=e.target.closest("[data-tt-teacher],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-week],[data-tt-day],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-mag-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
   const d=b.dataset; /* summary: הדפדפן פותח וסוגר בעצמו, כאן רק זוכרים */
   if("ttFold" in d){S.ttOpen=!b.parentNode.open;return}
   if("ttNews" in d){S.ttNews=!b.parentNode.open; if(S.ttNews) ttMarkSeen(store.get("ttClass",null)); return}
   if("ttGonews" in d){S.ttNews=true;return} /* הקישור עצמו פותח את עמוד המערכת */
   if(d.ttFile){ttSave(d.ttFile);return}
+  if("magFold" in d){store.set("magOpen",!b.parentNode.open);return}
   if("mwFold" in d){store.set("mwOpen",!b.parentNode.open);return}
   if("ttHome" in d){store.set("ttHomeOpen",!b.parentNode.open);return}
   const id=store.get("ttClass",null), all=store.get("ttGroups",{}); let top=false;
@@ -3729,14 +3738,17 @@ function issueCard(p,mode){
   const home=mode==="home", shown=home?stories.slice(0,4):stories, rest=stories.length-shown.length;
   const card=([x,i],big)=>`<button type="button" class="st${big?" feat":""}" data-story="${p.id}:${i}"><span class="st-t"><b>${esc(x.t)}</b><span>${esc((x.b[0]||"").replace(/\s+/g," "))}</span></span>${x.img.length?`<img src="${esc(x.img[0])}" alt="" loading="lazy">`:""}</button>`;
   const fallback=!stories.length&&!feat&&p.toc&&p.toc.length?`<div class="toc"><span class="label">עוד בגיליון</span><ul>${p.toc.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"";
-  return `<article class="issue mag">
-    <header class="issue-head"><span class="kicker">שוקדים על המלאכה</span><span class="meta">${esc(p.heb||"")}${p.heb?", ":""}${fmt(p.date)}</span></header>
-    <h2>${esc(p.title)}</h2>
+  const when=`${esc(p.heb||"")}${p.heb?", ":""}${fmt(p.date)}`;
+  /* בעמוד הבית הגיליון הוא כותרת נפתחת, כמו המערכת היומית והשבוע שלי */
+  const fold=x=>home?`<details class="tt-fold mag-fold" ${store.get("magOpen",true)?"open":""}><summary data-mag-fold><span class="tt-ft"><h2>שוקדים על המלאכה</h2><small>${esc(p.title)} · ${when}</small></span></summary>${x}</details>`:x;
+  return fold(`<article class="issue mag">
+    ${home?"":`<header class="issue-head"><span class="kicker">שוקדים על המלאכה</span><span class="meta">${when}</span></header>
+    <h2>${esc(p.title)}</h2>`}
     ${lead?`<div class="mag-lead"><h3>דבר המנהל</h3><p>${esc(lead.b.slice(0,2).join(" "))}</p><button type="button" class="mag-go" data-story="${p.id}:0">להמשך המכתב</button></div>`:""}
     ${feat?card(feat,true):""}
     ${shown.length?`<div class="mag-list${home?"":" all"}">${shown.map(s=>card(s,false)).join("")}</div>`:""}${fallback}
     <div class="row">${home&&rest>0?`<a class="btn" href="#shokdim">עוד ${rest} כתבות בגיליון</a>`:""}${p.pages&&p.pages.length?`<button class="btn ghost" data-issue="${p.id}" data-page="0">הגיליון המקורי</button>`:""}${p.pdf&&S.cap.downloads?`<button class="btn ghost" data-pdf="${p.id}">הורדת PDF</button>`:""}<span class="msg" id="pdfMsg-${p.id}" role="status"></span>${home&&rest<=0?`<a class="btn ghost" href="#shokdim">גיליונות קודמים</a>`:""}${S.editing?`<button class="btn" data-edit-post="${p.id}">עריכת הגיליון</button><button class="btn danger" data-del-post="${p.id}">מחיקה</button>`:""}</div>
-  </article>`;
+  </article>`);
 }
 let reader=null;
 function openStory(pid,i){
