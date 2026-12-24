@@ -3177,13 +3177,13 @@ function ttSheet(id,me){
   const spare=Math.max(0,A4-TOP-FOOT-L.sum)/hs.length, extra=Math.min(spare,40); L.H=L.H.map(x=>x+extra);
   const HT=Math.max(A4,Math.round(TOP+FOOT+L.H.reduce((a,b)=>a+b,0)));
   cv.width=W; cv.height=HT; g.fillStyle="#fff"; g.fillRect(0,0,W,HT); g.direction="rtl"; g.textAlign="right"; g.textBaseline="middle";
-  const R=W-M; g.fillStyle="#163a32"; font(64,700); g.fillText("מערכת שעות "+c.name,R,86);
+  const R=W-M; g.fillStyle="#24506b"; font(64,700); g.fillText("מערכת שעות "+c.name,R,86);
   font(30,400); g.fillStyle="#4a5a55"; g.fillText([me.teacher?"מערכת אישית למורים":me.whole?"כל הכיתה":me.majors.map(m=>"מגמת "+m).join(", "),c.teacher&&"מחנכים: "+c.teacher].filter(Boolean).join(" · "),R,142);
   g.textAlign="left"; g.fillText("שק״ד דרכא",M,86); font(24,400); g.fillText("המערכת הקבועה, נכון ל-"+today.toLocaleDateString("he-IL"),M,142);
-  g.textAlign="center"; g.fillStyle="#163a32"; g.fillRect(M,180,W-2*M,TOP-180); g.fillStyle="#fff"; font(34,700);
+  g.textAlign="center"; g.fillStyle="#24506b"; g.fillRect(M,180,W-2*M,TOP-180); g.fillStyle="#fff"; font(34,700);
   const x0=i=>R-HW-(i+1)*CW; days.forEach((d,i)=>g.fillText("יום "+WD[d],x0(i)+CW/2,(180+TOP)/2));
   let y=TOP; hs.forEach((h,r)=>{const H=L.H[r]; if(r%2){g.fillStyle="#f1f5f3";g.fillRect(M,y,W-2*M,H)}
-    g.fillStyle="#163a32"; font(36,700); g.fillText(h===10?"מוקדם":h,R-HW/2,y+H/2-18); font(23,400); g.fillStyle="#4a5a55"; g.direction="ltr"; g.fillText(TT.hours[h].join("–"),R-HW/2,y+H/2+20); g.direction="rtl";
+    g.fillStyle="#24506b"; font(36,700); g.fillText(h===10?"מוקדם":h,R-HW/2,y+H/2-18); font(23,400); g.fillStyle="#4a5a55"; g.direction="ltr"; g.fillText(TT.hours[h].join("–"),R-HW/2,y+H/2+20); g.direction="rtl";
     days.forEach((d,i)=>{const l=L.T[d+"_"+h]; let yy=y+(H-l.reduce((a,z)=>a+z[1]*1.22+z[3],0))/2;
       for(const [t,px,w,gap] of l){yy+=gap; font(px,w); g.fillStyle=w===700?"#16201e":"#4a5a55"; g.fillText(t,x0(i)+CW/2,yy+px*.61); yy+=px*1.22}});
     y+=H});
