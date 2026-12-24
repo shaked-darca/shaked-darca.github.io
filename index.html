@@ -3899,7 +3899,7 @@ function issueCard(p,mode){
   const fallback=!stories.length&&!feat&&p.toc&&p.toc.length?`<div class="toc"><span class="label">עוד בגיליון</span><ul>${p.toc.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"";
   const when=`${esc(p.heb||"")}${p.heb?", ":""}${fmt(p.date)}`;
   /* בעמוד הבית הגיליון הוא כותרת נפתחת, כמו המערכת היומית והשבוע שלי */
-  const fold=x=>home?`<details class="tt-fold mag-fold" ${store.get("magOpen",true)?"open":""}><summary data-mag-fold><span class="tt-ft"><h2>שוקדים על המלאכה</h2><small>${esc(p.title)} · ${when}</small></span></summary>${x}</details>`:x;
+  const fold=x=>home?`<details class="tt-fold mag-fold" ${store.get("magOpen",true)?"open":""}><summary data-mag-fold><span class="tt-ft"><h2>השוקדים: מה קורה בשקד?</h2><small>${esc(p.title)} · ${when}</small></span></summary>${x}</details>`:x;
   return fold(`<article class="issue mag">
     ${home?"":`<header class="issue-head"><span class="kicker">שוקדים על המלאכה</span><span class="meta">${when}</span></header>
     <h2>${esc(p.title)}</h2>`}
