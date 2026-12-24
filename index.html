@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>שקד דרכא עמק המעיינות</title>
 <meta name="description" content="האתר הרשמי של תיכון שק״ד דרכא עמק המעיינות (בית ספר שק״ד, שדה אליהו): לוחות שנה ומבחנים לכל שכבה, שוקדים – העדכון השבועי של המנהל, תמונות ומידע לתלמידים, להורים ולצוות.">
-<meta name="theme-color" content="#163a32">
+<meta name="theme-color" content="#ffffff">
 <!-- pro-upgrade -->
 <meta name="color-scheme" content="light dark">
-<link rel="preload" href="fonts/assistant-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/frank-ruhl-libre-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-hebrew-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){try{var g=function(k,d){var v=localStorage.getItem("shaked:"+k);return v==null?d:JSON.parse(v)},h=document.documentElement,t=g("theme","auto");
 h.dataset.theme=(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";
 var f=g("fs",0);if(f)h.dataset.fs=f;if(g("contrast",false))h.dataset.contrast="high";if(!g("motion",true))h.dataset.motion="off"}catch(e){}})()</script>
@@ -1015,6 +1014,8 @@ table.bus tr.today th::after{content:" · היום";color:var(--palm);font-weigh
    =================================================================== */
 
 /* ---------- 1. אותיות: שתי משפחות בלבד, מתארחות באתר עצמו ---------- */
+@font-face{font-family:"Noto Sans Hebrew";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/noto-sans-hebrew-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Noto Sans Hebrew";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/noto-sans-hebrew-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Assistant";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/assistant-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:"Assistant";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/assistant-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-wght-normal.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
@@ -1388,41 +1389,132 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 /* מסך בינוני: שורת הסמל לא כפולה בגובה */
 @media (min-width:641px) and (max-width:1079.98px){.hero-in{min-height:62px}.navbar nav.tabs a{padding-inline:8px}}
 
-/* ---------- 11. ליטוש: ירוק רך יותר, ראש עמוד נמוך, ופחות צבעים שמתחרים ---------- */
-:root:not([data-theme="dark"]){--hero:#2f6650;--hero-2:#2f6650;--hero-mute:#dbe9e0;--hero-water:#f4e3b5;--hero-line:rgba(255,255,255,.35);--bg:#f6f7f3;--line:#dfe3db}
-:root:not([data-theme="dark"]):not([data-contrast="high"]){--palm:#2f6650;--palm-soft:#e3eee6}
-/* הפס שמתחת לסרגל: שורה אחת במקום שטח ריק */
-.tday{background:var(--palm-soft);color:var(--ink);padding-top:0;margin-bottom:24px}
+/* ---------- 11. עיצוב בוגר: גופן אחד, צבע אחד, קווים דקים, פינות עדינות, פחות קופסאות ----------
+   כללים: --r לכל פינה (4px), --line לכל קו (1px), --palm הוא צבע ההדגשה היחיד, אדום רק למבחנים ולשינויים.
+   כפתור ראשי מלא, כפתור משני מסגרת דקה, פעולה קטנה היא קישור. עיגול נשאר רק לסמל ולנקודות. */
+:root{--f-body:"Noto Sans Hebrew",system-ui,"Segoe UI",Arial,sans-serif;--f-display:var(--f-body);--r:4px}
+:root:not([data-theme="dark"]){--bg:#fff;--surface:#fff;--sunk:#f4f6f7;--ink:#1b2329;--line:#dfe3e6;--lift:0 1px 2px rgb(27 35 41 / .06),0 8px 24px rgb(27 35 41 / .1)}
+:root:not([data-theme="dark"]):not([data-contrast="high"]){--muted:#5b6770;--palm:#24506b;--palm-soft:#edf3f6;--water:#24506b;--water-soft:#edf3f6;--exam:#a8352b;--exam-soft:#fbefed}
+:root[data-theme="dark"]{--bg:#12171b;--surface:#171e23;--sunk:#202930;--ink:#e8edf0;--line:#2f3a42}
+:root[data-theme="dark"]:not([data-contrast="high"]){--muted:#a3b0b8;--palm:#9cc6dd;--palm-soft:#1d313d;--water:#9cc6dd;--water-soft:#1d313d}
+:root[data-contrast="high"]:not([data-theme="dark"]){--palm:#0f4461;--water:#0f4461}
+:root[data-contrast="high"][data-theme="dark"]{--palm:#a9defa}
+:root,:root:not([data-theme="dark"]),:root[data-theme="dark"]{--hero:var(--bg);--hero-2:var(--bg);--hero-ink:var(--ink);--hero-mute:var(--muted);--hero-water:var(--palm);--hero-line:var(--line)}
+/* כתב */
+body{font-size:.96875rem;line-height:1.6}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
+.masthead h2,.tt h2{color:var(--ink)}
+.masthead h2{font-size:1.6rem;font-weight:700}
+.tt-ft h2,.tt-ft b,.mw-head h2,.me-card h3,.mz>.me-card>h3,.guide[open] summary,.guides-h,.tt-dh{color:var(--ink)}
+.brand h1,.foot-brand b{font-family:var(--f-display)}
+/* פינות וקווים */
+.btn,.chip,.seg,.tag,.pill,.iconbtn,.st img,.st.feat img,.rd-body img,.lcard,.lico,.lstore,.mw-day,.tt-opt,.tt-weeks,.tt-days,.tt-weeks button,.tt-days button,.ms-seg,.ms-seg button,.mz-kid,.mz-paste input,.mz-kid input,.ms select,.tt-tfind input,.sj-find input,.bus-pick select,.par-in ul.buses li,.nt-topic,.nt-day,.nt-hour select,.dropmenu,.dropmenu a,.exam-card,.cell,.tl,.planner,.plan-days,.reader,.rd-nav button,.push-toast,.up-bar,.install-pop,.install-pop button,.darca,.edit-link,.gcal-add,.mnav,.subnav a,.field input,.field select,.field textarea,.free,.bkchip,.guide .tip,.cp-item,.cp-fz,.cp-row,.cp-note{border-radius:var(--r)}
+.tt-new,.mini{border-radius:2px}
+.sheet{border-radius:8px}
+@media (max-width:640px){.sheet{border-radius:8px 8px 0 0}}
+.tt-opt{border-color:var(--line)}
+/* כפתורים */
+.btn{font-weight:600;padding:8px 16px;background:var(--palm);color:var(--surface)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--sunk)}
+.chip,.seg button{font-weight:500}
+.tt-weeks,.tt-days,.ms-seg{gap:0;padding:0;background:none;border:1px solid var(--line);overflow:hidden}
+.tt-weeks button,.tt-days button,.ms-seg button{border-radius:0;font-weight:600}
+.tt-weeks button+button,.tt-days button+button,.ms-seg button+button{border-inline-start:1px solid var(--line)}
+.plan-btn{border:0;background:none;padding:0;border-radius:0;font-size:.74rem;font-weight:500;color:var(--palm);text-decoration:underline;text-underline-offset:3px}
+.plan-btn:hover{background:none;color:var(--ink)}
+/* ראש העמוד: בהיר, וקו דק מתחתיו */
+.top{border-bottom:1px solid var(--line)}
+.emblem{border:0;width:44px;height:44px}
+.brand h1{font-size:1.2rem;font-weight:700}
+.motto{font-family:var(--f-body);font-size:.78rem;color:var(--muted)}
+.navbar nav.tabs a{border-radius:0;font-size:.94rem;font-weight:500;color:var(--muted)}
+.navbar nav.tabs a:hover{color:var(--ink);background:none}
+.navbar nav.tabs a[aria-current="page"]{color:var(--ink);font-weight:700;background:none;box-shadow:inset 0 -2px var(--palm)}
+.navbar .refresh-btn,.navbar .edit-link{border-color:transparent;color:var(--ink)}
+.navbar .refresh-btn:hover,.navbar .edit-link:hover{background:var(--sunk);color:var(--ink)}
+/* שורת החג והחזון */
+.tday{background:none;color:var(--ink);padding-top:0;margin-bottom:12px}
 .tday::before,.tday-wave{display:none}
-.tday-in{padding-block:12px;align-items:center;justify-items:start}
-.tday-next{font-size:1.05rem;color:var(--ink)}
-.tday-next b{color:var(--palm)}
+.tday-in{padding-block:20px 8px;align-items:baseline;justify-items:start}
+.tday-next{font-size:.94rem;color:var(--muted)}
+.tday-next b{color:var(--ink)}
 .tday-quote{border:0;padding:0}
-.tday-quote blockquote{font-size:1.1rem}
-.tday-quote figcaption{color:var(--muted)}
-.daily{display:grid;gap:16px;margin-bottom:28px}
-.daily>*,.daily .tt-home,.daily .myweek{margin-bottom:0}
+.tday-quote blockquote{font-family:var(--f-body);font-size:.94rem;color:var(--muted)}
+.tday-quote figcaption{color:var(--muted);font-size:.82rem;font-weight:400}
+/* עמוד הבית: כל נושא מתחיל בקו, בלי קופסה */
+.daily{display:grid;margin-bottom:0}
+.daily>*,.daily .tt-home,.daily .myweek{margin:0}
 .daily #ttHome:empty{display:none}
-.daily .tt-fold>summary{padding:14px 20px}
-.daily .tt-ft h2{font-size:1.5rem}
-/* טקסט רץ: מיושר לימין, בלי רווחים מתוחים בין המילים */
-.letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start}
-.home .sec-h h2,.mag-fold .tt-ft h2{font-size:1.5rem}
-.mag-fold>summary{padding:14px 20px}
-.mag-fold .issue{border:0;background:none;padding:6px 20px 20px}
-:root{--event:var(--water)}
-.home,.daily{--water:var(--palm)}
-.daily .mw-ev.t-event{--c:var(--event)}
+.daily .tt-fold,.mag-fold,.daily .tt-home:not(details),.daily .myweek:not(details){background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding-inline:0}
+.daily .tt-fold>summary,.mag-fold>summary{padding:14px 0;border-radius:0}
+.daily .tt-ft h2,.mag-fold .tt-ft h2,.home .sec-h h2{font-size:1.2rem}
+.tt-ft small{font-size:.86rem}
+.tt-fold>summary::after{width:8px;height:8px;border-width:0 1.5px 1.5px 0;margin-inline-end:4px}
+.daily .tt-fb{padding:0 0 22px}
+.mag-fold .issue{border:0;background:none;padding:0 0 22px}
+.home{margin-top:0}
+.home .sec-h{border-top:1px solid var(--line);padding-top:14px;margin-top:0}
+.home .sec-h h2{font-weight:700}
+/* ימי השבוע: טורים עם קו ביניהם */
+.daily .mw-days{gap:0}
+.daily .mw-day{border:0;border-radius:0;padding:2px 14px;background:none}
+.daily .mw-day.is-today{background:none;border:0}
+.daily .is-today .mw-dn{color:var(--palm)}
+.mw-dn{font-size:.86rem;font-weight:700}
+.mw-t{font-weight:500}
+.mw-ev{grid-template-columns:3px minmax(0,1fr) auto}
+.daily .bus-me>div{background:none;padding:0}
+.daily .bus-me b{font-size:1.1rem}
+/* שוקדים */
+.letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start;font-family:var(--f-body)}
+.mag-lead{border:0;padding:0}
+.mag-lead h3{color:var(--ink);font-weight:700}
+.mag-lead p{font-size:1rem;line-height:1.75;max-width:70ch}
+.st-t b{font-size:1.02rem}
+.st.feat .st-t b{font-size:1.25rem}
+.st-t span{font-size:.9rem}
 .slide img{object-fit:cover;object-position:50% 38%}
+.slide figcaption{font-weight:600}
+.slide figcaption small{color:#d5dde2}
+/* שאר העמודים */
+.lcard::before{display:none}
+.lcard{box-shadow:none}
+.ct-office::before{display:none}
+.btn.wa,:root[data-theme="dark"] .btn.wa{background:none;color:var(--ink);border:1px solid var(--line)}
+.lcard,.lcard.t-palm{--tc:var(--palm);--ts:var(--palm-soft)}
+.lcard h3{font-size:1.1rem}
+.lcard .lmain{font-size:.96rem;min-height:44px}
+.guide[open]{border-color:var(--line)}
+.par-in ul.buses{gap:0}
+.par-in ul.buses li{background:none;border-radius:0;border-bottom:1px solid var(--line)}
+.foot{border-top:1px solid var(--line);background:var(--bg)}
+.foot-brand b{font-size:1.05rem}
+.contact{font-size:.9rem}
 @media (max-width:640px){
-  .tday-in{padding-block:10px;justify-content:start}
-  .daily{gap:12px;margin-bottom:20px}
-  .tday{margin-bottom:14px}
-  .daily .tt-fold>summary,.mag-fold>summary{padding:12px 16px}
-  .mag-fold .issue{padding:4px 16px 16px}
+  .tday{margin-bottom:6px}
+  .tday-in{padding-block:12px 8px;justify-content:start}
+  .tday-next{font-size:.88rem}
+  .emblem{width:38px;height:38px}
+  .brand h1{font-size:1.1rem}
+  .daily .mw-day{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+  .daily .mw-day:first-child{border-top:0;padding-top:2px}
+  .dock{border-top:1px solid var(--line);box-shadow:none}
+  .dock a,.dock button{font-weight:500}
+  .dock svg{stroke-width:1.6;width:22px;height:22px}
+  .dock a,.dock button{color:var(--muted)}
+  .dock [aria-current="page"]{background:none;font-weight:700;color:var(--palm)}
+  .dock [aria-current="page"]::before{display:block;top:-1px;inset-inline:24%;width:auto;height:2px;border-radius:0;background:var(--palm);transform:none}
+}
+@media (min-width:641px){
+  .navbar{background:none}
+  .daily .mw-days{row-gap:14px}
+  .daily .mw-day:first-child{padding-inline-start:0}
+  .daily .mw-day+.mw-day{border-inline-start:1px solid var(--line)}
 }
 @media (min-width:1080px){
-  .tday-in{grid-template-columns:auto auto;justify-content:space-between;padding-block:14px}
+  .tday{padding-top:0}
+  .tday-in{grid-template-columns:auto auto;justify-content:space-between;padding-block:26px 14px}
   .tday-quote{display:flex;align-items:baseline;gap:12px}
   .daily .mw-days{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
   /* שוקדים סגור: הכותרת לרוחב העמוד, והתמונות מתחתיה זו לצד זו */
@@ -3660,7 +3752,7 @@ function proApply(){
   if(PRO.fs) h.dataset.fs=PRO.fs; else delete h.dataset.fs;
   if(PRO.contrast) h.dataset.contrast="high"; else delete h.dataset.contrast;
   if(PRO.motion) delete h.dataset.motion; else { h.dataset.motion="off"; SL.paused=true; }
-  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=dark?"#10291f":"#163a32";
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=dark?"#12171b":"#ffffff";
 }
 if(darkMq&&darkMq.addEventListener) darkMq.addEventListener("change",proApply);
 proApply();
