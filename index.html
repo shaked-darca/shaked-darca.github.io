@@ -688,6 +688,18 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .jb-list{list-style:none;margin:0;padding:0;font-size:.92rem}
 .jb-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
 .jb-list li:first-child{border-top:0}
+.rt{list-style:none;margin:0;padding:0}
+#rtBox>summary::after{content:"";width:9px;height:9px;margin-inline-start:auto;margin-inline-end:6px;align-self:center;border:solid var(--water);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#rtBox[open]>summary::after{transform:rotate(-135deg)}
+#rtBox{border-bottom:1px solid var(--line)}
+.rt li{display:grid;justify-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.rt li:first-child{border-top:0;padding-top:0}
+.rt label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.rt input{width:20px;height:20px;margin:0;accent-color:var(--water);flex:none}
+.rt small{color:var(--muted);font-size:.88rem;padding-inline-start:32px}
+.rt .linkish{margin-inline-start:32px;min-height:44px}
+.rt-later>span{display:grid;gap:2px}.rt-later b{padding-inline-start:32px;font-weight:500;color:var(--muted)}
+.rt-done b{font-weight:500;color:var(--muted)}
 .jb-note{margin:12px 0 0;color:var(--muted);font-size:.88rem}
 .jb-frame{display:block;width:100%;height:min(760px,85vh);border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .mz-kids{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -2127,8 +2139,8 @@ const ME_TOPICS=[
   ["bus","הסעה",ME_IC('<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 17v2.5M16 17v2.5M8 14h.01M16 14h.01"/>')],
   ["nt","התראות",NT_BELL],
   ["mv","העברה למכשיר אחר",ME_IC('<rect x="3" y="4" width="12" height="10" rx="1.5"/><rect x="16" y="9" width="5.5" height="11" rx="1.2"/><path d="M6 18h6"/>')]];
-/* אחוז משרה ומחשבון שכר, לפני הנושא האחרון: רק למי שנכנס/ה כמורה עם חשבון ההתיישבותי */
-const JB_TOPIC=["job","נתונים אישיים (שכר)",ME_IC('<circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M18.5 5.5l-13 13"/>')];
+/* אחוז משרה, מחשבון שכר וצ'ק ליסט זכויות, לפני הנושא האחרון: רק למי שנכנס/ה כמורה עם חשבון ההתיישבותי */
+const JB_TOPIC=["job","נתונים ותנאי שכר",ME_IC('<circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M18.5 5.5l-13 13"/>')];
 const meTopics=()=>{const l=ME_TOPICS.filter(t=>t[0]!=="bus"||SHOW_BUS); return CU.me?[...l.slice(0,-1),JB_TOPIC,l[l.length-1]]:l};
 const meDay=d=>`יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}`;
 /* קודם תלמיד או מורה, ולפי זה כל השאר. מי שהגדיר לפני שהייתה שאלה כזו: מסיקים ממה ששמור */
@@ -2356,7 +2368,7 @@ function meView(){
   if(role==="t"||CU.me) cuStart();
   const gl=evGrades(), nx=meExams()[0], bb=SHOW_BUS?busBack():null;
   const sum={who:meTtSum(), nt:on?"פעילות":"כבויות", ex:!gl.length?"קודם בוחרים שכבה":nx?"הקרוב: "+inDays(nx.date):"אין מבחנים קרובים",
-    bus:store.get("busNo",false)?"לא מוצגת":bb?bb.when+" "+bb.times.join(" או "):"אין בימים הקרובים", mv:"בלי לבחור הכול מחדש", job:"אחוז משרה ומחשבון שכר"};
+    bus:store.get("busNo",false)?"לא מוצגת":bb?bb.when+" "+bb.times.join(" או "):"אין בימים הקרובים", mv:"בלי לבחור הכול מחדש", job:CU.me?rtSum():""};
   const body={
     who:meSet,
     ex:meExBody, bus:meBusBody, mv:mvBody, job:jbBody,
@@ -2365,7 +2377,7 @@ function meView(){
   return `<div class="masthead"><h2>האזור האישי</h2><p>${PUSH_TT?"ההגדרות נשמרות במכשיר הזה, בלי כניסה ובלי סיסמה. רק בחירת ההתראות נשמרת גם אצל בית הספר.":"ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה."}</p></div>
   ${CU.first?cuGate():role==="t"||CU.me?`<div class="me-cu">${cuLine()}</div>`:""}
   <div class="me mz">
-    <nav class="mz-index" aria-label="נושאים באזור האישי">${meTopics().map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="who"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}${window.canInstall?`<button type="button" class="mz-t" data-me-install>${ME_IC('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>')}<span><b>התקנה בטלפון</b><small>האתר במסך הבית</small></span></button>`:""}</nav>
+    <nav class="mz-index" aria-label="נושאים באזור האישי">${meTopics().map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="who"?'id="meTtSum"':x==="job"?'id="rtSum"':""}>${sum[x]}</small></span></button>`).join("")}${window.canInstall?`<button type="button" class="mz-t" data-me-install>${ME_IC('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>')}<span><b>התקנה בטלפון</b><small>האתר במסך הבית</small></span></button>`:""}</nav>
     <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${role==="p"&&k==="ex"?"המבחנים של הילדים":name}</h3>${body[k]()}</section>
   </div>`;
 }
@@ -2492,9 +2504,46 @@ function jbHint(){
   const r=jbCalc(); if(!r.name) return "";
   return "בשדה אחוז משרה מזינים "+[r.fo?`${jbN(r.O.p)} בלשונית אופק חדש`:"",r.fz?`${jbN(r.Z.p)} בלשונית עוז לתמורה`:""].filter(Boolean).join(", ו-")+".";
 }
+/* ---------- צ'ק ליסט זכויות ----------
+   הסימונים נשמרים במכשיר בלבד, ומתחילים מחדש בכל 1 בספטמבר. משימה מופיעה במועד שלה ונשארת עד שמסמנים אותה.
+   סוף מחצית = "חלוקת תעודות" בלוח השנה. כשהיא לא בלוח: סוף ינואר ו-20 ביוני */
+const RT_BEFORE=21; /* כמה ימים לפני סוף המחצית המשימה מופיעה */
+const RT_MEONOT="https://poh.education.gov.il/administrative/salary/salary-sheet/salary-extra/";
+const rtYear=()=>today.getFullYear()-(today.getMonth()<8?1:0);
+function rtEnd(from,to,def){const e=sorted().find(e=>/חלוקת תעודות/.test(e.title)&&e.date>=from&&e.date<=to); return pd(e?e.date:def)}
+function rtList(){
+  const y=rtYear(), n=y+1, back=d=>{d.setDate(d.getDate()-RT_BEFORE); return d};
+  return [
+    {k:"g",l:"מענק מעונות",from:new Date(y,8,1),skip:true,s:`להורים לילד עד גיל 5. בתלוש: תוספת מעונות. <a href="${RT_MEONOT}" target="_blank" rel="noopener">התנאים והטופס במשרד החינוך</a>`},
+    {k:"a",l:"דף שעות נוספות, מחצית א׳",from:back(rtEnd(n+"-01-01",n+"-02-28",n+"-01-31")),s:"למלא ולהגיש לפני סוף המחצית"},
+    {k:"b",l:"דף שעות נוספות, מחצית ב׳",from:back(rtEnd(n+"-05-01",n+"-07-15",n+"-06-20")),s:"למלא ולהגיש לפני סוף המחצית"}];
+}
+/* 1 = בוצע, 2 = לא רלוונטי */
+const rtGet=()=>{const r=store.get("rights",null); return r&&r.y===rtYear()?r:{y:rtYear()}};
+const rtOpenN=()=>{const r=rtGet(); return rtList().filter(t=>t.from<=today&&!r[t.k]).length};
+const rtN=n=>n===1?"משימה אחת פתוחה":n+" משימות פתוחות";
+const rtSum=()=>{const n=rtOpenN(); return n?rtN(n):"אחוז משרה, מחשבון וזכויות"};
+const rtHead=()=>{const n=rtOpenN(); return n?rtN(n):"אין משימות פתוחות"};
+function rtInner(){
+  const r=rtGet();
+  return rtList().map(t=>{
+    if(t.from>today) return `<li class="rt-later"><span><b>${t.l}</b><small>תופיע כאן ב-${t.from.getDate()}.${t.from.getMonth()+1}</small></span></li>`;
+    const v=r[t.k];
+    return `<li class="${v?"rt-done":""}"><label><input type="checkbox" data-rt="${t.k}" ${v===1?"checked":""} ${v===2?"disabled":""}><b>${t.l}</b></label><small>${v===2?"לא רלוונטי השנה":t.s}</small>${t.skip&&v!==1?`<button type="button" class="linkish" data-rt-skip="${t.k}">${v===2?"החזרה לרשימה":"לא רלוונטי"}</button>`:""}</li>`}).join("");
+}
+const rtBox=()=>`<details class="ms-more" id="rtBox" ${store.get("rtOpen",false)?"open":""}><summary><b>צ'ק ליסט זכויות</b><small id="rtHead">${rtHead()}</small></summary><ul class="rt" id="rtList">${rtInner()}</ul><p class="jb-note">הסימונים נשמרים במכשיר הזה בלבד, ומתחילים מחדש בכל שנת לימודים.</p></details>`;
+function rtMark(k,v){
+  store.set("rights",Object.assign(rtGet(),{[k]:v}));
+  /* מחליפים רק את הרשימה, כדי שמה שהוקלד במחשבון השכר לא יימחק */
+  document.getElementById("rtList").innerHTML=rtInner(); document.getElementById("rtHead").textContent=rtHead();
+  const t=document.getElementById("rtSum"); if(t) t.textContent=rtSum();
+}
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.rt; if(!k||!CU.me) return; rtMark(k,e.target.checked?1:0); const f=document.querySelector(`[data-rt="${k}"]`); if(f) f.focus({preventScroll:true})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rt-skip]"); if(!b||!CU.me) return; const k=b.dataset.rtSkip; rtMark(k,rtGet()[k]===2?0:2); const f=document.querySelector(`[data-rt-skip="${k}"]`); if(f) f.focus({preventScroll:true})});
+document.addEventListener("toggle",e=>{if(e.target.id==="rtBox") store.set("rtOpen",e.target.open)},true);
 function jbBody(){
-  if(!TT) return `<p class="nt-hint" role="status">${TTerr?"מערכת השעות לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען…"}</p>`;
-  return `<div class="jb" id="jbBox">${jbInner()}</div><div id="jbList">${jbList()}</div>
+  if(!TT) return `<p class="nt-hint" role="status">${TTerr?"מערכת השעות לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען…"}</p>${rtBox()}`;
+  return `${rtBox()}<div class="jb" id="jbBox">${jbInner()}</div><div id="jbList">${jbList()}</div>
     <details class="ms-more" id="jbCalc"><summary><b>מחשבון שכר</b><small>משרד החינוך</small></summary><p class="nt-hint" id="jbHint">${jbHint()}</p>
       <iframe class="jb-frame" title="מחשבון שכר לעובדי הוראה" data-src="${JB_CALC}" referrerpolicy="no-referrer"></iframe>
       <p class="jb-note"><a href="${JB_CALC}" target="_blank" rel="noopener">פתיחת המחשבון בחלון נפרד</a></p></details>`;
@@ -2861,7 +2910,7 @@ function cpSave(list){
 const CU={me:store.get("cpMe",null),mine:store.get("cpMyList",[]),first:null,ready:false,busy:false,err:"",pwWay:false};
 const cpOn=()=>["computers","staff","me"].includes(tab());
 function cuKeep(j){if(j&&j.me){CU.me=j.me;CU.mine=j.mine||[];CU.first=null;store.set("cpMe",CU.me);store.set("cpMyList",CU.mine);store.set("cpWho",j.me.name)}}
-function cuClear(){CU.me=null;CU.mine=[];CU.first=null;store.set("cpMe",null);store.set("cpMyList",[]);store.set("job",null)}
+function cuClear(){CU.me=null;CU.mine=[];CU.first=null;store.set("cpMe",null);store.set("cpMyList",[]);store.set("job",null);store.set("rights",null)}
 async function cuToken(){const a=await loadAuth();return a.currentUser?a.currentUser.getIdToken():""}
 function cuStart(){
   if(CU.ready) return; CU.ready=true;
