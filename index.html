@@ -98,6 +98,15 @@ a.tl:hover b{text-decoration:underline}
 /* מילוי מקום בכתב אדום, כמו בשחף */
 .tl.tl-fill span{color:var(--exam);font-weight:600}.tl-exam{background:var(--exam-soft)}.tl-ev{background:var(--water-soft)}
 .tl-free{background:var(--sunk)}.tl-free b{text-decoration:line-through;font-weight:500}
+.tl-own{background:var(--sunk)}
+.tt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.tt-bar .tt-weeks{flex:1 1 260px}.tt-bar .btn{min-height:44px}
+button.tl{width:100%;border:0;font:inherit;text-align:start;cursor:pointer}button.tl:hover b{text-decoration:underline;text-underline-offset:3px}
+.tt-add{display:block;width:100%;min-height:44px;margin-top:4px;border:1px dashed var(--muted);border-radius:var(--r);background:none;color:var(--water);font:inherit;font-weight:600;cursor:pointer}
+.tt-add:hover{background:var(--sunk)}.tt-add:first-child{margin-top:0}
+.own-f{display:grid;gap:14px;padding:18px}.own-f h2{margin:0;font-size:1.2rem;color:var(--palm)}
+.own-t{display:flex;flex-wrap:wrap;gap:8px}.own-t .chip{min-height:44px}
+.own-f label{display:grid;gap:4px;font-weight:600}.own-f label small{font-weight:400;color:var(--muted)}
+.own-f input{min-height:46px;padding:8px 12px;border:1px solid var(--muted);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit}
 .tt-day{display:none;gap:12px}
 .tt-dh{font-size:1.2rem;color:var(--palm)}
 .tt-dh small{display:block;font-family:var(--f-body);font-size:.9rem;color:var(--muted)}
@@ -2259,6 +2268,8 @@ function mvClean(d){
   if(mvClass(d.ttClass)) o.ttClass=d.ttClass;
   if(d.ttTwo&&typeof d.ttTwo==="object"){o.ttTwo={}; if(Number.isInteger(d.ttTwo.cls)) o.ttTwo.cls=d.ttTwo.cls; if(typeof d.ttTwo.name==="string"&&mvClass(d.ttTwo.name)) o.ttTwo.name=d.ttTwo.name}
   for(const k of ["ttGroups","ttMajors","ttOff"]) if(d[k]&&typeof d[k]==="object"){o[k]={}; for(const id of Object.keys(d[k]).slice(0,20)) if(/^\d{1,6}$/.test(id)&&Array.isArray(d[k][id])) o[k][id]=strs(d[k][id])}
+  if(d.ttOwn&&typeof d.ttOwn==="object"){o.ttOwn={}; for(const id of Object.keys(d.ttOwn).slice(0,20)) if(/^(\d{1,6}|m:.{1,60})$/.test(id)&&Array.isArray(d.ttOwn[id]))
+    o.ttOwn[id]=d.ttOwn[id].filter(x=>x&&Number.isInteger(x.d)&&x.d>=0&&x.d<6&&Number.isInteger(x.h)&&x.h>=0&&x.h<20&&typeof x.s==="string"&&x.s.trim()).slice(0,60).map(x=>({d:x.d,h:x.h,s:x.s.slice(0,40),n:typeof x.n==="string"?x.n.slice(0,60):""}))}
   if(Number.isInteger(d.meCls)) o.meCls=d.meCls;
   ["meHome","ttWhole","busNo","mwOpen","ttHomeOpen"].forEach(bool);
   if(typeof d.parTown==="string"&&BUS_TOWNS.includes(d.parTown)) o.parTown=d.parTown;
@@ -2267,11 +2278,11 @@ function mvClean(d){
     o.notify={grades:n.grades.filter(g=>gr(g)||g==="staff"),topics:n.topics.filter(k=>NTOPICS.some(t=>t.k===k)),when:w,hour:NHOURS.includes(n.hour)?n.hour:17,tt:!!n.tt,push:false}} /* התראות מאשרים בכל מכשיר מחדש */
   return o;
 }
-const MV_KEYS=["meRole","meHome","meCls","myGrade","meGrades","meKids","meKid","ttClass","ttTwo","ttGroups","ttMajors","ttOff","ttWhole","parTown","busNo","mwOpen","ttHomeOpen","notify"];
+const MV_KEYS=["meRole","meHome","meCls","myGrade","meGrades","meKids","meKid","ttClass","ttTwo","ttGroups","ttMajors","ttOff","ttOwn","ttWhole","parTown","busNo","mwOpen","ttHomeOpen","notify"];
 function mvRead(){
   const d={}; MV_KEYS.forEach(k=>{const v=store.get(k,null); if(v!==null) d[k]=v}); d.meRole=meRole();
-  const ids=new Set([d.ttClass,(d.ttTwo||{}).cls,...(d.meKids||[]).map(k=>k.cls)].map(String));
-  for(const k of ["ttGroups","ttMajors","ttOff"]) if(d[k]) d[k]=Object.fromEntries(Object.entries(d[k]).filter(([id])=>ids.has(id)));
+  const ids=new Set([d.ttClass,(d.ttTwo||{}).cls,...(d.meKids||[]).map(k=>k.cls)].map(String)); if(d.ttTwo&&d.ttTwo.name) ids.add(d.ttTwo.name);
+  for(const k of ["ttGroups","ttMajors","ttOff","ttOwn"]) if(d[k]) d[k]=Object.fromEntries(Object.entries(d[k]).filter(([id])=>ids.has(id)));
   return d;
 }
 const mvPipe=async(u8,T)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer());
@@ -3362,7 +3373,17 @@ function ttCell(items,me,id,d,h){
   return v.some(x=>x.k!=="free"&&mine(x))?v.filter(x=>!lesson(x)||mine(x)):v;
 }
 const ttHref=s=>"#subjects/"+encodeURIComponent(ttBase(s));
+/* מה שהוסיפו למערכת בעצמם (פרטני, שהייה, ישיבת צוות…). חוזר בכל שבוע, נשמר רק במכשיר (ttOwn), ומוצג לצד הנתונים משחף ולא במקומם.
+   לא נכנס ל-TT, ולכן לא משפיע על אחוז משרה ועל ההתראות */
+const ttOwnList=id=>store.get("ttOwn",{})[id]||[];
+const ttOwn=(id,d,h)=>ttOwnList(id).map((x,i)=>({k:"own",s:x.s,n:x.n,i,d:x.d,h:x.h})).filter(x=>x.d===d&&x.h===h&&TT.hours[h]);
+/* בחופשה אין בשחף שיעורים לאף כיתה, ואז גם התוספות לא מוצגות. w: מספר השבוע, d: יום */
+function ttOpenDay(w,d){
+  const M=TT.open||(TT.open={}), k=w+"_"+d;
+  return M[k]??(M[k]=TT.classes.some(c=>{const W=(TT.weeks[c.id]||[])[w]; return W&&W.cells.some(z=>z[0]===d&&z[2].some(x=>!x.k||["fill","room","exam"].includes(x.k)))}));
+}
 function ttItem(x,id,d,h){
+  if(x.k==="own") return S.ttEdit&&tab()==="tt"?`<button type="button" class="tl tl-own" data-own-i="${x.i}"><b>${esc(x.s)}</b>${x.n?`<span>${esc(x.n)}</span>`:""}</button>`:`<div class="tl tl-own"><b>${esc(x.s)}</b>${x.n?`<span>${esc(x.n)}</span>`:""}</div>`;
   if(!x.k){const el=SUBJECTS_ON?["a",` href="${ttHref(x.s)}"`]:["div",""]; return `<${el[0]} class="tl"${el[1]}><b>${esc(x.s)}</b>${x.t?`<span>${esc(x.t)}</span>`:""}${x.r?`<span>${esc(x.r)}</span>`:""}</${el[0]}>`}
   if(x.k==="fill"){const o=ttOrig(id,d,h,x.t)[0]; return `<div class="tl tl-fill">${o?`<b>${esc(o.s)}</b>`:""}<span>היעדרות: ${esc(x.t)}</span><span>מילוי מקום: ${esc(x.x)}</span></div>`}
   if(x.k==="room"){const o=ttIsT(id)?x:ttOrig(id,d,h,x.t)[0]; return `<div class="tl tl-fill">${o&&o.s?`<b>${esc(o.s)}</b>`:""}<em>${esc(x.t)}</em><span>שינוי חדר: ${esc(x.x)}</span></div>`}
@@ -3451,7 +3472,8 @@ function ttToday(){
     const dt=new Date(today); dt.setDate(today.getDate()+n);
     const t=iso(dt), wd=dt.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t), at={};
     for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=ttCell(items,me,id,d,h); if(v.length) at[h]=v;}
-    const hs=ttHours().filter(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||["fill","exam","room","sub"].includes(x.k)));
+    if((me.filter||me.whole)&&(!W||ttOpenDay(TT.weeks[id].indexOf(W),wd))) for(const h of ttHours()){const o=ttOwn(id,wd,h); if(o.length) at[h]=(at[h]||[]).concat(o)}
+    const hs=ttHours().filter(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||["fill","exam","room","sub","own"].includes(x.k)));
     return {n,dt,wd,D,at,hs,study,end:study.length?TT.hours[study[study.length-1]][1]:""};
   };
   /* אין שיעורים היום, או שהם כבר נגמרו: מציגים את יום הלימודים הבא */
@@ -3516,22 +3538,24 @@ function ttView(){
   const weeks=TT.weeks[id]||[], wk0=ttWeekNow(weeks), wk=S.ttWeek??wk0, W=weeks[wk], regular=wk===2||!W;
   const cells=regular?(TT.regular[id]||[]):W.cells, at={};
   for(const [d,h,items] of cells) at[d+"_"+h]=ttCell(items,me,id,d,h);
-  const get=(d,h)=>at[d+"_"+h]||[], nowIso=iso(today);
+  const can=me.filter||me.whole, edit=!!S.ttEdit&&can, own=d=>can&&(edit||regular||ttOpenDay(wk,d));
+  const get=(d,h)=>(at[d+"_"+h]||[]).concat(own(d)?ttOwn(id,d,h):[]), nowIso=iso(today);
   const days=(regular?[0,1,2,3,4,5].map(i=>({day:i})):W.days.map(x=>({day:x.day,h:x.h,iso:x.d,dt:x.d?pd(x.d):null}))).map(d=>Object.assign(d,{date:d.dt?`${d.dt.getDate()}.${d.dt.getMonth()+1}`:""}));
-  const used=ttHours().filter(h=>days.some(d=>get(d.day,h).length));
+  const used=ttHours().filter(h=>edit||days.some(d=>get(d.day,h).length));
   const isNow=days.find(d=>d.iso===nowIso);
   let sd=S.ttDay??(isNow?isNow.day:regular&&today.getDay()<6?today.getDay():0);
   const hl=ttHl;
-  const items=(d,h)=>get(d,h).map(x=>ttItem(x,id,d,h)).join("");
+  const items=(d,h)=>get(d,h).map(x=>ttItem(x,id,d,h)).join("")+(edit?`<button type="button" class="tt-add" data-own-add="${d}_${h}" aria-label="הוספה ליום ${WD[d]}, שיעור ${h===10?"מוקדם":h}">הוספה</button>`:"");
   const grid=`<div class="tt-wrap"><table class="tt-grid"><thead><tr><th scope="col"><span class="tt-sr">שיעור</span></th>${days.map(d=>`<th scope="col" class="${d.iso===nowIso?"now":""}">${WD[d.day]} ${d.date}${d.iso===nowIso?" · היום":""}${d.h?`<small>${esc(d.h)}</small>`:""}</th>`).join("")}</tr></thead><tbody>
     ${used.map(h=>`<tr><th scope="row">${hl(h)}</th>${days.map(d=>`<td class="${d.iso===nowIso?"now":""}">${items(d.day,h)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const D=days.find(d=>d.day===sd)||days[0]; sd=D.day;
-  const rows=used.filter(h=>get(sd,h).length);
+  const rows=used.filter(h=>edit||get(sd,h).length);
   const dayList=`<div class="tt-day"><div class="tt-days" role="group" aria-label="בחירת יום">${days.map(d=>`<button type="button" data-tt-day="${d.day}" aria-pressed="${d.day===sd}" aria-label="יום ${WD[d.day]} ${d.date}${d.iso===nowIso?", היום":""}"><b>${"אבגדהו"[d.day]}׳</b>${d.date?`<small>${d.date}</small>`:""}</button>`).join("")}</div>
     <h3 class="tt-dh">יום ${WD[sd]}${D.iso===nowIso?", היום":""}${D.h?`<small>${esc(D.h)}</small>`:""}</h3>
     ${rows.length?ttList(rows,h=>items(sd,h)):`<div class="empty-box">אין שיעורים ביום הזה.</div>`}</div>`;
   return head+`<div class="tt">${who}${ttNewsCard(id,me)}
-    <div class="tt-weeks" role="group" aria-label="בחירת שבוע">${[[0,"השבוע"],[1,"השבוע הבא"],[2,"קבועה"]].filter(([v])=>v===2||(weeks[v]&&v>=wk0)).map(([v,l])=>`<button type="button" data-tt-week="${v}" aria-pressed="${wk===v}">${v===wk0&&v===1&&today.getDay()!==6?"השבוע":l}</button>`).join("")}</div>
+    <div class="tt-bar"><div class="tt-weeks" role="group" aria-label="בחירת שבוע">${[[0,"השבוע"],[1,"השבוע הבא"],[2,"קבועה"]].filter(([v])=>v===2||(weeks[v]&&v>=wk0)).map(([v,l])=>`<button type="button" data-tt-week="${v}" aria-pressed="${wk===v}">${v===wk0&&v===1&&today.getDay()!==6?"השבוע":l}</button>`).join("")}</div>${can?`<button type="button" class="btn${edit?"":" ghost"}" data-tt-edit>${edit?"סיום":"עריכה"}</button>`:""}</div>
+    ${edit?`<p class="tt-note">מה שמוסיפים כאן חוזר בכל שבוע ונשמר רק במכשיר הזה. לשינוי או למחיקה לוחצים על מה שהוספת.</p>`:""}
     ${grid}${dayList}${me.filter||me.whole?ttFileCard():""}${ttExams(id,me)}
     <p class="tt-src">${TT.shahafUpdated?`עודכן בשחף ב-${esc(TT.shahafUpdated)}. `:""}<a href="${TT_SRC}${me.teacher?"":`?cls=${id}&tab=changestable`}" target="_blank" rel="noopener">פתיחה בשחף</a></p>
   </div>`;
@@ -3541,6 +3565,7 @@ function ttView(){
 function ttSheet(id,me){
   const c=ttCls(id), W=2339, A4=1654, M=70, HW=170, at={};
   for(const [d,h,items] of TT.regular[id]||[]){const v=ttCell(items,me,id,d,h).filter(x=>x.s&&!x.k); if(v.length) at[d+"_"+h]=v}
+  for(const x of ttOwnList(id)) if(TT.hours[x.h]) (at[x.d+"_"+x.h]=at[x.d+"_"+x.h]||[]).push({s:x.s,t:x.n});
   const days=[0,1,2,3,4,5].filter(d=>Object.keys(at).some(k=>k.startsWith(d+"_"))), hs=ttHours().filter(h=>days.some(d=>at[d+"_"+h]));
   const cv=document.createElement("canvas"), g=cv.getContext("2d"), CW=(W-2*M-HW)/days.length, F='"Noto Sans Hebrew",system-ui,sans-serif';
   const font=(px,w)=>{g.font=`${w} ${Math.round(px)}px ${F}`};
@@ -3597,6 +3622,42 @@ async function ttSave(kind){
 const ttFileCard=()=>`<section class="tt-file" aria-labelledby="ttFileH"><h3 id="ttFileH">קובץ של המערכת האישית</h3>
   <p class="nt-hint">עמוד אחד עם המערכת הקבועה, לשמירה, להדפסה או לשליחה. מילויי מקום לא נכללים.</p>
   <div class="tt-fbtn"><button type="button" class="btn" data-tt-file="pdf">קובץ PDF</button><button type="button" class="btn ghost" data-tt-file="png">תמונה</button></div><p class="nt-hint" id="ttFileMsg" role="status"></p></section>`;
+/* עריכת המערכת האישית: חלון קטן להוספה, לשינוי ולמחיקה */
+let ownDlg=null, ownAt=null;
+function ownOpen(d,h,i){
+  const id=store.get("ttClass",null), x=i==null?null:ttOwnList(id)[i], kinds=ttIsT(id)||meRole()==="t"?["פרטני","שהייה","ישיבת צוות"]:["פרטני","תגבור"];
+  if(i!=null&&!x) return; if(x){d=x.d;h=x.h} ownAt={id,d,h,i};
+  if(!ownDlg){ownDlg=document.createElement("dialog"); ownDlg.className="sheet"; ownDlg.setAttribute("aria-labelledby","ownH"); document.body.appendChild(ownDlg);
+    ownDlg.addEventListener("click",e=>{
+      if(e.target===ownDlg||e.target.closest("[data-own-no]")) return ownDlg.close();
+      const c=e.target.closest("[data-own-kind]"); if(c){document.getElementById("ownS").value=c.dataset.ownKind; ownMark(); return}
+      if(e.target.closest("[data-own-del]")){const a=store.get("ttOwn",{}); a[ownAt.id]=ttOwnList(ownAt.id).filter((_,j)=>j!==ownAt.i); if(!a[ownAt.id].length) delete a[ownAt.id]; ownDone(a)}
+    });
+    ownDlg.addEventListener("input",e=>{if(e.target.id==="ownS") ownMark()});
+    ownDlg.addEventListener("submit",e=>{e.preventDefault();
+      const v=n=>document.getElementById(n).value.replace(/\s+/g," ").trim(), s=v("ownS"), er=document.getElementById("ownE"); if(!s){er.textContent="צריך לבחור או לכתוב מה יש בשעה הזו."; document.getElementById("ownS").focus(); return}
+      const a=store.get("ttOwn",{}), l=ttOwnList(ownAt.id).slice(), o={d:ownAt.d,h:ownAt.h,s,n:v("ownN")}; if(ownAt.i==null) l.push(o); else l[ownAt.i]=o; a[ownAt.id]=l; ownDone(a)});
+  }
+  ownDlg.innerHTML=`<form class="own-f" novalidate><h2 id="ownH">יום ${WD[d]}, ${h===10?"שיעור מוקדם":"שיעור "+h}</h2>
+    <div class="own-t" role="group" aria-label="סוג">${kinds.map(k=>`<button type="button" class="chip" data-own-kind="${k}">${k}</button>`).join("")}</div>
+    <label>שם<input id="ownS" maxlength="40" autocomplete="off" value="${esc(x?x.s:"")}"></label>
+    <label>פירוט<small>חדר או הערה, לא חובה</small><input id="ownN" maxlength="60" autocomplete="off" value="${esc(x&&x.n||"")}"></label>
+    <p class="nt-err" id="ownE" role="alert"></p>
+    <div class="nt-acts"><button type="submit" class="btn">שמירה</button>${x?`<button type="button" class="btn ghost" data-own-del>מחיקה</button>`:""}<button type="button" class="btn ghost" data-own-no>ביטול</button></div></form>`;
+  ownMark(); if(ownDlg.showModal) ownDlg.showModal(); else ownDlg.setAttribute("open","");
+}
+function ownMark(){const v=document.getElementById("ownS").value.trim(); ownDlg.querySelectorAll("[data-own-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ownKind===v)); if(v) document.getElementById("ownE").textContent=""}
+function ownRender(sel){
+  const y=window.scrollY, x=(document.querySelector(".tt-wrap")||{}).scrollLeft||0; render(); window.scrollTo(0,y);
+  const v=document.querySelector("#view .view"), w=document.querySelector(".tt-wrap"); if(v) v.style.animation="none"; if(w) w.scrollLeft=x;
+  const f=[...document.querySelectorAll(sel)].find(e=>e.offsetParent); if(f) f.focus({preventScroll:true});
+}
+function ownDone(a){store.set("ttOwn",a); ownDlg.close(); ownRender(`[data-own-add="${ownAt.d}_${ownAt.h}"]`)}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tt-edit],[data-own-add],[data-own-i]"); if(!b) return; const q=b.dataset;
+  if("ttEdit" in q){S.ttEdit=!S.ttEdit; ownRender("[data-tt-edit]")}
+  else if(q.ownAdd){const [d,h]=q.ownAdd.split("_").map(Number); ownOpen(d,h,null)} else ownOpen(0,0,+q.ownI);
+});
 /* חיפוש מורה: כל מילה שהוקלדה היא תחילת שם פרטי או שם משפחה, בכל סדר */
 document.addEventListener("input",e=>{ if(e.target.id!=="ttTq") return;
   const q=ttNorm(e.target.value).split(" ").filter(Boolean); let n=0;
