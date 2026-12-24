@@ -631,15 +631,52 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .mz-t svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--palm)}
 .mz-t span{display:grid;gap:1px;min-width:0;line-height:1.3}
 .mz-t small{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:760px){.mz-t:last-child:nth-child(odd){grid-column:1/-1;min-height:0}}
 .mz-t[aria-current]{background:var(--palm-soft);border-color:var(--palm);box-shadow:inset 0 0 0 1px var(--palm)}
 .mz-t[aria-current] small{color:var(--ink)}
 .mz .tt-fb{padding:0}
 .mz .me-go{justify-self:start}
-.mz .tt-opts.mz-role{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
-.mz .tt-step h4{margin:0}
-#ttMe{scroll-margin-top:90px}
+.mz-kids{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mz-kid{display:flex;align-items:center;gap:4px 14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.mz-kid>span{display:grid;flex:1;min-width:0;line-height:1.35}
+.mz-kid>span small{color:var(--muted);font-size:.86rem}
+.mz-kid.open{display:block;padding:4px 14px 12px}
+.mz-kidend{display:flex;align-items:center;gap:14px;padding-top:12px}
+.mz-paste input,.mz-kid input,.ms select{font:inherit;font-size:1rem;min-height:42px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit}
+.mz-kid input,.ms select{width:100%;max-width:320px}
+.ms{display:grid}
+.up-bar{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;margin-inline:auto;max-width:400px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.18);font-weight:600}
+.ms-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.ms>.ms-row:first-child,.mz-kid .ms-row:first-child{border-top:0;padding-top:4px}
+.ms .ms-row>h4{margin:0;font-size:.95rem;font-weight:600;color:var(--muted)}
+.ms-seg{display:flex;gap:4px;background:var(--sunk);border-radius:12px;padding:4px;max-width:480px}
+.ms-seg.two{max-width:360px}
+.ms-seg button{flex:1 1 auto;min-height:42px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:4px 10px;line-height:1.2}
+.ms-seg button[aria-pressed="true"]{background:var(--palm);color:var(--surface)}
+.ms-name{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.ms-ch{margin:-6px 0 0;color:var(--exam);font-weight:600}
+.ms .tt-tfind{display:grid;gap:8px}.ms .tt-tfind input{font-size:1rem;min-height:42px;padding:7px 12px;border-color:var(--line);max-width:320px}
+.ms .nt-hint:empty{display:none}.ms .tt-tlist{display:flex;max-height:200px}
+.ms-more{border-top:1px solid var(--line);padding:14px 0}
+.ms-more>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;cursor:pointer;padding:2px 0}
+.ms-more>summary small{color:var(--muted);font-size:.88rem}
+.ms-more[open]>summary{margin-bottom:12px}
+.ms-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:14px;border-top:1px solid var(--line)}
+.ms-foot:empty{display:none}
+.ms-foot .ms-reset{margin-inline-start:auto;color:var(--muted);font-weight:600}
+@media (max-width:560px){.ms-row{grid-template-columns:minmax(0,1fr);padding:12px 0}.ms-seg button{padding:4px 6px;font-size:.92rem}}
+.mz .me-off{color:var(--exam)}
+.mz-ex li{grid-template-columns:7.2em 1fr}
+.mz-in{font-weight:700}.mz-in.soon{color:var(--exam)}
+.mz-ex small{grid-column:2}
+.mz .bus-me{margin-top:0;max-width:520px}
+.mz table.bus{max-width:520px}
+.mz-qr{width:min(100%,280px);aspect-ratio:1;margin:4px 0 12px;border-radius:10px;overflow:hidden;background:#fff}
+.mz-qr svg{display:block;width:100%;height:100%}
+.mz-paste{display:flex;gap:8px}.mz-paste input{flex:1;min-width:0;max-width:420px}
+.mz-mvsum{margin:0 0 8px;font-weight:700;font-size:1.1rem}
 @media (min-width:761px){
-  .mz-index{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mz-index{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 .me-card h4{margin:0 0 4px;font-size:1rem}
 .me-card>.nt-hint{margin:-8px 0 0}
@@ -1768,6 +1805,7 @@ const nPrefs = ()=>store.get("notify",null);           // {grades,topics,push} o
 function nDefaults(g){
   const gs=g&&g!=="all"?[g]:[];
   if(g==="staff") gs.unshift(...meGrades());
+  if(meRole()==="p"&&g!=="staff") gs.splice(0,gs.length,...kidGs());
   return {grades:gs, topics:g==="staff"?[...(gs.length>1?["exams","trips"]:[]),"staff","holidays"]:BAG_GRADES.includes(g)?["bagrut","exams","trips"]:["exams","trips"], when:{}, hour:17, push:false};
 }
 function remindBar(g,label){
@@ -1800,10 +1838,12 @@ function ntUpcoming(p,n){
 /* אינדקס של נושאים, ונושא אחד פתוח בכל פעם. בכל נושא באינדקס רשום מה כבר מוגדר */
 const ME_IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ME_TOPICS=[
-  ["who","מי אני",ME_IC('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>')],
-  ["tt","המערכת שלי",ME_IC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')],
+  ["who","המערכת שלי",ME_IC('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')],
+  ["ex","המבחנים שלי",ME_IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>')],
+  ["bus","ההסעה שלי",ME_IC('<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 17v2.5M16 17v2.5M8 14h.01M16 14h.01"/>')],
   ["nt","התראות",NT_BELL],
-  ["up","התזכורות הקרובות",ME_IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')]];
+  ["mv","העברה למכשיר אחר",ME_IC('<rect x="3" y="4" width="12" height="10" rx="1.5"/><rect x="16" y="9" width="5.5" height="11" rx="1.2"/><path d="M6 18h6"/>')]];
+const meTopics=()=>ME_TOPICS.filter(t=>t[0]!=="bus"||SHOW_BUS);
 const meDay=d=>`יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}`;
 /* קודם תלמיד או מורה, ולפי זה כל השאר. מי שהגדיר לפני שהייתה שאלה כזו: מסיקים ממה ששמור */
 function meRole(){
@@ -1811,73 +1851,259 @@ function meRole(){
   if(ttIsT(id)) return "t";
   return r||(g==="staff"||id!=null&&store.get("ttWhole",false)?"t":g||id!=null?"s":null);
 }
+/* התצוגה: תלמיד, מורה מקצועי, מחנך, הורה. מחנך הוא מורה (meRole t) עם כיתה, ויכול להוסיף גם את השם שלו */
+const ME_VIEWS=[["s","תלמיד"],["n","מורה מקצועי"],["h","מחנך"],["p","הורה"]];
+const meV=()=>{const r=meRole(); return r==="t"?(store.get("meHome",null)??(ttTwo().cls!=null)?"h":"n"):r};
+/* הורה: רשימת ילדים {n: כינוי, g: שכבה, cls: כיתה}. הילד שמוצג עכשיו קובע את ttClass, כמו בחירה של תלמיד */
+const meKids=()=>store.get("meKids",[]);
+const kidAt=()=>Math.min(store.get("meKid",0),Math.max(0,meKids().length-1));
+const kidGs=()=>DATA.grades.filter(g=>meKids().some(k=>k.g===g));
+const kidName=(k,i)=>k.n||(TT&&k.cls!=null&&(ttCls(k.cls)||{}).name)||GL[k.g]||"ילד/ה "+(i+1);
+function kidSave(kids,at){
+  store.set("meKids",kids); if(at!==undefined) store.set("meKid",at);
+  const k=kids[kidAt()]||{}, gs=kidGs();
+  store.set("ttClass",k.cls??null); store.set("myGrade",k.g||gs[0]||null); setGrades(gs); ntDraft=null;
+}
+/* השכבות שהאירועים והמבחנים מוצגים לפיהן */
+const evGrades=()=>{const r=meRole(), g=store.get("myGrade",null); return r==="p"?kidGs():r==="t"?meGrades():g&&g!=="staff"&&GL[g]?[g]:[]};
 /* השכבות של מורה: כמה שרוצים, או אף אחת */
 const meGrades=()=>{const g=store.get("myGrade",null); return store.get("meGrades",null)||(g&&g!=="staff"&&GL[g]?[g]:[])};
 const meTtGrades=g=>/^זחב/.test(g)?["ז","ח"]:[g];
 /* למורה יכולות להיות שתי מערכות: של הכיתה שמחנכים ושל המורה עצמו. ttClass היא זו שמוצגת עכשיו */
-function ttTwo(){const t=Object.assign({},store.get("ttTwo",{})), id=store.get("ttClass",null); if(ttIsT(id)) t.name=id; else if(id!=null) t.cls=id; return t}
-function ttKeep(id){if(meRole()!=="t"&&!ttIsT(id)) return; const t=ttTwo(); if(ttIsT(id)) t.name=id; else t.cls=id; store.set("ttTwo",t)}
+function ttTwo(){const t=Object.assign({},store.get("ttTwo",{})), id=meRole()==="t"?store.get("ttClass",null):null; if(ttIsT(id)) t.name=id; else if(id!=null) t.cls=id; return t}
+function ttKeep(id){
+  if(meRole()==="p"&&!ttIsT(id)){const ks=meKids(), i=kidAt(), k=ks[i]||(ks[i]={}), c=ttCls(id); k.cls=id; if(c&&!meTtGrades(k.g||"").includes(c.grade)) k.g=GL[c.grade]?c.grade:null; kidSave(ks); return}
+  if(meRole()!=="t"&&!ttIsT(id)) return; const t=ttTwo(); if(ttIsT(id)) t.name=id; else t.cls=id; store.set("ttTwo",t)}
 function ttSwitch(){
+  if(meRole()==="p"){const ks=meKids(), at=kidAt(); return ks.length<2?"":`<div class="ms-seg two" role="group" aria-label="הילד שמוצג">${ks.map((k,i)=>`<button type="button" data-me-kid="${i}" aria-pressed="${i===at}">${esc(kidName(k,i))}</button>`).join("")}</div>`}
   if(meRole()!=="t") return ""; const t=ttTwo(), c=ttCls(t.cls), n=ttCls(t.name), id=store.get("ttClass",null); if(!c||!n) return "";
-  return `<div class="tt-opts wide" role="group" aria-label="איזו מערכת להציג"><button type="button" class="tt-opt" data-tt-teacher="${esc(n.name)}" aria-pressed="${ttIsT(id)}"><b>המערכת שלי</b><small>${esc(n.name)}</small></button><button type="button" class="tt-opt" data-tt-class="${c.id}" aria-pressed="${!ttIsT(id)}"><b>הכיתה שלי</b><small>${esc(c.name)}</small></button></div>`;
+  const own=ttIsT(id), ch=own?ttChanges(c.id,null).filter(z=>z.d===iso(today)).length:0;
+  return `<div class="ms-seg two" role="group" aria-label="תצוגת המערכת"><button type="button" data-tt-teacher="${esc(n.name)}" aria-pressed="${own}">שלי</button><button type="button" data-tt-class="${c.id}" aria-pressed="${!own}">הכיתה · ${esc(c.name)}</button></div>${ch?`<p class="nt-hint ms-ch">היום ב-${esc(c.name)}: ${ch===1?"שינוי אחד":ch+" שינויים"}</p>`:""}`;
 }
 function meTtSum(){
-  if(!TT) return TTerr?"לא נטענה":"טוען…";
-  const none="עוד לא נבחרה";
-  if(meRole()==="t"){const t=ttTwo(), c=ttCls(t.cls), n=ttCls(t.name); return [c?"חינוך "+esc(c.name):"",n?esc(n.name):""].filter(Boolean).join(" · ")||none}
-  const c=ttCls(store.get("ttClass",null)); return c?ttSum(c,ttMine(c.id)):none;
+  const v=meV(); if(!v) return "עוד לא הוגדר";
+  const t=ttTwo(), cn=id=>id!=null&&TT&&ttCls(id)?esc(ttCls(id).name):"", gs=evGrades().map(g=>esc(GL[g])).join(", ");
+  const d=v==="p"?meKids().map((k,i)=>k.g||k.n?esc(kidName(k,i)):"").filter(Boolean).join(", "):v==="s"?cn(store.get("ttClass",null))||gs:[v==="h"?cn(t.cls):"",t.name?esc(t.name.slice(2)):""].filter(Boolean).join(" · ")||gs;
+  return [ME_VIEWS.find(x=>x[0]===v)[1],d].filter(Boolean).join(" · ");
 }
-function meWho(){
-  const r=meRole(), g=store.get("myGrade",null), gs=meGrades();
-  const opt=(v,b,sm)=>`<button type="button" class="tt-opt" data-me-role="${v}" aria-pressed="${r===v}"><b>${b}</b><small>${sm}</small></button>`;
-  const chips=on=>`<div class="nt-chips">${DATA.grades.map(x=>`<button type="button" class="chip" data-me-grade="${x}" aria-pressed="${on(x)}">${esc(GL[x])}</button>`).join("")}</div>`;
-  return `<div class="nt-sec"><h4 id="meQ1">1. מי משתמש באפליקציה?</h4><div class="tt-opts wide mz-role" role="group" aria-labelledby="meQ1">${opt("s","תלמיד/ה","מערכת, מבחנים ואירועים של השכבה")}${opt("t","מורה","מערכת, אירועי צוות והשכבות שלי")}</div></div>
-    ${!r?"":r==="s"?`<div class="nt-sec"><h4>2. באיזו שכבה?</h4><p class="nt-hint">"השבוע שלי" בעמוד הבית יהיה לפי השכבה הזו.</p>${chips(x=>g===x)}</div>`
-      :`<div class="nt-sec"><h4>2. באילו שכבות מלמדים?</h4><p class="nt-hint">אפשר לבחור כמה. "השבוע שלי" בעמוד הבית יציג את אירועי הצוות ואת השכבות האלה.</p>${chips(x=>gs.includes(x))}</div>`}
-    ${r==="t"||r==="s"&&g?`<button type="button" class="btn me-go" data-me-topic="tt">המשך למערכת שלי</button>`:""}`;
+const msRow=(l,c,id="",cl="")=>`<div class="ms-row ${cl}"><h4 ${id?`id="${id}"`:""}>${l}</h4><div class="ms-c" ${id?`role="group" aria-labelledby="${id}"`:""}>${c}</div></div>`;
+const msGrades=(attr,on,x="")=>`<div class="nt-chips">${DATA.grades.map(g=>`<button type="button" class="chip" data-me-${attr}="${g}" ${x} aria-pressed="${on(g)}">${esc(GL[g])}</button>`).join("")}</div>`;
+function msClasses(gs,attr,cur,x=""){
+  if(!TT) return `<p class="nt-hint" role="status">${TTerr?"הרשימה לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען…"}</p>`;
+  const t=[...new Set(gs.flatMap(meTtGrades))];
+  return `<div class="nt-chips">${TT.classes.filter(z=>t.includes(z.grade)).map(z=>`<button type="button" class="chip" data-me-${attr}="${z.id}" ${x} title="${esc(z.teacher)}" aria-pressed="${cur===z.id}">${esc(z.name)}</button>`).join("")}</div>`;
 }
+/* ההגדרות עצמן. אותו דבר באזור שלי ובעמוד המערכת */
+function meSet(){
+  const v=meV(), g=store.get("myGrade",null), id=store.get("ttClass",null), gs=evGrades(), t=ttTwo(), me=TT&&ttCls(id)?ttMine(id):null;
+  let h=msRow("תצוגה",`<div class="ms-seg">${ME_VIEWS.map(([k,l])=>`<button type="button" data-me-view="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div>`,"msV");
+  if(v==="s"){h+=msRow("שכבה",msGrades("grade",x=>g===x),"msG"); if(gs.length) h+=msRow("כיתה",msClasses(gs,"cls",id),"msC")}
+  if(v==="n"||v==="h") h+=msRow("שכבות",msGrades("grade",x=>gs.includes(x)),"msG");
+  if(v==="h"&&gs.length) h+=msRow("הכיתה שלי",msClasses(gs,"cls",t.cls),"msC");
+  if(v==="n"||v==="h"&&t.cls!=null) h+=msRow(v==="h"?"גם כמורה מקצועי":"שם",msName(t.name),"msN");
+  if(v==="p") h+=msRow("ילדים",msKids(),"msK");
+  if((v==="s"||v==="p")&&me&&me.elect.length&&!me.whole&&(v==="s"||S.kidE==null)){
+    S.grpOpen??=!me.picked;
+    h+=`${v==="p"?ttSwitch():""}<details class="ms-more" ${S.grpOpen?"open":""}><summary data-me-grp><b>מגמה וקבוצות${v==="p"&&meKids().length>1?" · "+esc(kidName(meKids()[kidAt()],kidAt())):""}</b><small>${me.n?ttGrpSum(me):"בלי בחירה מוצגים כל שיעורי הכיתה"}</small></summary>${ttGroupsCard(id,me)}</details>`}
+  const set=MV_KEYS.some(k=>!["notify","mwOpen","ttHomeOpen"].includes(k)&&store.get(k,null)!=null);
+  return `<div class="ms">${h}<div class="ms-foot">${S.meReset?`<span>כל הבחירות יימחקו מהמכשיר הזה.${(nPrefs()||{}).push?" ההתראות יישארו פעילות.":""}</span><button type="button" class="btn danger" data-me-reset="2">איפוס</button><button type="button" class="tt-link" data-me-reset="0">ביטול</button>`
+    :`${me?`<button type="button" class="btn" data-tt-done>${tab()==="me"?"למערכת השעות":"סיום"}</button>`:""}${set?`<button type="button" class="tt-link ms-reset" data-me-reset="1">איפוס הבחירות</button>`:""}`}</div></div>`;
+}
+/* שם המורה: שורה אחת. הרשימה מופיעה רק כשמקלידים */
+function msName(cur){
+  if(cur&&!S.nameE) return `<div class="ms-name"><b>${esc(cur.slice(2))}</b><button type="button" class="tt-link" data-me-nameedit>שינוי</button>${meV()==="h"?`<button type="button" class="tt-link me-off" data-me-namedel>הסרה</button>`:""}</div>`;
+  if(!TT) return `<p class="nt-hint" role="status">${TTerr?"הרשימה לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען…"}</p>`;
+  return `<div class="tt-tfind"><input id="ttTq" type="search" autocomplete="off" enterkeyhint="search" placeholder="שם פרטי או שם משפחה" aria-labelledby="msN" aria-describedby="ttTn"><p class="nt-hint" id="ttTn" role="status"></p>
+    <div class="nt-chips tt-tlist">${ttTeachers().map(t=>`<button type="button" class="chip" data-me-name="${esc(t)}" hidden>${esc(t)}</button>`).join("")}</div></div>`;
+}
+function msKids(){
+  const ks=meKids(), list=ks.length?ks:[{}], e=S.kidE??(list.length===1&&list[0].cls==null?0:null);
+  return `<ul class="mz-kids">${list.map((k,i)=>{
+    if(i!==e){const c=ttCls(k.cls), sub=[k.g&&k.n?GL[k.g]:"",c&&k.n?c.name:"",k.cls==null?"עוד בלי כיתה":""].filter(Boolean).join(" · ");
+      return `<li class="mz-kid"><span><b>${esc(kidName(k,i))}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><button type="button" class="tt-link" data-me-kidedit="${i}">שינוי</button><button type="button" class="tt-link me-off" data-me-kiddel="${i}">הסרה</button></li>`}
+    const x=`data-kid="${i}"`;
+    return `<li class="mz-kid open">${msRow("שם",`<input type="text" id="kidName" ${x} aria-label="שם או כינוי" maxlength="20" autocomplete="off" placeholder="לא חובה" value="${esc(k.n||"")}">`)}${msRow("שכבה",msGrades("kidg",g=>k.g===g,x),"msKg")}${k.g?msRow("כיתה",msClasses([k.g],"kidc",k.cls,x),"msKc"):""}
+      ${ks.length>1||k.cls!=null?`<div class="mz-kidend">${k.cls!=null?`<button type="button" class="btn ghost" data-me-kidok>סיום</button>`:""}${ks.length>1?`<button type="button" class="tt-link me-off" data-me-kiddel="${i}">הסרה</button>`:""}</div>`:""}</li>`}).join("")}</ul>${e==null?`<button type="button" class="tt-link" data-me-kidadd>הוספת ילד</button>`:""}`;
+}
+const inDays=k=>{const n=Math.round((pd(k)-today)/864e5); return n<=0?"היום":n===1?"מחר":n===2?"בעוד יומיים":`בעוד ${n} ימים`};
+/* המבחנים והבגרויות מלוח השנה של בית הספר, לפי השכבות של מי שבחר */
+const meExams=()=>{const gs=evGrades(), t0=iso(today); return sorted().filter(e=>e.type==="exam"&&(e.end||e.date)>=t0&&e.grades.some(g=>gs.includes(g)||gs.length&&g==="all"))};
+/* של מי האירוע, כשמוצגות כמה שכבות יחד */
+function evWho(e){
+  const gs=evGrades(); if(gs.length<2||e.grades.includes("all")||isStaff(e)) return "";
+  return meRole()==="p"?meKids().map((k,i)=>e.grades.includes(k.g)?kidName(k,i):"").filter(Boolean).join(", "):gs.filter(g=>e.grades.includes(g)).map(g=>GL[g]).join(", ");
+}
+function meExBody(){
+  const gs=evGrades(), l=meExams();
+  if(!gs.length) return `<p class="nt-hint">קודם בוחרים שכבה, ואז המבחנים שלה יופיעו כאן.</p><button type="button" class="btn me-go" data-me-topic="who">לבחירת שכבה</button>`;
+  const li=e=>{const w=evWho(e); return `<li><span class="mz-in ${pd(e.date)-today<=7*864e5?"soon":""}">${inDays(e.date)}</span><span class="me-up-e">${esc(e.title)}</span><small>${meDay(pd(e.date))}${topicOf(e)==="bagrut"?" · בגרות":""}${w?" · "+esc(w):""}</small></li>`};
+  return `<p class="nt-hint">כל המבחנים והבגרויות של ${gs.length>1?"השכבות":"שכבת"} ${gs.map(g=>esc(GL[g])).join(", ")}, מלוח השנה של בית הספר.</p>
+    ${l.length?`<ul class="me-up mz-ex">${l.slice(0,8).map(li).join("")}</ul>${l.length>8?`<details class="sj-more"><summary>עוד ${l.length-8} מבחנים</summary><ul class="me-up mz-ex">${l.slice(8).map(li).join("")}</ul></details>`:""}`:`<p class="empty">אין מבחנים קרובים בלוח.</p>`}`;
+}
+/* ההסעה: הביתה לכולם באותן שעות. היישוב קובע רק את האיסוף בבוקר, ולכן רק הורים נשאלים עליו */
+function meBusBody(){
+  const p=meRole()==="p", my=store.get("parTown",""), no=store.get("busNo",false), b=busBack(), m=busMorn();
+  return `<div class="ms">${msRow("בעמוד הבית",`<div class="ms-seg two"><button type="button" data-me-bus="1" aria-pressed="${!no}">מוצגת</button><button type="button" data-me-bus="0" aria-pressed="${no}">מוסתרת</button></div>`,"msB")}${p&&!no?msRow("יישוב",busSel(my)):""}</div>
+    ${no?"":`${b||m?busBox(b,m):`<p class="nt-hint">אין הסעות בימים הקרובים.</p>`}
+    <div><h4>הביתה, לפי ימים</h4>${busTable()}</div>${p?`<a class="tt-link" href="#parents" data-bus-go>לכל שעות האיסוף בבוקר</a>`:""}`}`;
+}
+/* ---------- העברה למכשיר אחר: הבחירות עצמן נמצאות בקישור, אחרי ה-#, ולכן לא נשלחות לשום שרת ---------- */
+const MV_TAG="SD1.";
+const mvClass=id=>typeof id==="number"&&Number.isInteger(id)||typeof id==="string"&&/^m:.{1,60}$/.test(id);
+/* מה שמותר להעביר, ובאיזו צורה. הקוד מגיע מבחוץ, אז כל ערך נבדק לפני שהוא נשמר. סיסמאות והזמנות לא עוברות */
+function mvClean(d){
+  const o={}, bool=k=>{if(typeof d[k]==="boolean") o[k]=d[k]}, gr=g=>DATA.grades.includes(g), strs=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.length<200).slice(0,80):[];
+  if(!d||typeof d!=="object") return null;
+  if(!["s","t","p"].includes(d.meRole)) return null; o.meRole=d.meRole;
+  if(gr(d.myGrade)||d.myGrade==="staff") o.myGrade=d.myGrade;
+  if(Array.isArray(d.meGrades)) o.meGrades=d.meGrades.filter(gr);
+  if(Array.isArray(d.meKids)) o.meKids=d.meKids.slice(0,12).filter(k=>k&&typeof k==="object").map(k=>({n:typeof k.n==="string"?k.n.slice(0,20):"",g:gr(k.g)?k.g:null,cls:Number.isInteger(k.cls)?k.cls:null}));
+  if(Number.isInteger(d.meKid)&&d.meKid>=0) o.meKid=d.meKid;
+  if(mvClass(d.ttClass)) o.ttClass=d.ttClass;
+  if(d.ttTwo&&typeof d.ttTwo==="object"){o.ttTwo={}; if(Number.isInteger(d.ttTwo.cls)) o.ttTwo.cls=d.ttTwo.cls; if(typeof d.ttTwo.name==="string"&&mvClass(d.ttTwo.name)) o.ttTwo.name=d.ttTwo.name}
+  for(const k of ["ttGroups","ttMajors","ttOff"]) if(d[k]&&typeof d[k]==="object"){o[k]={}; for(const id of Object.keys(d[k]).slice(0,20)) if(/^\d{1,6}$/.test(id)&&Array.isArray(d[k][id])) o[k][id]=strs(d[k][id])}
+  if(Number.isInteger(d.meCls)) o.meCls=d.meCls;
+  ["meHome","ttWhole","busNo","mwOpen","ttHomeOpen"].forEach(bool);
+  if(typeof d.parTown==="string"&&BUS_TOWNS.includes(d.parTown)) o.parTown=d.parTown;
+  const n=d.notify; if(n&&typeof n==="object"&&Array.isArray(n.grades)&&Array.isArray(n.topics)){
+    const w={}; NTOPICS.forEach(t=>{const a=n.when&&n.when[t.k]; if(Array.isArray(a)){const v=a.filter(x=>NWHEN.some(z=>z[0]===x)); if(v.length) w[t.k]=v}});
+    o.notify={grades:n.grades.filter(g=>gr(g)||g==="staff"),topics:n.topics.filter(k=>NTOPICS.some(t=>t.k===k)),when:w,hour:NHOURS.includes(n.hour)?n.hour:17,tt:!!n.tt,push:false}} /* התראות מאשרים בכל מכשיר מחדש */
+  return o;
+}
+const MV_KEYS=["meRole","meHome","meCls","myGrade","meGrades","meKids","meKid","ttClass","ttTwo","ttGroups","ttMajors","ttOff","ttWhole","parTown","busNo","mwOpen","ttHomeOpen","notify"];
+function mvRead(){
+  const d={}; MV_KEYS.forEach(k=>{const v=store.get(k,null); if(v!==null) d[k]=v}); d.meRole=meRole();
+  const ids=new Set([d.ttClass,(d.ttTwo||{}).cls,...(d.meKids||[]).map(k=>k.cls)].map(String));
+  for(const k of ["ttGroups","ttMajors","ttOff"]) if(d[k]) d[k]=Object.fromEntries(Object.entries(d[k]).filter(([id])=>ids.has(id)));
+  return d;
+}
+const mvPipe=async(u8,T)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer());
+async function mvEncode(d){
+  let u=new TextEncoder().encode(JSON.stringify(d)), z="0";
+  if(window.CompressionStream) try{u=await mvPipe(u,new CompressionStream("deflate-raw")); z="1"}catch(e){}
+  let b=""; u.forEach(x=>b+=String.fromCharCode(x));
+  return MV_TAG+z+btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function mvDecode(text){
+  const m=String(text).match(/SD1\.([01])([\w-]{4,20000})/); if(!m) return null;
+  try{
+    let u=Uint8Array.from(atob(m[2].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    if(m[1]==="1") u=await mvPipe(u,new DecompressionStream("deflate-raw"));
+    return u.length>200000?null:mvClean(JSON.parse(new TextDecoder().decode(u)));
+  }catch(e){return null}
+}
+function mvSum(d){
+  const gs=d.meRole==="p"?(d.meKids||[]).map((k,i)=>[k.n,k.g?GL[k.g]:"",k.cls!=null&&TT&&ttCls(k.cls)?ttCls(k.cls).name:""].filter(Boolean).join(" ")||"ילד/ה "+(i+1)):[...(d.meRole==="t"?d.meGrades||[]:GL[d.myGrade]?[d.myGrade]:[]).map(g=>GL[g]),typeof d.ttClass==="string"?d.ttClass.slice(2):TT&&ttCls(d.ttClass)?ttCls(d.ttClass).name:""];
+  return [d.meRole==="t"?(d.meHome??(d.ttTwo||{}).cls!=null)?"מחנך":"מורה מקצועי":d.meRole==="p"?"הורה":"תלמיד",...gs].filter(Boolean).join(" · ");
+}
+function mvBody(){
+  if(S.mvIn) return `<div class="nt-sec"><h4>העברה למכשיר הזה</h4><p class="mz-mvsum">${esc(mvSum(S.mvIn))}</p><p class="nt-hint">${meRole()?"זה יחליף את מה שכבר הוגדר באזור האישי במכשיר הזה. ":""}התראות מפעילים בכל מכשיר בנפרד.</p></div>
+    <div class="nt-acts"><button type="button" class="btn" data-mv-yes>העברה</button><button type="button" class="btn ghost" data-mv-no>ביטול</button></div>`;
+  const out=meRole()?`<div class="nt-sec"><h4>מהמכשיר הזה למכשיר אחר</h4><p class="nt-hint">סורקים את הקוד במצלמה של הטלפון, או שולחים לעצמכם את הקישור ופותחים אותו במכשיר השני.</p>
+      <div class="mz-qr" id="mvQr" role="img" aria-label="קוד לסריקה שמעביר את הבחירות"></div>
+      <div class="nt-acts"><button type="button" class="btn" data-mv-copy>העתקת הקישור</button>${navigator.share?`<button type="button" class="btn ghost" data-mv-share>שליחת הקישור</button>`:""}</div>
+      <p class="nt-hint">הקישור כולל את מה שבחרת כאן${meRole()==="p"?", גם את שמות הילדים":meRole()==="t"?", גם את השם שלך":""}. כדאי לשלוח אותו רק לעצמך.</p></div>`:"";
+  return `${out}<div class="nt-sec"><h4><label for="mvCode">${out?"ממכשיר אחר למכשיר הזה":"ממכשיר אחר למכשיר הזה"}</label></h4><p class="nt-hint">${out?"":"במכשיר השני נכנסים לכאן ומעתיקים את הקישור. "}מדביקים כאן את הקישור. כך עושים גם באפליקציה שמותקנת באייפון, כי סריקה נפתחת שם בדפדפן.</p>
+    <div class="mz-paste"><input id="mvCode" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://"><button type="button" class="btn ghost" data-mv-paste>המשך</button></div><p class="nt-err" id="mvErr" role="alert"></p></div>`;
+}
+let mvUrl="", mvLib=null;
+async function mountMove(){
+  if(!document.getElementById("mvQr")) return;
+  mvUrl=location.origin+location.pathname+"#me/"+await mvEncode(mvRead());
+  try{
+    if(!window.qrcode) await (mvLib=mvLib||new Promise((ok,bad)=>{const x=document.createElement("script");x.src="lib/qrcode.js";x.onload=ok;x.onerror=()=>{mvLib=null;x.remove();bad()};document.head.appendChild(x)}));
+    const q=window.qrcode(0,"L"); q.addData(mvUrl,"Byte"); q.make();
+    const n=q.getModuleCount(); let p=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) p+=`M${x+4} ${y+4}h1v1h-1z`;
+    const h=document.getElementById("mvQr"); if(h) h.innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path fill="#000" d="${p}"/></svg>`;
+  }catch(e){const h=document.getElementById("mvQr"); if(h) h.remove()} /* בלי קוד: הקישור עדיין עובד */
+}
+function mvApply(d){
+  const keep=nPrefs();
+  MV_KEYS.forEach(k=>{ if(k==="notify"&&keep&&keep.push) return; if(k in d) store.set(k,d[k]); else try{localStorage.removeItem("shaked:"+k)}catch(e){} });
+  Object.assign(S,{mvIn:null,meT:"who",kidE:null,ttOpen:undefined}); ntDraft=null;
+  if(d.meRole==="p") kidSave(meKids()); else setGrades(evGrades());
+  ttSubSync(); render(); window.scrollTo(0,0); pushToast("הבחירות עברו למכשיר הזה.");
+}
+/* פתיחת קישור שמעביר בחירות: מציגים מה בפנים ושואלים. הקוד יורד מהכתובת */
+async function mvOpen(){
+  if(!location.hash.startsWith("#me/"+MV_TAG)) return;
+  const d=await mvDecode(location.hash); history.replaceState(null,"","#me");
+  S.meT="mv"; S.mvIn=d; render(); window.scrollTo(0,0); if(!d) pushToast("הקישור לא שלם. כדאי להעתיק אותו שוב מהמכשיר השני.");
+}
+window.addEventListener("hashchange",mvOpen); window.addEventListener("load",mvOpen);
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-mv-yes],[data-mv-no],[data-mv-copy],[data-mv-share],[data-mv-paste]"); if(!b) return; const d=b.dataset;
+  if("mvYes" in d) return mvApply(S.mvIn);
+  if("mvNo" in d){S.mvIn=null; return render()}
+  if("mvPaste" in d){const x=await mvDecode(document.getElementById("mvCode").value); if(!x){document.getElementById("mvErr").textContent="זה לא הקישור של האזור האישי, או שחסר ממנו חלק. כדאי להעתיק אותו שוב."; return} S.mvIn=x; return render()}
+  if(!mvUrl) return;
+  if("mvShare" in d) return navigator.share({title:"האזור שלי · שקד דרכא",url:mvUrl}).catch(()=>{});
+  try{await navigator.clipboard.writeText(mvUrl); pushToast("הקישור הועתק.")}catch(err){pushToast("ההעתקה לא הצליחה. אפשר לסרוק את הקוד במקום.")}
+});
+document.addEventListener("input",e=>{ if(e.target.id!=="kidName") return; const ks=meKids(), i=+e.target.dataset.kid; ks[i]=Object.assign({},ks[i],{n:e.target.value.trim()}); store.set("meKids",ks) });
 function meView(){
   const g=store.get("myGrade",null), saved=nPrefs(), on=!!(saved&&saved.push), up=on?ntUpcoming(saved,5):[], cur=S.meT||"who", role=meRole();
-  const gl=role==="t"?meGrades():g?[g]:[];
-  const sum={who:role?[role==="t"?"מורה":"תלמיד/ה",gl.map(x=>esc(GL[x])).join(", ")].filter(Boolean).join(" · "):"מתחילים כאן", tt:meTtSum(), nt:on?"פעילות":"כבויות", up:up.length?"הקרובה: "+meDay(up[0].at):"אין תזכורות"};
+  const gl=evGrades(), nx=meExams()[0], bb=SHOW_BUS?busBack():null;
+  const sum={who:meTtSum(), nt:on?"פעילות":"כבויות", ex:!gl.length?"קודם בוחרים שכבה":nx?"הקרוב: "+inDays(nx.date):"אין מבחנים קרובים",
+    bus:store.get("busNo",false)?"לא מוצגת":bb?bb.when+" "+bb.times.join(" או "):"אין בימים הקרובים", mv:"בלי לבחור הכול מחדש"};
   const body={
-    who:meWho,
-    tt:()=>`<div id="ttMe">${ttMeCard()}</div>`,
-    nt:()=>`<div id="ntHost"></div>`,
-    up:()=>up.length?`<ul class="me-up">${up.map(x=>`<li><span class="me-up-t">${meDay(x.at)}, ${x.at.getHours()}:00</span><span class="me-up-e">${esc(x.e.title)}</span><small>${ntDays(x.d)}</small></li>`).join("")}</ul>`
-      :on?`<p class="nt-hint">אין כרגע אירועים קרובים בנושאים ובשכבות שבחרת.</p>`
-      :`<p class="nt-hint">אחרי שמפעילים התראות, התזכורות הבאות יופיעו כאן לפי הסדר.</p><button type="button" class="btn me-go" data-me-topic="nt">להגדרת ההתראות</button>`};
+    who:meSet,
+    ex:meExBody, bus:meBusBody, mv:mvBody,
+    nt:()=>`${on?`<div class="nt-sec"><h4>התזכורות הקרובות</h4>${up.length?`<ul class="me-up">${up.map(x=>`<li><span class="me-up-t">${meDay(x.at)}, ${x.at.getHours()}:00</span><span class="me-up-e">${esc(x.e.title)}</span><small>${ntDays(x.d)}</small></li>`).join("")}</ul>`:`<p class="nt-hint">אין כרגע אירועים קרובים בנושאים ובשכבות שבחרת.</p>`}</div>`:""}<div id="ntHost"></div>`};
   const [k,name]=ME_TOPICS.find(t=>t[0]===cur);
   return `<div class="masthead"><h2>האזור שלי</h2><p>${PUSH_TT?"ההגדרות נשמרות במכשיר הזה, בלי כניסה ובלי סיסמה. רק בחירת ההתראות נשמרת גם אצל בית הספר.":"ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה."}</p></div>
   <div class="me mz">
-    <nav class="mz-index" aria-label="נושאים באזור שלי">${ME_TOPICS.map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="tt"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}</nav>
-    <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${name}</h3>${body[k]()}</section>
+    <nav class="mz-index" aria-label="נושאים באזור שלי">${meTopics().map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="who"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}</nav>
+    <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${role==="p"&&k==="ex"?"המבחנים של הילדים":name}</h3>${body[k]()}</section>
   </div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-me-topic],[data-me-role],[data-me-grade],[data-me-kind],[data-me-cls],[data-me-change]"); if(!b) return;
-  const d=b.dataset, y=window.scrollY, at=[...b.attributes].find(a=>a.name.startsWith("data-me-"));
-  if(d.meTopic) S.meT=d.meTopic;
-  else if(d.meRole){ const was=meRole(), id=store.get("ttClass",null);
-    if(was!==d.meRole){
-      if(was==="t"&&id!=null) ttKeep(id);
-      store.set("meRole",d.meRole); S.meKind=null; S.ttChange=false; ntDraft=null;
-      if(d.meRole==="t"){const t=store.get("ttTwo",{}); store.set("ttClass",t.name||t.cls||null); store.set("ttWhole",true); store.set("meGrades",store.get("meGrades",null)||[]); store.set("myGrade","staff"); setGrades(meGrades())}
-      else {store.set("ttClass",null); store.set("ttWhole",false); store.set("myGrade",null); setGrades([])}
-    } else store.set("meRole",was); }
+  const b=e.target.closest("[data-me-topic],[data-me-view],[data-me-grade],[data-me-cls],[data-me-name],[data-me-nameedit],[data-me-namedel],[data-me-reset],[data-me-bus],[data-me-kid],[data-me-kidg],[data-me-kidc],[data-me-kidedit],[data-me-kiddel],[data-me-kidadd],[data-me-kidok]"); if(!b) return;
+  const d=b.dataset, y=window.scrollY, at=[...b.attributes].find(a=>a.name.startsWith("data-me-")), on=tab();
+  if(on==="tt") S.ttOpen=true; if(!("meReset" in d)) S.meReset=false;
+  if(d.meTopic){S.meT=ME_TOPICS.some(t=>t[0]===d.meTopic)?d.meTopic:"who"; if(S.meT!=="mv") S.mvIn=null}
+  else if(d.meBus) store.set("busNo",d.meBus==="0");
+  else if("meKid" in d){const ks=meKids(); kidSave(ks,+d.meKid); S.grpOpen=undefined; S.ttNew=null}
+  else if(d.meKidg){const ks=meKids(), i=+d.kid, k=ks[i]=Object.assign({},ks[i]), c=ttCls(k.cls); k.g=d.meKidg; if(c&&!meTtGrades(k.g).includes(c.grade)) k.cls=null; S.kidE=i; kidSave(ks)}
+  else if(d.meKidc){const ks=meKids(), i=+d.kid; ks[i]=Object.assign({},ks[i],{cls:+d.meKidc}); S.kidE=null; S.grpOpen=undefined; kidSave(ks,i)}
+  else if(d.meKidedit) S.kidE=+d.meKidedit;
+  else if(d.meKiddel){const ks=meKids(), i=+d.meKiddel, at=kidAt(); ks.splice(i,1); S.kidE=null; kidSave(ks,Math.max(0,at>i?at-1:Math.min(at,ks.length-1)))}
+  else if("meKidadd" in d){const ks=meKids(); ks.push({}); S.kidE=ks.length-1; store.set("meKids",ks)}
+  else if("meKidok" in d) S.kidE=null;
+  else if(d.meView) meSetView(d.meView);
   else if(d.meGrade){ const x=d.meGrade; ntDraft=null;
     if(meRole()==="t"){const a=meGrades(), n=DATA.grades.filter(z=>z===x?!a.includes(z):a.includes(z)); store.set("meGrades",n); store.set("myGrade","staff"); setGrades(n)}
     else {const c=ttCls(store.get("ttClass",null)); store.set("meRole","s"); store.set("myGrade",x); setGrades([x]);
-      if(c&&!meTtGrades(x).includes(c.grade)) store.set("ttClass",null)} } /* כיתה משכבה אחרת כבר לא מתאימה */
-  else if(d.meKind){ const k=d.meKind, t=ttTwo(), K=S.meKind||(S.meKind={}); /* k: cls או name */
-    if(t[k]!=null){delete t[k]; K[k]=false; store.set("ttTwo",t); store.set("ttClass",t.name||t.cls||null)} else K[k]=!K[k]; }
-  else if(d.meCls){ store.set("ttWhole",true); ttKeep(+d.meCls); const t=ttTwo(); t.cls=+d.meCls; store.set("ttTwo",t); store.set("ttClass",t.name||t.cls); (S.meKind=S.meKind||{}).cls=false; }
-  else if(d.meChange) (S.meKind=S.meKind||{})[d.meChange]=true;
-  if(!d.meTopic) ttSubSync();
+      if(c&&!meTtGrades(x).includes(c.grade)){store.set("ttClass",null); S.grpOpen=undefined}} } /* כיתה משכבה אחרת כבר לא מתאימה */
+  else if(d.meCls){ const id=+d.meCls;
+    if(meRole()==="t"){const t=ttTwo(); t.cls=id; store.set("ttTwo",t); store.set("meHome",true); store.set("ttWhole",true); store.set("ttClass",t.name||id)}
+    else {store.set("meRole","s"); store.set("ttWhole",false); store.set("ttClass",id); S.grpOpen=undefined} }
+  else if(d.meName){const t=ttTwo(); t.name="m:"+d.meName; S.nameE=false; store.set("ttTwo",t); store.set("ttClass",t.name)}
+  else if("meNameedit" in d) S.nameE=true;
+  else if("meNamedel" in d){const t=ttTwo(); delete t.name; store.set("ttTwo",t); store.set("ttClass",t.cls??null)}
+  else if(d.meReset){ S.meReset=d.meReset==="1";
+    if(d.meReset==="2"){MV_KEYS.forEach(k=>{if(k!=="notify") try{localStorage.removeItem("shaked:"+k)}catch(e){}}); setGrades([]); ntDraft=null; Object.assign(S,{kidE:null,nameE:false,grpOpen:undefined,ttNew:null})} }
+  if(!d.meTopic&&!d.meBus) ttSubSync();
+  if(d.meTopic&&on!=="me"){location.hash="me"; window.scrollTo(0,0); return}
   render(); window.scrollTo(0,b.classList.contains("me-go")?0:y);
   const v=document.querySelector("#view .view"); if(v) v.style.animation="none"; /* בלי הבהוב בכל לחיצה */
-  const f=document.querySelector(d.meTopic?`.mz-t[data-me-topic="${S.meT}"]`:`[${at.name}="${CSS.escape(at.value)}"]`); if(f) f.focus({preventScroll:true});
+  const f=document.querySelector(d.meTopic?`.mz-t[data-me-topic="${S.meT}"]`:"meNameedit" in d?"#ttTq":`[${at.name}="${CSS.escape(at.value)}"]${d.kid?`[data-kid="${d.kid}"]`:""}`); if(f) f.focus({preventScroll:true});
 });
+/* החלפת תצוגה. מה שכבר נבחר נשמר אם הוא מתאים גם לתצוגה החדשה */
+function meSetView(v){
+  const was=meV(), id=store.get("ttClass",null), t=ttTwo(); if(v===was) return;
+  const cls=was==="s"||was==="p"?(ttIsT(id)?null:id):t.cls??null, gs=evGrades(), keep=(was==="s"?cls:null)??t.cls??store.get("meCls",null);
+  ntDraft=null; Object.assign(S,{kidE:null,nameE:false,grpOpen:undefined,ttNew:null});
+  if(was==="n"||was==="h") store.set("ttTwo",t);
+  store.set("meRole",v==="n"||v==="h"?"t":v); store.set("ttWhole",v==="n"||v==="h");
+  if(v==="n"||v==="h"){
+    const T=Object.assign({},store.get("ttTwo",{})); if(v==="h"&&keep!=null) T.cls=keep; if(v==="n"){if(T.cls!=null) store.set("meCls",T.cls); delete T.cls}
+    store.set("ttTwo",T); store.set("meHome",v==="h"); store.set("ttClass",T.name||T.cls||null);
+    if(!(store.get("meGrades",null)||[]).length) store.set("meGrades",gs); store.set("myGrade","staff"); setGrades(meGrades());
+  } else if(v==="p") kidSave(meKids());
+  else {const c=was==="h"?ttCls(cls):null, g=c&&GL[c.grade]?c.grade:null; store.set("ttClass",g?cls:null); store.set("myGrade",g); setGrades(g?[g]:[])}
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-me-grp]")) S.grpOpen=!e.target.closest("details").open});
 function mountNotify(host){
   if(!host) return;
   const p=ntDraft||(ntDraft=ntStart());
@@ -1886,9 +2112,9 @@ function mountNotify(host){
   const ttSec=!PUSH_TT||!pushReady()?"":`<div class="nt-sec"><h4>שינויים במערכת שלי</h4>${ttc?`<div class="nt-tt"><div class="nt-topic ${p.tt?"on":""}"><label><input type="checkbox" data-nt-tt ${p.tt?"checked":""}><span>מילוי מקום, ביטול ושינוי חדר</span></label></div></div>
       <p class="nt-hint">לפי ${esc(ttFor)}. ההתראה נשלחת כשהשינוי מתפרסם בשחף, בין 6:00 ל-22:00. כדי לשלוח, הבחירה הזו נשמרת אצל בית הספר ליד כתובת הטלפון, ונמחקת כשמכבים.</p>`:!TT&&!TTerr?`<p class="nt-hint">טוען את המערכת…</p>`:`<p class="nt-hint">קודם בוחרים כיתה או שם מורה, ואז אפשר לקבל התראה על כל שינוי.</p><button type="button" class="btn ghost" data-me-topic="tt">לבחירת המערכת שלי</button>`}</div>
     <h4 class="nt-evh">תזכורות לאירועים</h4>`;
-  host.innerHTML=`${ttSec}<div class="nt-sec"><h4>1. על אילו שכבות?</h4><p class="nt-hint">אפשר לבחור כמה. מורים בוחרים "צוות", ואם רוצים גם שכבה.</p><div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-nt-grade="${x}" aria-pressed="${p.grades.includes(x)}">${esc(GL[x])}</button>`).join("")}</div></div>
-    <div class="nt-sec"><h4>2. על מה ומתי להזכיר?</h4><p class="nt-hint">לכל נושא אפשר לבחור כמה תזכורות, למשל גם שבוע לפני וגם יום לפני.</p><div class="nt-topics"></div></div>
-    <div class="nt-sec nt-hour"><h4><label for="ntHour">3. באיזו שעה?</label></h4><select id="ntHour" data-nt-hour>${NHOURS.map(h=>`<option value="${h}" ${h===p.hour?"selected":""}>${h}:00</option>`).join("")}</select></div>
+  host.innerHTML=`${ttSec}<div class="nt-sec"><h4>שכבות</h4><p class="nt-hint">אפשר לבחור כמה. מורים בוחרים "צוות", ואם רוצים גם שכבה.</p><div class="nt-chips">${[...DATA.grades,"staff"].map(x=>`<button type="button" class="chip" data-nt-grade="${x}" aria-pressed="${p.grades.includes(x)}">${esc(GL[x])}</button>`).join("")}</div></div>
+    <div class="nt-sec"><h4>נושאים</h4><p class="nt-hint">לכל נושא אפשר לבחור כמה תזכורות, למשל גם שבוע לפני וגם יום לפני.</p><div class="nt-topics"></div></div>
+    <div class="nt-sec nt-hour"><h4><label for="ntHour">שעה</label></h4><select id="ntHour" data-nt-hour>${NHOURS.map(h=>`<option value="${h}" ${h===p.hour?"selected":""}>${h}:00</option>`).join("")}</select></div>
     <p class="nt-err" role="alert"></p>
     <div class="nt-acts">${pushReady()?`<button type="button" class="btn" data-nt-push>${p.push?"שמירת השינויים":"הפעלת התראות בטלפון"}</button>`:""}<button type="button" class="btn ghost" data-nt-ics>הוספה ליומן בטלפון</button></div>
     ${p.push&&pushReady()?`<button type="button" class="link-btn me-off" data-nt-off>כיבוי כל ההתראות בטלפון הזה</button>`:""}`;
@@ -2375,14 +2601,14 @@ function myWeek(){
     return mwFold("בחרו את השכבה שלכם, והאתר יזכור אותה",`<div class="mw-pick">${[...DATA.grades,"staff"].map(x=>`<button class="chip" data-my-grade="${x}">${esc(GL[x])}</button>`).join("")}</div>`);
   }
   const end=new Date(today); end.setDate(today.getDate()+7);
-  const staff=g==="staff", tg=staff?meGrades():[];
-  const evs=sorted().filter(e=>(staff?isStaff(e)||tg.length&&!isStaff(e)&&(e.grades.includes("all")||e.grades.some(x=>tg.includes(x))):!isStaff(e)&&(e.grades.includes(g)||e.grades.includes("all")))&&pd(e.end||e.date)>=today&&pd(e.date)<=end);
+  const staff=g==="staff", par=meRole()==="p", tg=staff?meGrades():par?kidGs():[];
+  const evs=sorted().filter(e=>(staff?isStaff(e)||tg.length&&!isStaff(e)&&(e.grades.includes("all")||e.grades.some(x=>tg.includes(x))):!isStaff(e)&&((tg.length?tg:[g]).some(x=>e.grades.includes(x))||e.grades.includes("all")))&&pd(e.end||e.date)>=today&&pd(e.date)<=end);
   const days={}; evs.forEach(e=>{const s=pd(e.date)<today?iso(today):e.date;(days[s]??=[]).push(e)});
   const dayName=k=>{const d=pd(k),diff=Math.round((d-today)/864e5); const w=`יום ${WD[d.getDay()]}`; return diff===0?"היום":diff===1?"מחר":`${w} ${d.getDate()}.${d.getMonth()+1}`};
   const exams=evs.filter(e=>e.type==="exam").length;
-  const sum=[staff?["צוות",...tg.map(x=>esc(GL[x]))].join(", "):"שכבת "+esc(GL[g]),evs.length?(evs.length===1?"אירוע אחד":evs.length+" אירועים"):"אין אירועים",exams?(exams===1?"מתוכם מבחן אחד":`מתוכם ${exams} מבחנים`):""].filter(Boolean).join(" · ");
-  return mwFold(sum,`${evs.length?`<div class="mw-days">${Object.keys(days).sort().map(k=>`<div class="mw-day ${k===iso(today)?"is-today":""}"><div class="mw-dn">${dayName(k)}</div><div class="mw-list">${days[k].map(e=>`<div class="mw-ev t-${cls(e)}"><span class="bar"></span><span class="mw-t">${esc(e.title)}${e.end?`<small>עד ${fmt(e.end)}</small>`:""}</span>${planBtn(e)}</div>`).join("")}</div></div>`).join("")}</div>`:`<p class="empty">${staff?"אין ישיבות, השתלמויות או מופ״ד בשבוע הקרוב.":"אין מבחנים או אירועים בשבוע הקרוב. שבוע רגוע!"}</p>`}
-    <div class="mw-foot"><button class="btn ghost" data-go-cal>${staff?"ללוח הצוות המלא ←":"ללוח השנה של השכבה ←"}</button><button class="tt-link" data-my-change>${staff?"החלפה לשכבה":"החלפת שכבה"}</button>${remindBar(g)}</div>`);
+  const sum=[staff?["צוות",...tg.map(x=>esc(GL[x]))].join(", "):tg.length>1?tg.map(x=>esc(GL[x])).join(", "):"שכבת "+esc(GL[g]),evs.length?(evs.length===1?"אירוע אחד":evs.length+" אירועים"):"אין אירועים",exams?(exams===1?"מתוכם מבחן אחד":`מתוכם ${exams} מבחנים`):""].filter(Boolean).join(" · ");
+  return mwFold(sum,`${evs.length?`<div class="mw-days">${Object.keys(days).sort().map(k=>`<div class="mw-day ${k===iso(today)?"is-today":""}"><div class="mw-dn">${dayName(k)}</div><div class="mw-list">${days[k].map(e=>`<div class="mw-ev t-${cls(e)}"><span class="bar"></span><span class="mw-t">${esc(e.title)}${evWho(e)?`<small>${esc(evWho(e))}</small>`:""}${e.end?`<small>עד ${fmt(e.end)}</small>`:""}</span>${planBtn(e)}</div>`).join("")}</div></div>`).join("")}</div>`:`<p class="empty">${staff?"אין ישיבות, השתלמויות או מופ״ד בשבוע הקרוב.":"אין מבחנים או אירועים בשבוע הקרוב. שבוע רגוע!"}</p>`}
+    <div class="mw-foot"><button class="btn ghost" data-go-cal>${staff?"ללוח הצוות המלא ←":"ללוח השנה של השכבה ←"}</button>${par?`<button class="tt-link" data-me-open="who">הילדים שלי</button>`:`<button class="tt-link" data-my-change>${staff?"החלפה לשכבה":"החלפת שכבה"}</button>`}${remindBar(g)}</div>`);
 }
 
 /* ---------- running photos in the updates column ---------- */
@@ -2520,6 +2746,7 @@ const waHref=n=>"https://wa.me/972"+n.replace(/\D/g,"").replace(/^0/,"");
 let TT=null, TTerr=false;
 const TT_SRC="https://shakeds.shahaf.site/";
 function ttLoad(){
+  {const t=ttTwo(); if(meRole()==="t"&&t.name&&t.cls!=null) store.set("ttClass",t.name)} /* בשני כובעים: קודם המערכת שלי */
   fetch("data/timetable.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()})
     .then(d=>{TT=ttRooms(d);TTerr=false;ttFresh();ttSubSync()})
     .catch(()=>{TTerr=true;ttFresh()});
@@ -2533,8 +2760,8 @@ function ttRooms(d){
 function ttFresh(){
   if(["tt","subjects"].includes(tab())) return render();
   const h=document.getElementById("ttHome"); if(h) h.innerHTML=ttToday();
-  const m=document.getElementById("ttMe"); if(m) m.innerHTML=ttMeCard();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
+  if(tab()==="me"&&["who","mv"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
   const n=document.getElementById("ntHost"); if(n&&PUSH_TT) mountNotify(n);
 }
 const ttNorm=s=>String(s||"").replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
@@ -2657,41 +2884,16 @@ function ttItem(x,id,d,h){
   return x.k==="exam"?`<div class="tl tl-exam"><em>מבחן</em><b>${esc(x.x.replace(/^מבחן /,""))}</b>${g}</div>`:`<div class="tl tl-ev"><b>${esc(x.x)}</b>${g}</div>`;
 }
 const ttTabs=t=>!SUBJECTS_ON?"":`<nav class="tt-sw" aria-label="מערכת ומקצועות"><a href="#tt" ${t==="tt"?'aria-current="page"':""}>המערכת שלי</a><a href="#subjects" ${t==="subjects"?'aria-current="page"':""}>מקצועות</a></nav>`;
-function ttPicker(){
-  const grades=[...new Set(TT.classes.map(c=>c.grade))], cur=store.get("ttClass",null), g=S.ttGrade||(ttCls(cur)||{}).grade||null;
-  const T=S.ttRole?S.ttRole==="m":ttIsT(cur);
-  return `<div class="tt-step"><h3 id="ttQ0">של מי המערכת?</h3><div class="tt-opts wide" role="group" aria-labelledby="ttQ0">
-      <button type="button" class="tt-opt" data-tt-role="c" aria-pressed="${!T}"><b>לפי כיתה</b><small>תלמידים ומחנכים</small></button>
-      <button type="button" class="tt-opt" data-tt-role="m" aria-pressed="${T}"><b>לפי שם מורה</b><small>מורים מקצועיים</small></button></div></div>
-    ${T?ttNameFind(cur):ttClassPick(grades,cur,g)}`;
-}
-const ttNameFind=cur=>`<div class="tt-step tt-tfind"><label for="ttTq">מה השם שלך?</label>
-      <input id="ttTq" type="search" autocomplete="off" enterkeyhint="search" placeholder="שם פרטי או שם משפחה" aria-describedby="ttTn">
-      <p class="nt-hint" id="ttTn" role="status">מקלידים כמה אותיות, או בוחרים מהרשימה.</p>
-      <div class="tt-tlist" role="group" aria-label="שמות המורים">${ttTeachers().map(t=>`<button type="button" class="tt-opt" data-tt-teacher="${esc(t)}" aria-pressed="${cur==="m:"+t}">${esc(t)}</button>`).join("")}</div></div>`;
-function ttClassPick(grades,cur,g){
-  return `<div class="tt-step"><h3 id="ttQ1">באיזו שכבה לומדים?</h3>
-    <div class="tt-opts" role="group" aria-labelledby="ttQ1">${grades.map(x=>`<button type="button" class="tt-opt" data-tt-grade="${esc(x)}" aria-pressed="${g===x}">${esc(GN(x))}</button>`).join("")}</div></div>
-    ${g?`<div class="tt-step"><h3 id="ttQ2">ובאיזו כיתה?</h3><div class="tt-opts wide" role="group" aria-labelledby="ttQ2">${TT.classes.filter(c=>c.grade===g).map(c=>`<button type="button" class="tt-opt" data-tt-class="${c.id}" aria-pressed="${cur===c.id}"><b>${esc(c.name)}</b><small>${esc(c.teacher)}</small></button>`).join("")}</div></div>`:""}`;
-}
 const GN=g=>g.length>1?g[0]+"״"+g[1]:g+"׳";
 /* ההגדרה האישית: כותרת שנפתחת ונסגרת. פתוחה לבד רק עד שבוחרים */
+const ttGrpSum=me=>{const np=me.picked?me.elect.filter(x=>me.picked.includes(x.k)).length:0; return [...me.majors.map(m=>"מגמת "+esc(m)),np?(np===1?"קבוצה אחת":np+" קבוצות"):""].filter(Boolean).join(" · ")};
 function ttSum(c,me){
-  const np=me.picked?me.elect.filter(x=>me.picked.includes(x.k)).length:0;
-  const mine=[...me.majors.map(m=>"מגמת "+esc(m)),np?(np===1?"קבוצה אחת":np+" קבוצות"):""].filter(Boolean).join(" · ")||"עוד לא נבחרו קבוצות";
+  const mine=me.n?ttGrpSum(me):"עוד לא נבחרו קבוצות";
   return me.teacher?"המערכת של "+esc(c.name):`${esc(c.name)} ${esc(c.teacher)}${me.whole?" · מערכת כיתתית":me.elect.length?" · "+mine:""}`;
 }
 function ttSetup(c,me){
-  const pick=!c||S.ttChange, open=S.ttOpen??(!c||(!!me.elect.length&&!me.picked&&!me.whole));
-  const sum=c?ttSum(c,me):"בוחרים כיתה או שם מורה, פעם אחת";
-  const body=`<div class="tt-fb">${pick?ttPicker():`<div class="tt-who"><span>${me.teacher?"המערכת של:":"הכיתה שלי:"}</span><b>${esc(c.name)}</b><button type="button" class="tt-link" data-tt-change>${me.teacher?"החלפה":"החלפת כיתה"}</button></div>
-      ${me.teacher?"":`<div class="tt-step"><h3 id="ttQ3">מה להציג?</h3><div class="tt-opts wide" role="group" aria-labelledby="ttQ3">
-        <button type="button" class="tt-opt" data-tt-whole="0" aria-pressed="${!me.whole}"><b>רק הקבוצות שלי</b><small>לתלמידים</small></button>
-        <button type="button" class="tt-opt" data-tt-whole="1" aria-pressed="${me.whole}"><b>כל הכיתה</b><small>למחנכים</small></button></div></div>`}
-      ${me.elect.length&&!me.whole?ttGroupsCard(c.id,me):""}`}
-    <p class="nt-hint">הבחירה נשמרת במכשיר הזה, גם אחרי שסוגרים את האתר.</p>
-    ${pick?"":`<div class="tt-done"><button type="button" class="btn" data-tt-done>סיום</button></div>`}</div>`;
-  return `<details class="tt-fold" ${open?"open":""}><summary data-tt-fold><span class="tt-ft"><b>הגדרת המערכת האישית</b><small>${sum}</small></span></summary>
+  const open=S.ttOpen??!c, body=`<div class="tt-fb">${meSet()}</div>`;
+  return `<details class="tt-fold" ${open?"open":""}><summary data-tt-fold><span class="tt-ft"><b>הגדרת המערכת האישית</b><small>${meTtSum()}</small></span></summary>
     ${body}</details>`;
 }
 /* עדכונים: כל מילוי מקום, ביטול ופעילות מיוחדת מהיום והלאה, לפי הבחירה של התלמיד או המחנך.
@@ -2728,41 +2930,21 @@ function ttNewsCard(id,me){
     <div class="tt-fb">${days.map(k=>`<div><h3 class="tt-nd">${dn(k)}</h3><ol class="tt-list">${list.filter(z=>z.d===k).map(row).join("")}</ol></div>`).join("")||`<p class="nt-hint">כשיהיה מילוי מקום, ביטול שיעור או פעילות מיוחדת, זה יופיע כאן.</p>`}</div></details>`;
 }
 function ttSaveMajors(id,list){const a=store.get("ttMajors",{}); a[id]=list; store.set("ttMajors",a)}
-/* האזור שלי: אותה בחירה שמורה כמו בעמוד המערכת, אבל השאלות לפי מה שכבר ידוע: תלמיד או מורה, ובאיזו שכבה */
-function ttMeCard(){
-  if(!TT) return `<div class="empty-box" role="status">${TTerr?"הגדרת המערכת לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען את הגדרת המערכת…"}</div>`;
-  const r=meRole(), g=store.get("myGrade",null), id=store.get("ttClass",null), c=ttCls(id);
-  const back=t=>`<div class="tt-fb"><p class="nt-hint">${t}</p><button type="button" class="btn me-go" data-me-topic="who">ל"מי אני"</button></div>`;
-  const done=`<div class="tt-done"><button type="button" class="btn" data-tt-done>שמירה ומעבר למערכת</button></div>`;
-  const list=(gs,attr,cur)=>gs.map(x=>`<div class="tt-gsec">${gs.length>1?`<h4>${GN(x)}</h4>`:""}<div class="tt-opts wide">${TT.classes.filter(z=>z.grade===x).map(z=>`<button type="button" class="tt-opt" data-${attr}="${z.id}" aria-pressed="${cur===z.id}"><b>${esc(z.name)}</b><small>${esc(z.teacher)}</small></button>`).join("")}</div></div>`).join("");
-  const who=(l,b,attr,t)=>`<div class="tt-who"><span>${l}</span><b>${esc(b)}</b><button type="button" class="tt-link" ${attr}>${t}</button></div>`;
-  if(!r) return back("קודם בוחרים תלמיד או מורה, ואז מגדירים כאן את המערכת.");
-  if(r==="s"){
-    if(c&&!S.ttChange){const me=ttMine(id); return `<div class="tt-fb">${who("הכיתה שלי:",c.name,"data-tt-change","החלפת כיתה")}${me.elect.length&&!me.whole?ttGroupsCard(id,me):""}${done}</div>`}
-    if(!g||g==="staff") return back("קודם בוחרים שכבה, ואז מגדירים כאן את הכיתה.");
-    return `<div class="tt-fb"><div class="tt-step"><h4>באיזו כיתה?</h4>${list(meTtGrades(g),"tt-class",id)}</div></div>`;
-  }
-  const t=ttTwo(), K=S.meKind||{}, H=ttCls(t.cls), N=ttCls(t.name), gs=[...new Set(meGrades().flatMap(meTtGrades))], all=[...new Set(TT.classes.map(z=>z.grade))];
-  const kind=(k,b,sm)=>`<button type="button" class="tt-opt" data-me-kind="${k}" aria-pressed="${!!(t[k]!=null||K[k])}"><b>${b}</b><small>${sm}</small></button>`;
-  return `<div class="tt-fb"><div class="tt-step"><h4 id="meQ3">איזו מערכת צריך?</h4><p class="nt-hint">מי שגם מחנך וגם מלמד מקצוע מסמן את שתיהן.</p><div class="tt-opts wide mz-role" role="group" aria-labelledby="meQ3">${kind("cls","מחנך/ת","המערכת של הכיתה שלי")}${kind("name","מורה מקצועי/ת","השיעורים שאני מלמד/ת")}</div></div>
-    ${H&&!K.cls?who("הכיתה שלי:",H.name,'data-me-change="cls"',"החלפת כיתה"):K.cls?`<div class="tt-step"><h4>איזו כיתה מחנכים?</h4>${list(gs.length?gs:all,"me-cls",t.cls)}</div>`:""}
-    ${N&&!K.name?who("השם שלי:",N.name,'data-me-change="name"',"החלפה"):K.name?ttNameFind(t.name):""}
-    ${H||N?done:""}</div>`;
-}
 /* עמוד הבית: הלו"ז להיום, למי שבחר כיתה. נסגר ונפתח, והמצב נזכר במכשיר */
 function ttToday(){
   const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return busStrip();
   const wrap=(sum,body)=>`<details class="tt-fold tt-home" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>מערכת יומית</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
   if(!TT) return wrap("טוען…","");
   const c=ttCls(id); if(!c) return busStrip();
-  const bus=busBack(), me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
+  const bus=busHome(), me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
   const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=ttCell(items,me,id,d,h); if(v.length) at[h]=v;}
   const hs=ttHours().filter(h=>at[h]), all=hs.flatMap(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||["fill","exam","room","sub"].includes(x.k)));
   const ch=hs.filter(h=>at[h].some(x=>["fill","free","room","sub","away"].includes(x.k))).length;
   const chg=ttChanges(id,me), nk=ttNewKeys(id), nn=chg.filter(z=>z.keys.some(k=>nk.has(k))).length;
   const bits=[me.whole&&!me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", bus&&bus.today?`הסעות הביתה: ${bus.times.join(" או ")}`:"", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
-  return wrap(bits.join(" · "),`${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
-    ${busBackBox(bus)}
+  if(meRole()==="p"&&meKids().length>1) bits.unshift(esc(kidName(meKids()[kidAt()],kidAt())));
+  return wrap(bits.join(" · "),`${ttSwitch()}${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
+    ${busBox(bus,busHomeM())}
     ${me.filter||me.whole?"":`<p class="nt-hint">מוצגים כל שיעורי ${esc(c.name)}. אחרי בחירת קבוצות יופיעו כאן רק השיעורים שלך.</p>`}
     <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת הקבוצות שלי"}</a>
     ${chg.length?`<a class="tt-link" href="#tt" data-tt-gonews>לכל השינויים הקרובים (${chg.length})</a>`:""}`);
@@ -2791,7 +2973,7 @@ function ttGroupsCard(id,me){
   if(track.length) h+=sec("מסלולים","מסמנים את המסלולים שלך.",opts(track.sort(bySub),true));
   if(special.length) h+=sec("קבוצות מיוחדות","רק למי שלומד בהן. בשעה של הקבוצה היא תופיע במקום השיעור הרגיל.",opts(special.sort(bySub),true));
   if(rest.length) h+=sec("עוד שיעורים","מסמנים כל מה ששייך לך.",opts(rest));
-  return `<div class="tt-step tt-groups"><div><h3>מה לומדים?</h3><p class="nt-hint">${core.length?"בכל מקצוע מסמנים את הקבוצה שלך. ":""}במערכת יופיעו רק השיעורים שלך.</p></div>${h}</div>`;
+  return `<div class="tt-step tt-groups"><div><p class="nt-hint">${core.length?"בכל מקצוע מסמנים את הקבוצה שלך. ":""}במערכת יופיעו רק השיעורים שלך.</p></div>${h}</div>`;
 }
 function ttExams(id,me){
   const t0=iso(today);
@@ -2898,11 +3080,11 @@ const ttFileCard=()=>`<section class="tt-file" aria-labelledby="ttFileH"><h3 id=
 /* חיפוש מורה: כל מילה שהוקלדה היא תחילת שם פרטי או שם משפחה, בכל סדר */
 document.addEventListener("input",e=>{ if(e.target.id!=="ttTq") return;
   const q=ttNorm(e.target.value).split(" ").filter(Boolean); let n=0;
-  document.querySelectorAll(".tt-tlist .tt-opt").forEach(b=>{const w=ttNorm(b.dataset.ttTeacher).split(" "), ok=q.every(x=>w.some(y=>y.startsWith(x))); b.hidden=!ok; if(ok)n++});
-  document.getElementById("ttTn").textContent=!q.length?"מקלידים כמה אותיות, או בוחרים מהרשימה.":n===0?"לא נמצא שם כזה. אפשר לנסות רק שם משפחה.":n===1?"נמצא שם אחד.":`נמצאו ${n} שמות.`;
+  document.querySelectorAll(".tt-tlist .chip").forEach(b=>{const w=ttNorm(b.dataset.meName).split(" "), ok=q.length&&q.every(x=>w.some(y=>y.startsWith(x))); b.hidden=!ok; if(ok)n++});
+  document.getElementById("ttTn").textContent=!q.length||n?"":"לא נמצא שם כזה. אפשר לנסות רק שם משפחה.";
 });
 document.addEventListener("keydown",e=>{ if(e.target.id!=="ttTq"||e.key!=="Enter") return;
-  e.preventDefault(); const l=document.querySelectorAll(".tt-tlist .tt-opt:not([hidden])"); if(l.length===1) l[0].click(); else e.target.blur();
+  e.preventDefault(); const l=document.querySelectorAll(".tt-tlist .chip:not([hidden])"); if(l.length===1) l[0].click(); else e.target.blur();
 });
 /* עמודי מקצוע */
 function ttSubjects(){
@@ -2946,7 +3128,7 @@ function subjectPage(x){
   <section class="me-card"><h3>קבוצות ומורים</h3>${gs.map(g=>`<details class="sj-grade" ${gs.length===1||g===mine?"open":""}><summary>שכבת ${GN(g)}</summary><ul class="sj-groups">${G.filter(z=>z.grade===g).sort((a,b)=>a.s.localeCompare(b.s,"he")||a.t.localeCompare(b.t,"he")).map(z=>`<li><b>${esc(z.s)}</b><span>${esc(z.t)}</span><small>${[...z.cls].join(", ")} · ${z.slots.size===1?"שעה בשבוע":z.slots.size+" שעות בשבוע"}</small></li>`).join("")}</ul></details>`).join("")}</section></div>`;
 }
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-tt-role],[data-tt-teacher],[data-tt-grade],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-whole],[data-tt-week],[data-tt-day],[data-tt-change],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
+  const b=e.target.closest("[data-tt-teacher],[data-tt-class],[data-tt-group],[data-tt-major],[data-tt-off],[data-tt-week],[data-tt-day],[data-tt-fold],[data-tt-home],[data-mw-fold],[data-tt-news],[data-tt-gonews],[data-tt-file],[data-tt-done]"); if(!b) return;
   const d=b.dataset; /* summary: הדפדפן פותח וסוגר בעצמו, כאן רק זוכרים */
   if("ttFold" in d){S.ttOpen=!b.parentNode.open;return}
   if("ttNews" in d){S.ttNews=!b.parentNode.open; if(S.ttNews) ttMarkSeen(store.get("ttClass",null)); return}
@@ -2955,10 +3137,8 @@ document.addEventListener("click",e=>{
   if("mwFold" in d){store.set("mwOpen",!b.parentNode.open);return}
   if("ttHome" in d){store.set("ttHomeOpen",!b.parentNode.open);return}
   const id=store.get("ttClass",null), all=store.get("ttGroups",{}); let top=false;
-  if(d.ttRole){S.ttRole=d.ttRole;S.ttOpen=true}
-  else if(d.ttTeacher){ttKeep("m:"+d.ttTeacher);store.set("ttClass","m:"+d.ttTeacher); S.meKind=null; Object.assign(S,{ttChange:false,ttRole:null,ttGrade:null,ttOpen:false}); top=true}
-  else if(d.ttGrade) S.ttGrade=d.ttGrade;
-  else if(d.ttClass){ttKeep(+d.ttClass);store.set("ttClass",+d.ttClass);S.ttChange=false;S.ttRole=null;S.ttGrade=null;S.ttOpen=undefined;top=true}
+  if(d.ttTeacher){ttKeep("m:"+d.ttTeacher);store.set("ttClass","m:"+d.ttTeacher); Object.assign(S,{ttOpen:false}); top=true}
+  else if(d.ttClass){ttKeep(+d.ttClass);store.set("ttClass",+d.ttClass);S.ttOpen=undefined;top=true}
   else if(d.ttGroup){ /* קבוצה חדשה מחליפה קבוצה אחרת של אותו מקצוע שיושבת באותה שעה */
     const me=ttMine(id), cur=new Set(me.picked||[]), x=me.all.find(z=>z.k===d.ttGroup);
     if(cur.has(x.k)) cur.delete(x.k);
@@ -2969,17 +3149,14 @@ document.addEventListener("click",e=>{
     const o=store.get("ttOff",{}); delete o[id]; store.set("ttOff",o); /* סימון שהורד שייך לבחירה הקודמת */
     all[id]=me.picked||[]; store.set("ttGroups",all); S.ttOpen=true}
   else if(d.ttOff){const o=store.get("ttOff",{}), c=new Set(o[id]||[]); c.has(d.ttOff)?c.delete(d.ttOff):c.add(d.ttOff); o[id]=[...c]; store.set("ttOff",o); S.ttOpen=true}
-  else if(d.ttWhole){store.set("ttWhole",d.ttWhole==="1");S.ttOpen=true}
   else if(d.ttWeek!==undefined) S.ttWeek=+d.ttWeek;
   else if(d.ttDay!==undefined) S.ttDay=+d.ttDay;
-  else if("ttChange" in d){S.ttChange=true;S.ttOpen=true;top=true}
-  else {if(!store.get("ttWhole",false)) all[id]=all[id]||[];store.set("ttGroups",all);S.ttOpen=false;S.ttChange=false;S.ttRole=null;top=true;
+  else {if(!store.get("ttWhole",false)) all[id]=all[id]||[];store.set("ttGroups",all);S.ttOpen=false;top=true;
     if(tab()==="me"){ttSubSync();location.hash="tt";window.scrollTo(0,0);return}}
   ttSubSync();
   const y=window.scrollY, at=[...b.attributes].find(a=>a.name.startsWith("data-tt-"));
   const onMe=tab()==="me";
-  render(); window.scrollTo(0,top&&!onMe?0:y);
-  if(top&&onMe) document.querySelector("#ttMe").scrollIntoView({block:"start"});
+  render(); window.scrollTo(0,top&&!onMe&&tab()!=="home"?0:y);
   if(!top){const v=document.querySelector("#view .view"); if(v) v.style.animation="none"} /* בלי הבהוב בכל לחיצה */
   const again=at&&!top&&document.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`); if(again) again.focus({preventScroll:true});
 });
@@ -3090,7 +3267,8 @@ const BUS=[["ראשון","13:30","16:30"],["שני","15:30","16:30"],["שליש�
 const BUS_AM=[{t:"6:55",s:["הושעיה"]},{t:"7:00",s:["בית רימון","יונתן"]},{t:"7:10",s:["גן נר"]},{t:"7:15",s:["שדה יעקב"]},{t:"7:20",s:["גדעונה","מולדת","ניר יפה","חמדת"]},{t:"7:40",s:["רותם","בית אלפא","עין חרוד","פרזון","מירב","מיטל"]},{t:"7:45",s:["מנחמיה","ירדנה","בית יוסף","בית השיטה","גבעת סלעית"]},{t:"8:00",s:["בית שאן","שדמות מחולה","שלפים","שלוחות","רחוב","רוויה","שדי תרומות","מעג״ל"]},{t:"8:05",s:["מחולה","תל תאומים"]},{t:"8:10",s:["טירת צבי"]},{t:"8:15",s:["עין הנצי״ב"]}];
 const BUS_BY={}; BUS_AM.forEach((b,i)=>b.s.forEach(n=>BUS_BY[n]=i));
 const BUS_TOWNS=Object.keys(BUS_BY).sort((a,b)=>a.localeCompare(b,"he"));
-const busPick=my=>`<label class="bus-pick"><span>מאיזה יישוב אתם?</span><select id="parTown"><option value="">בחרו יישוב</option>${BUS_TOWNS.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+const busSel=my=>`<select id="parTown" aria-label="יישוב"><option value="">בחירת יישוב</option>${BUS_TOWNS.map(n=>`<option${n===my?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+const busPick=my=>`<label class="bus-pick"><span>יישוב</span>${busSel(my)}</label>`;
 /* long vacations and holidays without school, from the school calendar */
 const busOff=d=>{const k=iso(d);return (DATA.events||[]).some(e=>e.type==="holiday"&&e.grades.includes("all")&&e.date<=k&&(e.end||e.date)>=k&&(e.end||/חופש|פסח|שבועות|עצמאות|ראש השנה|כיפור|סוכות|שמחת תורה/.test(e.title)))};
 /* the way home: today's remaining buses, or the next school day's once today's are gone */
@@ -3106,7 +3284,19 @@ function busBack(){
 }
 const busBackBox=b=>b?`<div class="bus-me bus-back"><div><small>הסעות הביתה ${b.when}</small><b>${b.times.join(" <span>או</span> ")}</b></div></div>`:"";
 /* home page, before a class was chosen: only the way home */
-const busStrip=()=>{const b=busBack();return b?`<div class="tt-fold tt-home bus-strip">${busBackBox(b)}</div>`:""};
+const busStrip=()=>{const b=busHome(), m=busHomeM();return b||m?`<div class="tt-fold tt-home bus-strip">${busBox(b,m)}</div>`:""};
+/* מי שסימן באזור האישי שלא נוסעים בהסעה לא רואה אותה בעמוד הבית */
+const busHome=()=>store.get("busNo",false)?null:busBack();
+const busHomeM=()=>store.get("busNo",false)?null:busMorn();
+/* איסוף בבוקר: רק להורה שבחר יישוב. היום אם עוד לא עבר, אחרת יום הלימודים הבא */
+function busMorn(){
+  const my=store.get("parTown",""); if(!SHOW_BUS||meRole()!=="p"||!(my in BUS_BY)) return null;
+  const t=BUS_AM[BUS_BY[my]].t, [h,m]=t.split(":"), now=new Date();
+  for(let g=now.getHours()*60+now.getMinutes()<h*60+ +m?0:1;g<7;g++){const d=new Date(today); d.setDate(d.getDate()+g); if(BUS[d.getDay()]&&!busOff(d)) return {t,town:my,when:g===0?"היום":g===1?"מחר":"ביום "+BUS[d.getDay()][0]}}
+  return null;
+}
+const busBox=(b,m)=>m?`<div class="bus-me mz-bus"><div><small>איסוף מ${esc(m.town)} ${m.when}</small><b>${m.t}</b></div>${b?`<div><small>הביתה ${b.when}</small><b>${b.times.join(" <span>או</span> ")}</b></div>`:""}</div>`:busBackBox(b);
+const busTable=()=>{const wd=new Date().getDay(); return `<table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table>`};
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-bus-go]")){PAR_OPEN.buses=true;const el=document.getElementById("buses");if(el)el.open=true}
 });
@@ -3120,7 +3310,6 @@ function parentsView(){
       <div><small>איסוף בבוקר מ${esc(my)}</small><b>${mb.t}</b></div>
       <div><small>${today?"הסעות הביתה היום":"הסעות הביתה ביום ראשון"}</small><b>${next[1]} <span>או</span> ${next[2]}</b></div>
     </div>`:"";
-  const rows=BUS.map(([d,a,b],i)=>`<tr${i===wd?' class="today"':""}><th scope="row">יום ${d}</th><td>${a}</td><td>${b}</td></tr>`).join("");
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
   return (`<div class="masthead"><h2>מידע להורים</h2><p>${SHOW_BUS?"הסעות וקפיטריה":"קפיטריה"}</p></div><div class="par">
   <details class="guide solo" id="buses"${parOpen("buses")}><summary><span class="gi" aria-hidden="true">🚌</span><span class="gt">הסעות</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in bus-body">
@@ -3129,7 +3318,7 @@ function parentsView(){
     <h4>שעות האיסוף בבוקר</h4>
     <ul class="buses">${BUS_AM.map(b=>`<li${mb===b?' class="is-mine"':""}><b>${b.t}</b><span>${b.s.map(n=>n===my?`<u>${esc(n)}</u>`:esc(n)).join(", ")}</span></li>`).join("")}</ul>
     <h4>הביתה: יציאה מבית הספר</h4>
-    <table class="bus"><thead><tr><th>יום</th><th>מוקדמת</th><th>מאוחרת</th></tr></thead><tbody>${rows}</tbody></table>
+    ${busTable()}
   </div></details><!--/buses-->
   <details class="guide solo" id="cafeteria"${parOpen("cafeteria")}><summary><span class="gi" aria-hidden="true">🍽️</span><span class="gt">הקפיטריה</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in">
     <a class="par-form" href="media/cafeteria-form.jpg" target="_blank" rel="noopener"><img src="media/cafeteria-form.jpg" width="1159" height="1882" loading="lazy" alt="טופס ההרשאה לחיוב כרטיס אשראי"></a>
@@ -3156,7 +3345,7 @@ function render(){
   const sub = SUB[area].length?`<p class="crumb">${AREA_NAME[area]} · <b>${t==="students"?(S.type==="staff"?"צוות · כל האירועים":gAll()?"לוח כללי":esc(gradesLabel())):VIEWS[t].label}</b></p>`:"";
   const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:guidesView,parents:parentsView,contacts:contactsView,me:meView,tt:ttView,subjects:subjectsView}[t]();
   $("#view").innerHTML = `<div class="view">${note}${body}</div>`;
-  if(t==="me") mountNotify(document.getElementById("ntHost")); else ntDraft=null;
+  if(t==="me"){mountNotify(document.getElementById("ntHost"));mountMove()} else ntDraft=null;
   $("#editbar").innerHTML = S.editing?`<div class="edit-bar"><b>מצב עריכה</b><span>${S.dirty?"יש שינויים שעוד לא פורסמו":"כל השינויים פורסמו"}</span><span class="spacer"></span>${DATA.sample?`<button class="btn" data-clear-sample>הסרת התוכן לדוגמה</button>`:""}<button class="btn" data-publish ${S.dirty?"":"disabled"}>פרסום השינויים</button><span class="msg" id="pubMsg" role="status" style="color:inherit"></span></div>`:"";
   $("#editToggle").textContent = S.editing?"סיום עריכה":"מצב עריכה";
   if(t==="forms"&&S.showSubs) loadSubs();
@@ -3215,9 +3404,10 @@ document.addEventListener("click",async ev=>{
   else if(d.plan){ev.stopPropagation();openPlanner(d.plan)}
   else if(d.editPost){S.editPost=d.editPost;render()}
   else if("cancelEdit" in d){S.editPost=null;render()}
-  else if(d.myGrade){store.set("myGrade",d.myGrade);store.set("meRole",d.myGrade==="staff"?"t":"s");if(d.myGrade!=="staff"){setGrades([d.myGrade])}render()}
+  else if(d.myGrade){store.set("myGrade",d.myGrade);if(meRole()==="p"&&d.myGrade!=="staff"){const ks=meKids();ks[0]=Object.assign({},ks[0],{g:d.myGrade});kidSave(ks,0);return render()} store.set("meRole",d.myGrade==="staff"?"t":"s");if(d.myGrade!=="staff"){setGrades([d.myGrade])}render()}
+  else if("meOpen" in d){S.meT=d.meOpen;location.hash="me";window.scrollTo(0,0)}
   else if("myChange" in d){store.set("myGrade",null);render()}
-  else if("goCal" in d){const g=store.get("myGrade",null);if(g==="staff"){S.grades=[];S.type="staff"}else if(g){S.grades=[g];if(S.type==="staff")S.type="all"}saveGrades();store.set("type",S.type);location.hash="students"}
+  else if("goCal" in d){const g=store.get("myGrade",null);if(g==="staff"){S.grades=[];S.type="staff"}else if(g){S.grades=evGrades().length?evGrades():[g];if(S.type==="staff")S.type="all"}saveGrades();store.set("type",S.type);location.hash="students"}
   else if(d.issue){openViewer(d.issue,Number(d.page))}
   else if(d.pdf){const p=DATA.posts.find(x=>x.id===d.pdf), m=document.getElementById("pdfMsg-"+d.pdf);
     try{const blob=await fetch(p.pdf).then(r=>{if(!r.ok)throw 0;return r.blob()});
@@ -3543,6 +3733,30 @@ use("assets").then(a=>{S.cap.assets=a; if(S.editing) render()});
 
 
 <script>
+/* גרסה חדשה של האתר: בודקים כשחוזרים לדף, ופעם ב-5 דקות כשהוא פתוח. חוזרים לדף: נטען לבד. באמצע שימוש: שורה עם כפתור.
+   משווים את הקוד והעיצוב עצמם, כך שסנכרון של אירועים לא נחשב גרסה חדשה, ואין מספר גרסה שצריך לזכור לעדכן */
+(function(){
+  const own=["app","st","tt-css"].map(i=>(document.getElementById(i)||{}).textContent||"").filter(Boolean);
+  let tag=null, last=Date.now(), found=false, busy=false;
+  const typing=()=>{const a=document.activeElement; return !!(a&&a.matches("input:not([type=checkbox]),textarea,select"))||[...document.querySelectorAll("#view input:not([type=checkbox]):not([type=radio]),#view textarea")].some(x=>x.value!==x.defaultValue)||!!document.querySelector(".edit-bar,dialog[open]")};
+  function go(){ try{const t=+sessionStorage.getItem("upAt")||0; if(Date.now()-t<10*6e4) return bar(); sessionStorage.setItem("upAt",Date.now())}catch(e){} window.appRefresh?window.appRefresh():location.reload() }
+  function bar(){ if(document.getElementById("upBar")) return; const b=document.createElement("div"); b.id="upBar"; b.className="up-bar"; b.setAttribute("role","status"); b.innerHTML='<span>יש גרסה חדשה של האתר</span><button type="button" class="btn">רענון</button>'; b.lastChild.addEventListener("click",()=>location.reload()); document.body.appendChild(b) }
+  async function check(back){
+    if(busy) return; if(!found&&Date.now()-last<(back?2e4:29e4)) return; busy=true; last=Date.now();
+    try{
+      if(!found){
+        const u=location.pathname, h=await fetch(u,{method:"HEAD",cache:"no-store"}), t=h.ok&&(h.headers.get("etag")||h.headers.get("last-modified"));
+        if(!h.ok||t&&t===tag) return;
+        const r=await fetch(u,{cache:"no-store"}); if(!r.ok) return; const x=await r.text(); tag=t;
+        found=x.includes('id="app"')&&own.some(c=>!x.includes(c));
+      }
+      if(found) back&&!typing()?go():bar();
+    }catch(e){}finally{busy=false}
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible") check(true)});
+  window.addEventListener("pageshow",e=>{if(e.persisted) check(true)});
+  setInterval(()=>{if(document.visibilityState==="visible") check(false)},3e5);
+})();
 /* refresh: button in the header + pull-down-to-refresh in the installed app */
 (function(){
   const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
