@@ -720,7 +720,7 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .ms-foot .ms-reset{margin-inline-start:auto;color:var(--muted);font-weight:600}
 @media (max-width:560px){.ms-row{grid-template-columns:minmax(0,1fr);padding:12px 0}.ms-seg button{padding:4px 6px;font-size:.92rem}}
 .mz .me-off{color:var(--exam)}
-.mz-ex li{grid-template-columns:7.2em 1fr}
+.me-up.mz-ex li{grid-template-columns:6.4em 1fr}
 .mz-in{font-weight:700}.mz-in.soon{color:var(--exam)}
 .mz-ex small{grid-column:2}
 .mz .bus-me{margin-top:0;max-width:520px}
@@ -1728,7 +1728,7 @@ document.documentElement.setAttribute("dir","rtl");document.documentElement.setA
 const DATA = JSON.parse(document.getElementById("data").textContent);
 /* address of the school's Google Apps Script that serves the calendars live (empty = use only the copy embedded above) */
 const CAL_URL = "https://script.google.com/macros/s/AKfycby7gZjUr8FChpG17Hs1wA8hWRN_enoXBSOvKqDCgtQ49HDG84csbwGValtj3jhGHrE3/exec";
-function fixEvent(e){ if(/מופ"?ד|היערכות/.test(e.title)) e.grades=["staff"]; if(/קורס מד"?א/.test(e.title)) e.grades=["י"]; if(/בחירות לכנסת/.test(e.title)) e.type="holiday"; if(e.type!=="exam" && /מבחן|מבדק|בגרות|מתכונת|בוחן|מפמ"?ר|מועד(י)? ב|עזריאלי|יום הערכה|הגשה|cobe/i.test(e.title)) e.type="exam"; }
+function fixEvent(e){ if(/התבגרות|בלי מבחנים/.test(e.title)){ if(e.type==="exam") e.type="event"; return } if(/מופ"?ד|היערכות/.test(e.title)) e.grades=["staff"]; if(/קורס מד"?א/.test(e.title)) e.grades=["י"]; if(/בחירות לכנסת/.test(e.title)) e.type="holiday"; if(e.type!=="exam" && /מבחן|מבדק|בגרות|מתכונת|בוחן|מפמ"?ר|מועד(י)? ב|עזריאלי|יום הערכה|הגשה|cobe/i.test(e.title)) e.type="exam"; }
 (DATA.events||[]).forEach(fixEvent);
 const GL = {"זחבנים":"ז׳–ח׳ בנים","זחבנות":"ז׳–ח׳ בנות","ט":"ט׳","י":"י׳","יא":"י״א","יב":"י״ב","all":"כל בית הספר","staff":"צוות"};
 const TYPES = {exam:"מבחן",event:"אירוע",trip:"טיול / סיור",holiday:"חג / חופשה"};
@@ -2064,7 +2064,7 @@ const pushReady = ()=>!!(PUSH.apiKey&&PUSH.vapidKey&&CAL_URL);
 function topicOf(e){
   if(isStaff(e)) return "staff";
   if(e.type==="holiday") return "holidays";
-  if(/בגר/.test(e.title)&&!/מתכונ/.test(e.title)) return "bagrut";
+  if(/(^|[^ת])בגר/.test(e.title)&&!/מתכונ/.test(e.title)) return "bagrut";
   if(e.type==="exam") return "exams";
   if(e.type==="trip") return "trips";
   return "social";
@@ -2239,7 +2239,85 @@ function evWho(e){
   const gs=evGrades(); if(gs.length<2||e.grades.includes("all")||isStaff(e)) return "";
   return meRole()==="p"?meKids().map((k,i)=>e.grades.includes(k.g)?kidName(k,i):"").filter(Boolean).join(", "):gs.filter(g=>e.grades.includes(g)).map(g=>GL[g]).join(", ");
 }
+/* ---------- המבחנים של מורה: המקצועות והכיתות מהמערכת בשחף, המבחנים מלוח השנה ומשחף ----------
+   בלוח השנה המקצוע כתוב רק בשם האירוע, ולכן מזהים אותו לפי מילים. [שם, מילים בשם המבחן, מילים בשם השיעור] */
+const EX_SUBJ=[["אנגלית",/אנגלית|cobe/i],["מתמטיקה",/מתי?מטיקה|ממטיקה/],["עברית",/עברית|שפה/,/עברית/],["ספרות",/ספרות/],["היסטוריה",/הי?סטוריה/],["באר",/(^| )באר( |$)/],
+  ["אזרחות",/אזרחות/],["תנ״ך",/תנך/],["תורה שבע״פ",/תושבע|חומ( |$)/,/תושבע|תורה שבעל ?פה/],["אשכול אמ״ת",/אשכול אמת/],["מדעים",/מדעים/,/מדעים|אשנב למדע/],["גאוגרפיה",/גי?אוגרפיה/],
+  ["ביולוגיה",/ביולוגיה/],["פיזיקה",/פי[סז]יקה/],["כימיה",/כימיה/],["מדעי המחשב",/מדעי ה?מחשב|מדמח/],["מיכון",/מיכון/,/מכניקה|מיכון|טרקטור|^אוטומציה|^שרטוט/],["ארץ ישראל",/(^| )ב?ארץ( |$)/,/^לאי|^ארץ ישראל/],
+  ["אמנות",/או?מנות/,/או?מנות|ציור/],["עיצוב",/עיצוב/],["מוסיקה",/מו[סז]יקה/],["תאטרון",/תי?אטרון/],["מחול",/מחול/],["מדעי החברה",/מדעי החברה/,/סוציולוגיה|פסיכולוגיה|^מדח/],["סוציולוגיה",/סוציולוגיה/],
+  ["חינוך גופני",/חנג|חינוך גופני/,/חינוך גופני/],["מחשבת ישראל",/מחשבת/],["דיפלומטיה",/דיפלומטיה/]];
+const exKeys=t=>{const n=ttNorm(t); return EX_SUBJ.filter(x=>x[1].test(n)).map(x=>x[0])};
+const exFits=(title,l)=>{const t=ttNorm(title), n=ttNorm(l.s); if(/מגמות/.test(t)&&ttMajorOf(l.s,l.c.grade)) return true; if(/מורחב/.test(t)&&!/מורחב/.test(n)) return false; return EX_SUBJ.some(x=>x[1].test(t)&&(x[2]||x[1]).test(n))};
+/* מבחן שלא שייך למקצוע אחד: מועדי ב' */
+const exAny=t=>/מועדי? ב/.test(t)&&!exKeys(t).length;
+/* האם המבחן של הכיתה הזו: שכבה, "ז5. ח6.", "ח בנות". בכיתות 4 בחטיבה ו-3 בט' יש גם וגם, ולכן הן מופיעות בשניהם */
+function exForCls(e,c){
+  const t=ttNorm(e.title), low="זח".includes(c.grade), boys=c.grade==="ט"?c.num<=3:c.num<=4, girls=c.grade==="ט"?c.num>=3:c.num>=4;
+  if(e.grades.includes("all")){if(!["י","יא","יב"].includes(c.grade)) return false}
+  else if(!e.grades.some(g=>low?g==="זחבנים"&&boys||g==="זחבנות"&&girls:g===c.grade)) return false;
+  if(!t.includes("+")){const m=[...t.matchAll(/(?:^|[^א-ת])(יא|יב|ז|ח|ט|י) ?-?(\d)(?!\d)/g)]; if(m.length) return m.some(x=>x[1]===c.grade&&+x[2]===c.num)}
+  if(low){const m=[...t.matchAll(/(?:^|[^א-ת])([זח])(?![א-ת])/g)].map(x=>x[1]); return !m.length||m.includes(c.grade)}
+  if(c.grade==="ט"){const b=/בנים/.test(t), g=/בנות/.test(t); if(b!==g) return b?boys:girls}
+  return true;
+}
+/* השיעורים הקבועים של מורה: מקצוע וכיתה */
+function exLessons(name){
+  const o={}; for(const c of TT.classes) for(const [,,l] of TT.regular[c.id]||[]) for(const x of l) if(x.s&&!x.k&&x.t===name) o[x.s+"|"+c.id]={s:x.s,c};
+  return Object.values(o);
+}
+/* "י״א" כשמדובר ברוב השכבה, אחרת שמות הכיתות */
+const exWho=cs=>["ז","ח","ט","י","יא","יב"].map(g=>{const l=cs.filter(c=>c.grade===g).sort((a,b)=>a.num-b.num); return l.length>3?(g.length>1?g[0]+"״"+g[1]:g+"׳"):l.map(c=>c.name).join(", ")}).filter(Boolean).join(", ");
+let exMemo={};
+function tchExams(id){
+  if(!TT||!ttCls(id)) return null; if(exMemo.id===id&&exMemo.tt===TT&&exMemo.ev===DATA.events) return exMemo.v;
+  const ls=exLessons(id.slice(2)), all=[...new Map(ls.map(l=>[l.c.id,l.c])).values()], mine=[], other=[], unknown=[];
+  for(const e of sorted()) if(e.type==="exam"&&!isStaff(e)){
+    const cs=all.filter(c=>exForCls(e,c)); if(!cs.length) continue;
+    const hit=all.filter(c=>cs.includes(c)&&ls.some(l=>l.c===c&&exFits(e.title,l)));
+    const x={e,title:e.title,date:e.date,end:e.end,cs:hit.length?hit:cs,h:[]};
+    (hit.length?mine:exKeys(e.title).length||exAny(e.title)||/מגמות/.test(e.title)?other:unknown).push(x);
+  }
+  for(const z of TT.exams[id]||[]){ /* שחף יודע בדיוק מי המורה, אבל רק לשבועיים הקרובים */
+    const k=exKeys(z.x), cs=TT.classes.filter(c=>z.cs.includes(c.name));
+    let x=mine.find(m=>m.date===z.d&&(exKeys(m.title).some(q=>k.includes(q))||/מגמות/.test(m.title)&&cs.some(c=>["י","יא","יב"].includes(c.grade)))&&cs.some(c=>m.cs.some(q=>q.grade===c.grade)));
+    if(!x){x={title:z.x,date:z.d,cs:[],h:[],sh:true}; mine.push(x)}
+    if(!x.sh){x.sh=true; x.cs=[]}
+    x.cs=[...new Set([...x.cs,...cs])]; x.h=[...new Set([...x.h,...z.h||[]])].sort((a,b)=>a-b);
+  }
+  mine.sort((a,b)=>a.date.localeCompare(b.date));
+  const subj=EX_SUBJ.filter(x=>ls.some(l=>(x[2]||x[1]).test(ttNorm(l.s)))).map(x=>x[0]).filter(x=>x!=="באר"&&x!=="סוציולוגיה");
+  return (exMemo={id,tt:TT,ev:DATA.events,v:{mine,other,unknown,subj}}).v;
+}
+/* המבחן הקרוב, לעמוד הבית ולאינדקס: למורה לפי המקצוע, לכל השאר לפי השכבה */
+function exNext(){
+  const id=store.get("ttClass",null), t0=iso(today), l=meRole()==="t"&&ttIsT(id)?tchExams(id):null;
+  if(l){const x=l.mine.find(x=>(x.end||x.date)>=t0); return x?{title:x.title,date:x.date,who:exWho(x.cs)}:null}
+  const e=meExams()[0]; return e?{title:e.title,date:e.date,who:evWho(e)}:null;
+}
+const exMore=(n,l,body)=>l.length?`<details class="sj-more"><summary>${n} (${l.length})</summary>${body}</details>`:"";
+function exTeacher(id){
+  const l=tchExams(id); if(!l) return `<p class="nt-hint" role="status">${TTerr?"המערכת לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":TT?"השם הזה לא נמצא במערכת בשחף.":"טוען…"}</p>`;
+  const t0=iso(today), next=x=>(x.end||x.date)>=t0, up=l.mine.filter(next), was=l.mine.filter(x=>!next(x)).reverse(), oth=l.other.filter(next), n=8;
+  const per=h=>h.length?` · ${h.length>1?`שיעורים ${h.every((n,i)=>!i||n===h[i-1]+1)?h[0]+"–"+h[h.length-1]:h.join(", ")}`:`שיעור ${h[0]}`}`:"";
+  const li=old=>x=>`<li><span class="mz-in ${!old&&pd(x.date)-today<=7*864e5?"soon":""}">${old||!next(x)?`${pd(x.date).getDate()}.${pd(x.date).getMonth()+1}`:inDays(x.date)}</span><span class="me-up-e">${esc(x.title)}</span><small>${meDay(pd(x.date))}${/(^|[^ת])בגר/.test(x.title)?" · בגרות":""} · ${esc(exWho(x.cs))}${per(x.h)}</small></li>`;
+  const ul=(a,old)=>`<ul class="me-up mz-ex">${a.map(li(old)).join("")}</ul>`;
+  return `<p class="nt-hint">${l.subj.length?`מבחני השנה ב${l.subj.length>1?"מקצועות":"מקצוע"} ${esc(l.subj.join(", "))}, בכיתות שבמערכת של ${esc(id.slice(2))}. התאריכים מלוח השנה של בית הספר ומשחף.`:"במערכת הזו אין מקצוע עם מבחנים בלוח השנה."}</p>
+    ${up.length?ul(up.slice(0,n)):l.subj.length?`<p class="empty">אין מבחנים קרובים בלוח.</p>`:""}
+    ${exMore("מבחנים בהמשך השנה",up.slice(n),ul(up.slice(n)))}${exMore("מבחנים שכבר היו השנה",was,ul(was,true))}
+    ${exMore("מבחנים אחרים בכיתות האלה",oth,ul(oth))}${exMore("מבחנים בלי מקצוע בשם",l.unknown,`<p class="nt-hint">לפי השם בלוח השנה אי אפשר לדעת לאיזה מקצוע הם שייכים.</p>${ul(l.unknown)}`)}`;
+}
 function meExBody(){
+  const v=meV(), nm=meRole()==="t"?ttTwo().name:null;
+  if(v==="n"&&!nm) return `<p class="nt-hint">אחרי בחירת שם יופיעו כאן מבחני השנה במקצועות ובכיתות שבמערכת.</p><button type="button" class="btn me-go" data-me-topic="who">בחירת שם</button>`;
+  if(v==="n") return exTeacher(nm);
+  if(v==="h"&&nm){
+    const own=S.exOwn??ttIsT(store.get("ttClass",null)), c=ttCls(ttTwo().cls);
+    return `<div class="ms-seg two" role="group" aria-label="אילו מבחנים"><button type="button" data-ex-own="1" aria-pressed="${own}">בהוראה</button><button type="button" data-ex-own="" aria-pressed="${!own}">${c?"כיתה · "+esc(c.name):"כיתה"}</button></div>${own?exTeacher(nm):exGrades()}`;
+  }
+  return exGrades();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ex-own]"); if(b){S.exOwn=!!b.dataset.exOwn; render()}});
+function exGrades(){
   const gs=evGrades(), l=meExams();
   if(!gs.length) return `<p class="nt-hint">קודם בוחרים שכבה, ואז המבחנים שלה יופיעו כאן.</p><button type="button" class="btn me-go" data-me-topic="who">לבחירת שכבה</button>`;
   const li=e=>{const w=evWho(e); return `<li><span class="mz-in ${pd(e.date)-today<=7*864e5?"soon":""}">${inDays(e.date)}</span><span class="me-up-e">${esc(e.title)}</span><small>${meDay(pd(e.date))}${topicOf(e)==="bagrut"?" · בגרות":""}${w?" · "+esc(w):""}</small></li>`};
@@ -2354,8 +2432,8 @@ document.addEventListener("input",e=>{ if(e.target.id!=="kidName") return; const
 function meView(){
   const g=store.get("myGrade",null), saved=nPrefs(), on=!!(saved&&saved.push), up=on?ntUpcoming(saved,5):[], cur=S.meT==="job"&&!CU.me?"who":S.meT||"who", role=meRole();
   if(role==="t"||CU.me) cuStart();
-  const gl=evGrades(), nx=meExams()[0], bb=SHOW_BUS?busBack():null;
-  const sum={who:meTtSum(), nt:on?"פעילות":"כבויות", ex:!gl.length?"קודם בוחרים שכבה":nx?"הקרוב: "+inDays(nx.date):"אין מבחנים קרובים",
+  const gl=evGrades(), nx=exNext(), nm=role==="t"?ttTwo().name:null, bb=SHOW_BUS?busBack():null;
+  const sum={who:meTtSum(), nt:on?"פעילות":"כבויות", ex:nx?"הקרוב: "+inDays(nx.date):meV()==="n"&&!nm?"קודם בוחרים שם":!gl.length&&!nm?"קודם בוחרים שכבה":"אין מבחנים קרובים",
     bus:store.get("busNo",false)?"לא מוצגת":bb?bb.when+" "+bb.times.join(" או "):"אין בימים הקרובים", mv:"בלי לבחור הכול מחדש", job:"אחוז משרה ומחשבון שכר"};
   const body={
     who:meSet,
@@ -3261,7 +3339,7 @@ function ttFresh(){
   const h=document.getElementById("ttHome"); if(h&&!(S.paEdit&&h.contains(document.activeElement))) h.innerHTML=paHome(); const sd=document.getElementById("paSide"); if(sd) sd.innerHTML=paSide();
   paLabel(); fsDraw();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
-  if(tab()==="me"&&["who","mv","job"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
+  if(tab()==="me"&&["who","ex","mv","job"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
   const n=document.getElementById("ntHost"); if(n&&PUSH_TT) mountNotify(n);
 }
 const ttNorm=s=>String(s||"").replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
@@ -3457,9 +3535,9 @@ document.addEventListener("click",e=>{ /* לפני הטיפול הרגיל בב�
 function paSide(){
   const set=meV()&&(store.get("ttClass",null)!=null||evGrades().length); if(!set||S.paEdit) return "";
   /* שורה מופיעה רק כשיש לה מה לומר: מבחן בשבועיים הקרובים, הסעה ביום לימודים או בערב שלפניו */
-  const near=z=>z&&(z.when==="היום"||z.when==="מחר")?z:null, b=near(busHome()), m=near(busHomeM()), e=meExams()[0], x=e&&(pd(e.date)-today)/864e5<=14?e:null;
+  const near=z=>z&&(z.when==="היום"||z.when==="מחר")?z:null, b=near(busHome()), m=near(busHomeM()), e=exNext(), x=e&&(pd(e.date)-today)/864e5<=14?e:null;
   const row=(t,l,c)=>`<li><button type="button" data-me-open="${t}"><span>${l}</span><b>${c}</b></button></li>`;
-  const rows=[x?row("ex","המבחן הקרוב",`${esc(x.title)} · ${inDays(x.date)}${evWho(x)?" · "+esc(evWho(x)):""}`):"", m?row("bus","איסוף בבוקר",`${m.when} ${m.t}`):"", b?row("bus","הסעה הביתה",`${b.when} ${b.times.join(" או ")}`):""].join("");
+  const rows=[x?row("ex","המבחן הקרוב",`${esc(x.title)} · ${inDays(x.date)}${x.who?" · "+esc(x.who):""}`):"", m?row("bus","איסוף בבוקר",`${m.when} ${m.t}`):"", b?row("bus","הסעה הביתה",`${b.when} ${b.times.join(" או ")}`):""].join("");
   return rows?`<ul class="pa-rows">${rows}</ul>`:"";
 }
 function ttToday(){
