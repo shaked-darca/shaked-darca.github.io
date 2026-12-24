@@ -1350,6 +1350,44 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 @media (min-width:1280px){.navbar nav.tabs{gap:4px}.navbar nav.tabs a{padding-inline:12px}}
 /* מסך בינוני: שורת הסמל לא כפולה בגובה */
 @media (min-width:641px) and (max-width:1079.98px){.hero-in{min-height:62px}.navbar nav.tabs a{padding-inline:8px}}
+
+/* ---------- 11. ליטוש: ירוק רך יותר, ראש עמוד נמוך, ופחות צבעים שמתחרים ---------- */
+:root:not([data-theme="dark"]){--hero:#2f6650;--hero-2:#2f6650;--hero-mute:#dbe9e0;--hero-water:#f4e3b5;--hero-line:rgba(255,255,255,.35);--bg:#f6f7f3;--line:#dfe3db}
+:root:not([data-theme="dark"]):not([data-contrast="high"]){--palm:#2f6650;--palm-soft:#e3eee6}
+/* הפס שמתחת לסרגל: שורה אחת במקום שטח ריק */
+.tday{background:var(--palm-soft);color:var(--ink);padding-top:0;margin-bottom:24px}
+.tday::before,.tday-wave{display:none}
+.tday-in{padding-block:12px;align-items:center}
+.tday-next{font-size:1.05rem;color:var(--ink)}
+.tday-next b{color:var(--palm)}
+.tday-quote{border:0;padding:0}
+.tday-quote blockquote{font-size:1.1rem}
+.tday-quote figcaption{color:var(--muted)}
+.daily{display:grid;gap:16px;margin-bottom:28px}
+.daily>*,.daily .tt-home,.daily .myweek{margin-bottom:0}
+.daily #ttHome:empty{display:none}
+.daily .tt-fold>summary{padding:14px 20px}
+.daily .tt-ft h2{font-size:1.5rem}
+/* טקסט רץ: מיושר לימין, בלי רווחים מתוחים בין המילים */
+.letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start}
+.home .sec-h h2{font-size:1.5rem}
+:root{--event:var(--water)}
+.home,.daily{--water:var(--palm)}
+.daily .mw-ev.t-event{--c:var(--event)}
+.slide img{object-fit:cover;object-position:50% 38%}
+@media (max-width:640px){
+  .tday-in{padding-block:10px}
+  .daily{gap:12px;margin-bottom:20px}
+  .tday{margin-bottom:14px}
+  .daily .tt-fold>summary{padding:12px 16px}
+}
+@media (min-width:1080px){
+  .tday-in{grid-template-columns:auto auto;justify-content:space-between;padding-block:14px}
+  .tday-quote{display:flex;align-items:baseline;gap:12px}
+  .daily .mw-days{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+  #root>.foot{margin-top:0}
+}
+@media print{.daily{display:block}}
 </style>
 <template id="shell">
 <a class="skip" href="#view">דילוג לתוכן</a>
@@ -2429,7 +2467,7 @@ function homeView(){
   right+=news.length?`<div class="news">${news.map(n=>`<div class="news-item"><span class="meta">${fmt(n.date)}</span><span>${esc(n.text)}</span>${S.editing?`<div><button class="btn danger" data-del-news="${n.id}">מחיקה</button></div>`:""}</div>`).join("")}</div>`:(ph.length?"":`<p class="empty">אין עדכונים חדשים.</p>`);
   if(!ph.length) right+=`<div class="empty-box">תמונות מהפעילויות יעלו כאן.</div>`;
   if(S.editing) left+=`<div><a class="btn ghost" href="#shokdim">+ גיליון שוקדים חדש</a></div>`;
-  return todayBoard()+`<div id="ttHome">${ttToday()}</div>`+myWeek()+`<div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+  return todayBoard()+`<div class="daily"><div id="ttHome">${ttToday()}</div>${myWeek()}</div><div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 
 /* ---------- class placements (grades 7 and 9) ---------- */
