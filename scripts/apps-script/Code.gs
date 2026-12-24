@@ -636,9 +636,13 @@ const SHAHAF = "https://shakeds.shahaf.site/";
 // סוף כל שיעור, כדי לא לשלוח על שיעור שכבר נגמר (10 = "מוקדם")
 const LESSON_END = { 10: "08:25", 0: "09:10", 1: "10:00", 2: "10:45", 3: "11:40", 4: "12:20", 5: "13:20", 6: "14:15", 7: "14:55", 8: "15:40", 9: "16:25" };
 
-// הבחירה שהאתר שולח: {m:"שם מורה"}, {m:"שם מורה", c:כיתה, w:1} (מחנכים שהם גם מורים מקצועיים), או {c:כיתה, w:1} (כל הכיתה) או {c:כיתה, t:{"שם מורה":["13","14"]}} (יום+שיעור)
+// הבחירה שהאתר שולח: {m:"שם מורה"}, {m:"שם מורה", c:כיתה, w:1} (מחנכים שהם גם מורים מקצועיים), {k:[בחירה, בחירה]} (הורים לכמה ילדים), או {c:כיתה, w:1} (כל הכיתה) או {c:כיתה, t:{"שם מורה":["13","14"]}} (יום+שיעור)
 function ttSub_(q) {
   if (!q || typeof q !== "object") return null;
+  if (Array.isArray(q.k)) {                     // הורים לכמה ילדים: בחירה לכל כיתה, בלי שמות
+    const k = q.k.slice(0, 8).filter(x => x && !x.k && !x.m).map(ttSub_).filter(Boolean);
+    return !k.length ? null : k.length === 1 ? k[0] : { k: k };
+  }
   const c = Number(q.c), okC = c > 0 && c < 1000 && c === Math.floor(c);
   if (q.m) { const m = clean_(q.m, 60); return !m ? null : okC ? { m: m, c: c, w: 1 } : { m: m }; }
   if (!okC) return null;
@@ -728,6 +732,14 @@ function ttParse_(line) {
 
 // אילו שינויים שייכים למנוי, והטקסט של כל אחד. שיעורים רצופים עם אותו טקסט מתאחדים
 function ttFor_(s, list) {
+  if (s.k) {
+    const all = [], seq = h => h === 10 ? -1 : h;
+    s.k.forEach(q => {
+      const cls = (list.find(x => x.id === q.c) || {}).cls;
+      ttFor_(q, list).forEach(r => all.push(Object.assign(r, { text: cls + ": " + r.text })));
+    });
+    return all.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : seq(a.from) - seq(b.from));
+  }
   const got = {};
   list.forEach(x => {
     let text;
