@@ -121,6 +121,30 @@ a.tl:hover b{text-decoration:underline}
 .tt-fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-inline-start:auto}
 .tt-fold[open]>summary::after{transform:translateY(3px) rotate(225deg)}
 .tt-fold{scroll-margin-top:90px}
+.pa{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px 6px;display:grid;gap:12px}
+.pa-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+.pa-h h2{margin:0;font-size:1.35rem;color:var(--palm)}
+.pa-h>span{color:var(--muted);flex:1 1 0;min-width:0}
+.pa-h .tt-link{margin-inline-start:auto;min-height:36px}
+.pa .pa-day{border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.pa .pa-day>summary{padding:8px 0;min-height:52px}.pa .pa-day>.tt-fb{padding:4px 0 12px}
+.pa-day h3{margin:0;font-size:1.08rem}
+.pa-rows{list-style:none;margin:0;padding:0}
+.pa-rows li{border-top:1px solid var(--line)}
+.pa-rows button{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:46px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.pa-rows span{color:var(--muted);font-size:.95rem}.pa-rows b{font-weight:600}
+.pa-rows button:hover b,.pa-set:hover b{text-decoration:underline;text-underline-offset:3px}
+.pa-set{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;width:100%;min-height:48px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.pa-set b{color:var(--water);font-size:1.08rem}.pa-set span{color:var(--muted)}
+.fs{position:fixed;z-index:40;inset-inline:0;bottom:0;margin-inline:auto;max-width:560px;max-height:min(66vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);padding:0 18px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .28s ease-out}
+.fs.on{transform:none}
+.fs-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--surface);padding:10px 0 4px}
+.fs-h h2{margin:0;font-size:1.2rem;color:var(--palm)}
+.fs-in{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fs-in div{flex:1;line-height:1.35}.fs-in small{display:block;color:var(--muted);font-size:.88rem}
+@media (max-width:760px){.fs{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding-bottom:8px;max-height:58vh}}
+@media (prefers-reduced-motion:reduce){.fs{transition:none}}
+@media print{.fs{display:none}}
 .tt-ft{display:grid;line-height:1.35}
 .tt-ft b{font-size:1.1rem;color:var(--palm)}
 .tt-ft small{font-size:.92rem;color:var(--muted)}
@@ -181,10 +205,6 @@ a.tl:hover b{text-decoration:underline}
 /* עמוד הבית: הבלוק הראשון עולה מעט על הרצועה שמעליו, בין אם זה הלו"ז להיום או "השבוע" */
 .tt-ft h2{font-size:1.35rem;color:var(--palm)}
 details.myweek.tt-fold{display:block;padding:0}
-.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{position:relative;margin-top:-44px;box-shadow:var(--lift);border-color:transparent}
-:root[data-theme="dark"] :is(.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek){border-color:var(--line)}
-@media (max-width:760px){.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{margin-top:-38px}}
-@media print{.tday+#ttHome>.tt-home,.tday+#ttHome:empty+.myweek{margin-top:0;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -613,9 +633,13 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .nt-link:hover span{text-decoration:underline;text-underline-offset:3px}
 .mw-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 .bg-foot{border-top:1px solid var(--line);padding:8px 18px 10px}
-.bell-btn{position:relative}
-.bell-dot{position:absolute;top:5px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--exam);box-shadow:0 0 0 2px var(--surface)}
-@media (max-width:386px){.bell-btn{display:grid}}
+.pa-btn{position:relative;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;max-width:170px;padding:6px 14px;border:0;border-radius:8px;background:var(--pa-bg,var(--hero-water));color:var(--pa-ink,#10302a);font:inherit;font-weight:700;font-size:.98rem;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pa-btn:hover{filter:brightness(1.08)}
+.pa-btn svg{width:18px;height:18px;flex:none}
+.pa-btn>span:not(.bell-dot){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.pa-btn{min-height:36px;max-width:134px;padding:6px 11px;font-size:.92rem}}
+@media (max-width:399px){.navbar #refreshBtn{display:none}}
+.bell-dot{position:absolute;top:-3px;inset-inline-end:-3px;width:8px;height:8px;border-radius:50%;background:var(--exam);box-shadow:0 0 0 2px var(--surface)}
 .push-toast{position:fixed;inset:auto 12px calc(16px + env(safe-area-inset-bottom,0px)) 12px;z-index:60;max-width:460px;margin-inline:auto;background:#16201e;color:#fff;border-radius:12px;padding:14px 18px;line-height:1.5;box-shadow:0 10px 40px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s}
 .push-toast.on{opacity:1;transform:none}
 .nt-sec h3{margin:0 0 4px;font-size:1rem}.nt-hint{margin:0 0 8px;color:var(--muted);font-size:.88rem}
@@ -1467,6 +1491,14 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .mw-ev{grid-template-columns:3px minmax(0,1fr) auto}
 .daily .bus-me>div{background:none;padding:0}
 .daily .bus-me b{font-size:1.1rem}
+/* האזור האישי: בעמוד הבית ובכניסה הראשונה */
+.pa{padding:14px 0 0;gap:8px;padding-bottom:14px}
+.pa-h h2,.fs-h h2{color:var(--ink);font-size:1.2rem}
+.pa-btn,.pa .pa-day{border-radius:var(--r)}
+.pa-btn{font-weight:600;font-size:.92rem}
+.pa-day h3{font-size:1rem}
+.daily .pa .pa-day>summary{padding:8px 0}.daily .pa .pa-day>.tt-fb{padding:4px 0 12px}
+.fs{border-radius:8px 8px 0 0}
 /* שוקדים */
 .letter p,.letter .more p,.acc .sec-body p,.mag-lead p,.rd-body p{text-align:start;font-family:var(--f-body)}
 .mag-lead{border:0;padding:0}
@@ -1562,7 +1594,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
       <a href="#contacts" data-area="contacts">צור קשר</a>
     </nav>
     <button class="edit-link" id="editToggle" hidden>מצב עריכה</button>
-    <button type="button" class="refresh-btn bell-btn" id="bellBtn" data-notify="" aria-label="האזור האישי" title="האזור האישי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="bell-dot" hidden></span></button>
+    <button type="button" class="pa-btn" id="bellBtn" data-notify=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="paLbl">האזור האישי</span><span class="bell-dot" hidden></span></button>
     <button type="button" class="refresh-btn" data-pro-open="display" aria-haspopup="dialog" aria-label="תצוגה ונגישות" title="תצוגה ונגישות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7a5 5 0 0 0 0 10z" fill="currentColor" stroke="none"/></svg></button>
     <button type="button" class="refresh-btn" id="refreshBtn" aria-label="רענון האפליקציה" title="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   </div></div>
@@ -1954,6 +1986,14 @@ function remindBar(g,label){
   return `<button type="button" class="nt-link" data-notify="${esc(g||"")}">${NT_BELL}<span>${on?"ההתראות פעילות · באזור האישי":esc(label||"קבלת התראות")}</span></button>`;
 }
 const NT_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+/* הכפתור בראש האתר: "האזור האישי", ואחרי שבוחרים הכיתה או השם. נזכר, כדי שלא יתחלף מול העיניים בזמן הטעינה */
+function paLabel(){
+  const v=meV(), t=ttTwo(), id=store.get("ttClass",null), cn=x=>x!=null&&TT&&ttCls(x)?ttCls(x).name:"", ks=meKids();
+  let l=!v?"":v==="p"?(ks.length>1?"ילדים":ks.length?kidName(ks[0],0):""):v==="h"?cn(t.cls):v==="n"?(t.name||"").slice(2):cn(id)||GL[store.get("myGrade",null)]||"";
+  if(v&&!l&&!TT) l=store.get("paLbl",""); else if(TT) store.set("paLbl",l);
+  const e=document.getElementById("paLbl"), b=document.getElementById("bellBtn"); if(!e) return;
+  e.textContent=l||"האזור האישי"; b.setAttribute("aria-label",l?"האזור האישי, "+l:"האזור האישי"); b.title="האזור האישי"; b.setAttribute("aria-current",tab()==="me"?"page":"false");
+}
 function syncBell(){const d=document.querySelector("#bellBtn .bell-dot"),p=nPrefs(); if(d) d.hidden=!(p&&p.push)}
 document.addEventListener("DOMContentLoaded",syncBell);
 function pushToast(msg){
@@ -2035,7 +2075,7 @@ function msClasses(gs,attr,cur,x=""){
   return `<div class="nt-chips">${TT.classes.filter(z=>t.includes(z.grade)).map(z=>`<button type="button" class="chip" data-me-${attr}="${z.id}" ${x} title="${esc(z.teacher)}" aria-pressed="${cur===z.id}">${esc(z.name)}</button>`).join("")}</div>`;
 }
 /* ההגדרות עצמן. אותו דבר באזור האישי ובעמוד המערכת */
-function meSet(){
+function meSet(first){
   const v=meV(), g=store.get("myGrade",null), id=store.get("ttClass",null), gs=evGrades(), t=ttTwo(), me=TT&&ttCls(id)?ttMine(id):null;
   let h=msRow("תצוגה",`<div class="ms-seg">${ME_VIEWS.map(([k,l])=>`<button type="button" data-me-view="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div>`,"msV");
   if(v==="s"){h+=msRow("שכבה",msGrades("grade",x=>g===x),"msG"); if(gs.length) h+=msRow("כיתה",msClasses(gs,"cls",id),"msC")}
@@ -2043,13 +2083,33 @@ function meSet(){
   if(v==="h"&&gs.length) h+=msRow("כיתת חינוך",msClasses(gs,"cls",t.cls),"msC");
   if(v==="n"||v==="h"&&t.cls!=null) h+=msRow(v==="h"?"גם כמורה מקצועי":"שם",msName(t.name),"msN");
   if(v==="p") h+=msRow("ילדים",msKids(),"msK");
-  if((v==="s"||v==="p")&&me&&me.elect.length&&!me.whole&&(v==="s"||S.kidE==null)){
+  if(!first&&(v==="s"||v==="p")&&me&&me.elect.length&&!me.whole&&(v==="s"||S.kidE==null)){
     S.grpOpen??=!me.picked;
     h+=`${v==="p"?ttSwitch():""}<details class="ms-more" ${S.grpOpen?"open":""}><summary data-me-grp><b>מגמה וקבוצות${v==="p"&&meKids().length>1?" · "+esc(kidName(meKids()[kidAt()],kidAt())):""}</b><small>${me.n?ttGrpSum(me):"בלי בחירה מוצגים כל שיעורי הכיתה"}</small></summary>${ttGroupsCard(id,me)}</details>`}
+  if(first) return `<div class="ms">${h}${me||evGrades().length?`<div class="ms-foot"><button type="button" class="btn" data-fs-done>סיום</button></div>`:""}</div>`;
   const set=MV_KEYS.some(k=>!["notify","mwOpen","ttHomeOpen"].includes(k)&&store.get(k,null)!=null);
   return `<div class="ms">${h}<div class="ms-foot">${S.meReset?`<span>כל הבחירות יימחקו מהמכשיר הזה.${(nPrefs()||{}).push?" ההתראות יישארו פעילות.":""}</span><button type="button" class="btn danger" data-me-reset="2">איפוס</button><button type="button" class="tt-link" data-me-reset="0">ביטול</button>`
     :`${me?`<button type="button" class="btn" data-tt-done>${tab()==="me"?"למערכת השעות":"סיום"}</button>`:""}${set?`<button type="button" class="tt-link ms-reset" data-me-reset="1">איפוס הבחירות</button>`:""}`}</div></div>`;
 }
+/* כניסה ראשונה: הודעה מלמטה, והאתר מאחוריה פתוח לשימוש. סגירה נחשבת דילוג, ולא מופיעה שוב */
+function fsDraw(){
+  let f=document.getElementById("firstSet"); const show=S.fs&&!["me","tt"].includes(tab())&&!S.editing;
+  if(!show){if(f) f.remove(); return}
+  if(!f){f=document.createElement("section"); f.id="firstSet"; f.className="fs"; f.setAttribute("aria-label","האזור האישי"); document.body.appendChild(f); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add("on")))}
+  const inst=window.canInstall, ios=inst&&inst.ios;
+  if(document.activeElement&&["ttTq","kidName"].includes(document.activeElement.id)&&f.contains(document.activeElement)&&S.fsV===meV()&&!S.fsForce) return;
+  const y=f.scrollTop; S.fsV=meV();
+  f.innerHTML=`<div class="fs-h"><h2>האזור האישי</h2><button type="button" class="tt-link" data-fs-skip>דלג</button></div>
+    ${inst?`<div class="fs-in"><div><b>התקנה בטלפון</b><small>${ios?"באייפון מתקינים קודם, ובוחרים תצוגה מתוך האפליקציה.":"האתר ייפתח ממסך הבית, כמו אפליקציה."}</small></div><button type="button" class="btn ghost" data-me-install>התקנה</button></div>`:""}${meSet(true)}`;
+  f.scrollTop=y;
+}
+function fsEnd(){S.fs=false; store.set("meSkip",true); fsDraw(); render()}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-fs-skip],[data-fs-done]")) fsEnd();
+  else if(e.target.closest("[data-me-install]")&&window.installApp) window.installApp();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.fs&&document.getElementById("firstSet")) fsEnd()});
+window.addEventListener("load",()=>setTimeout(()=>{ if(meRole()||store.get("meSkip",false)||S.mvIn) return; S.fs=true; if(window.canInstall) window.canInstall.seen(); fsDraw() },1200));
 /* שם המורה: שורה אחת. הרשימה מופיעה רק כשמקלידים */
 function msName(cur){
   if(cur&&!S.nameE) return `<div class="ms-name"><b>${esc(cur.slice(2))}</b><button type="button" class="tt-link" data-me-nameedit>שינוי</button>${meV()==="h"?`<button type="button" class="tt-link me-off" data-me-namedel>הסרה</button>`:""}</div>`;
@@ -2194,7 +2254,7 @@ function meView(){
   const [k,name]=ME_TOPICS.find(t=>t[0]===cur);
   return `<div class="masthead"><h2>האזור האישי</h2><p>${PUSH_TT?"ההגדרות נשמרות במכשיר הזה, בלי כניסה ובלי סיסמה. רק בחירת ההתראות נשמרת גם אצל בית הספר.":"ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה."}</p></div>
   <div class="me mz">
-    <nav class="mz-index" aria-label="נושאים באזור האישי">${meTopics().map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="who"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}</nav>
+    <nav class="mz-index" aria-label="נושאים באזור האישי">${meTopics().map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="who"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}${window.canInstall?`<button type="button" class="mz-t" data-me-install>${ME_IC('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>')}<span><b>התקנה בטלפון</b><small>האתר במסך הבית</small></span></button>`:""}</nav>
     <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${role==="p"&&k==="ex"?"המבחנים של הילדים":name}</h3>${body[k]()}</section>
   </div>`;
 }
@@ -2796,7 +2856,7 @@ function homeView(){
   right+=news.length?`<div class="news">${news.map(n=>`<div class="news-item"><span class="meta">${fmt(n.date)}</span><span>${esc(n.text)}</span>${S.editing?`<div><button class="btn danger" data-del-news="${n.id}">מחיקה</button></div>`:""}</div>`).join("")}</div>`:(ph.length?"":`<p class="empty">אין עדכונים חדשים.</p>`);
   if(!ph.length) right+=`<div class="empty-box">תמונות מהפעילויות יעלו כאן.</div>`;
   if(S.editing) left+=`<div><a class="btn ghost" href="#shokdim">+ גיליון שוקדים חדש</a></div>`;
-  return todayBoard()+`<div class="daily"><div id="ttHome">${ttToday()}</div>${myWeek()}</div><div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+  return todayBoard()+`<div class="daily"><div id="ttHome">${paHome()}</div>${myWeek()}</div><div class="home"><div class="col">${left}</div><div class="col">${right}</div></div>`;
 }
 
 /* ---------- class placements (grades 7 and 9) ---------- */
@@ -2900,7 +2960,8 @@ function ttRooms(d){
 }
 function ttFresh(){
   if(["tt","subjects"].includes(tab())) return render();
-  const h=document.getElementById("ttHome"); if(h) h.innerHTML=ttToday();
+  const h=document.getElementById("ttHome"); if(h) h.innerHTML=paHome();
+  paLabel(); fsDraw();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
   if(tab()==="me"&&["who","mv"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
   const n=document.getElementById("ntHost"); if(n&&PUSH_TT) mountNotify(n);
@@ -3072,20 +3133,27 @@ function ttNewsCard(id,me){
 }
 function ttSaveMajors(id,list){const a=store.get("ttMajors",{}); a[id]=list; store.set("ttMajors",a)}
 /* עמוד הבית: הלו"ז להיום, למי שבחר כיתה. נסגר ונפתח, והמצב נזכר במכשיר */
+/* עמוד הבית: האזור האישי. מי זה, המערכת של היום, המבחן הקרוב וההסעה. לפני שבחרו: שורה אחת להגדרה */
+function paHome(){
+  const v=meV(), id=store.get("ttClass",null), set=v&&(id!=null||evGrades().length), b=busHome(), m=busHomeM(), x=set?meExams()[0]:null;
+  const row=(t,l,c)=>`<li><button type="button" data-me-open="${t}"><span>${l}</span><b>${c}</b></button></li>`;
+  const rows=[x?row("ex","המבחן הקרוב",`${esc(x.title)} · ${inDays(x.date)}${evWho(x)?" · "+esc(evWho(x)):""}`):"", m?row("bus","איסוף בבוקר",`${m.when} ${m.t}`):"", b?row("bus","הסעה הביתה",`${b.when} ${b.times.join(" או ")}`):""].join("");
+  return `<section class="tt-home pa" aria-labelledby="paH"><div class="pa-h"><h2 id="paH">האזור האישי</h2>${set?`<span>${meTtSum()}</span><button type="button" class="tt-link" data-me-open="who">שינוי</button>`:""}</div>
+    ${id!=null?ttSwitch()+ttToday():`<button type="button" class="pa-set" data-me-open="who"><b>${set?"בחירת כיתה":"הגדרת מערכת אישית"}</b><span>${set?"כדי לראות כאן את המערכת של היום":"תלמיד, מורה, מחנך או הורה"}</span></button>`}${rows?`<ul class="pa-rows">${rows}</ul>`:""}</section>`;
+}
 function ttToday(){
-  const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return busStrip();
-  const wrap=(sum,body)=>`<details class="tt-fold tt-home" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>מערכת יומית</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
+  const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return "";
+  const wrap=(sum,body)=>`<details class="tt-fold pa-day" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h3>מערכת יומית</h3><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
   if(!TT) return wrap("טוען…","");
-  const c=ttCls(id); if(!c) return busStrip();
-  const bus=busHome(), me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
+  const c=ttCls(id); if(!c) return "";
+  const me=ttMine(id), t=iso(today), wd=today.getDay(), W=(TT.weeks[id]||[]).find(w=>w.days.some(d=>d.d===t)), D=W&&W.days.find(d=>d.d===t);
   const at={}; for(const [d,h,items] of (W?W.cells:TT.regular[id]||[])) if(d===wd){const v=ttCell(items,me,id,d,h); if(v.length) at[h]=v;}
   const hs=ttHours().filter(h=>at[h]), all=hs.flatMap(h=>at[h]), study=hs.filter(h=>at[h].some(x=>!x.k||["fill","exam","room","sub"].includes(x.k)));
   const ch=hs.filter(h=>at[h].some(x=>["fill","free","room","sub","away"].includes(x.k))).length;
   const chg=ttChanges(id,me), nk=ttNewKeys(id), nn=chg.filter(z=>z.keys.some(k=>nk.has(k))).length;
-  const bits=[me.whole&&!me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", bus&&bus.today?`הסעות הביתה: ${bus.times.join(" או ")}`:"", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
+  const bits=[me.whole&&!me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים היום", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?(ch===1?"שינוי אחד":ch+" שינויים"):"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
   if(meRole()==="p"&&meKids().length>1) bits.unshift(esc(kidName(meKids()[kidAt()],kidAt())));
-  return wrap(bits.join(" · "),`${ttSwitch()}${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
-    ${busBox(bus,busHomeM())}
+  return wrap(bits.join(" · "),`${hs.length?ttList(hs,h=>at[h].map(x=>ttItem(x,id,wd,h)).join("")):""}
     ${me.filter||me.whole?"":`<p class="nt-hint">מוצגים כל שיעורי ${esc(c.name)}. אחרי בחירת קבוצות יופיעו כאן רק השיעורים שלך.</p>`}
     <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת קבוצות"}</a>
     ${chg.length?`<a class="tt-link" href="#tt" data-tt-gonews>לכל השינויים הקרובים (${chg.length})</a>`:""}`);
@@ -3421,8 +3489,6 @@ function busBack(){
   return {today:gap===0, when:gap===0?"היום":gap===1?"מחר":"ביום "+row[0], times};
 }
 const busBackBox=b=>b?`<div class="bus-me bus-back"><div><small>הסעות הביתה ${b.when}</small><b>${b.times.join(" <span>או</span> ")}</b></div></div>`:"";
-/* home page, before a class was chosen: only the way home */
-const busStrip=()=>{const b=busHome(), m=busHomeM();return b||m?`<div class="tt-fold tt-home bus-strip">${busBox(b,m)}</div>`:""};
 /* מי שסימן באזור האישי שלא נוסעים בהסעה לא רואה אותה בעמוד הבית */
 const busHome=()=>store.get("busNo",false)?null:busBack();
 const busHomeM=()=>store.get("busNo",false)?null:busMorn();
@@ -3485,6 +3551,7 @@ function render(){
   $("#view").innerHTML = `<div class="view">${note}${body}</div>`;
   if(t==="guides") setTimeout(()=>{const g=document.getElementById("guides-sec"); if(g) g.scrollIntoView({block:"start"})},0);
   if(t==="me"){mountNotify(document.getElementById("ntHost"));mountMove()} else ntDraft=null;
+  paLabel(); S.fsForce=true; fsDraw(); S.fsForce=false;
   $("#editbar").innerHTML = S.editing?`<div class="edit-bar"><b>מצב עריכה</b><span>${S.dirty?"יש שינויים שעוד לא פורסמו":"כל השינויים פורסמו"}</span><span class="spacer"></span>${DATA.sample?`<button class="btn" data-clear-sample>הסרת התוכן לדוגמה</button>`:""}<button class="btn" data-publish ${S.dirty?"":"disabled"}>פרסום השינויים</button><span class="msg" id="pubMsg" role="status" style="color:inherit"></span></div>`:"";
   $("#editToggle").textContent = S.editing?"סיום עריכה":"מצב עריכה";
   if(t==="forms"&&S.showSubs) loadSubs();
@@ -3931,6 +3998,7 @@ use("assets").then(a=>{S.cap.assets=a; if(S.editing) render()});
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const isPhone=matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<820;
   const SNOOZE_KEY="installPopSnooze", SNOOZE_DAYS=14;
+  if(isPhone&&!standalone) window.canInstall={ios:isIOS,seen:()=>{popShown=true; snooze(SNOOZE_DAYS)}};
   let deferred=null, popShown=false;
   /* the install popup waits for the second visit, and even then appears only after a while on the page */
   const POP_DELAY=20000;
