@@ -1357,7 +1357,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 /* הפס שמתחת לסרגל: שורה אחת במקום שטח ריק */
 .tday{background:var(--palm-soft);color:var(--ink);padding-top:0;margin-bottom:24px}
 .tday::before,.tday-wave{display:none}
-.tday-in{padding-block:12px;align-items:center}
+.tday-in{padding-block:12px;align-items:center;justify-items:start}
 .tday-next{font-size:1.05rem;color:var(--ink)}
 .tday-next b{color:var(--palm)}
 .tday-quote{border:0;padding:0}
@@ -1376,7 +1376,7 @@ body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-ins
 .daily .mw-ev.t-event{--c:var(--event)}
 .slide img{object-fit:cover;object-position:50% 38%}
 @media (max-width:640px){
-  .tday-in{padding-block:10px}
+  .tday-in{padding-block:10px;justify-content:start}
   .daily{gap:12px;margin-bottom:20px}
   .tday{margin-bottom:14px}
   .daily .tt-fold>summary{padding:12px 16px}
