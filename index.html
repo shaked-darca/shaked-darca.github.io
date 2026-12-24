@@ -665,6 +665,22 @@ table.bk th.p small{display:block;color:var(--muted);font-weight:400;font-varian
 .mz-t[aria-current] small{color:var(--ink)}
 .mz .tt-fb{padding:0}
 .mz .me-go{justify-self:start}
+.me-cu{margin-bottom:14px}
+.jb{display:grid;gap:0}
+.jb-tot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 12px}
+.jb-tot b{font-size:2.1rem;line-height:1.1;color:var(--palm)}
+.jb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.jb-row>b{font-size:1.25rem}.jb-row small{color:var(--muted);font-size:.88rem}
+.jb-row>span{display:grid;line-height:1.35}
+.jb-num{direction:ltr;unicode-bidi:isolate}
+.jb-step{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--muted)}
+.jb-step button{width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
+.jb-step output{min-width:2ch;text-align:center;color:var(--ink);font-weight:700}
+.jb-list{list-style:none;margin:0;padding:0;font-size:.92rem}
+.jb-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.jb-list li:first-child{border-top:0}
+.jb-note{margin:12px 0 0;color:var(--muted);font-size:.88rem}
+.jb-frame{display:block;width:100%;height:min(760px,85vh);border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .mz-kids{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mz-kid{display:flex;align-items:center;gap:4px 14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
 .mz-kid>span{display:grid;flex:1;min-width:0;line-height:1.35}
@@ -2102,7 +2118,9 @@ const ME_TOPICS=[
   ["bus","הסעה",ME_IC('<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 17v2.5M16 17v2.5M8 14h.01M16 14h.01"/>')],
   ["nt","התראות",NT_BELL],
   ["mv","העברה למכשיר אחר",ME_IC('<rect x="3" y="4" width="12" height="10" rx="1.5"/><rect x="16" y="9" width="5.5" height="11" rx="1.2"/><path d="M6 18h6"/>')]];
-const meTopics=()=>ME_TOPICS.filter(t=>t[0]!=="bus"||SHOW_BUS);
+/* אחוז משרה: רק למי שנכנס/ה כמורה עם חשבון ההתיישבותי */
+const JB_TOPIC=["job","אחוז משרה",ME_IC('<circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M18.5 5.5l-13 13"/>')];
+const meTopics=()=>{const l=ME_TOPICS.filter(t=>t[0]!=="bus"||SHOW_BUS); return CU.me?[l[0],JB_TOPIC,...l.slice(1)]:l};
 const meDay=d=>`יום ${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}`;
 /* קודם תלמיד או מורה, ולפי זה כל השאר. מי שהגדיר לפני שהייתה שאלה כזו: מסיקים ממה ששמור */
 function meRole(){
@@ -2323,16 +2341,18 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{ if(e.target.id!=="kidName") return; const ks=meKids(), i=+e.target.dataset.kid; ks[i]=Object.assign({},ks[i],{n:e.target.value.trim()}); store.set("meKids",ks) });
 function meView(){
-  const g=store.get("myGrade",null), saved=nPrefs(), on=!!(saved&&saved.push), up=on?ntUpcoming(saved,5):[], cur=S.meT||"who", role=meRole();
+  const g=store.get("myGrade",null), saved=nPrefs(), on=!!(saved&&saved.push), up=on?ntUpcoming(saved,5):[], cur=S.meT==="job"&&!CU.me?"who":S.meT||"who", role=meRole();
+  if(role==="t"||CU.me) cuStart();
   const gl=evGrades(), nx=meExams()[0], bb=SHOW_BUS?busBack():null;
   const sum={who:meTtSum(), nt:on?"פעילות":"כבויות", ex:!gl.length?"קודם בוחרים שכבה":nx?"הקרוב: "+inDays(nx.date):"אין מבחנים קרובים",
-    bus:store.get("busNo",false)?"לא מוצגת":bb?bb.when+" "+bb.times.join(" או "):"אין בימים הקרובים", mv:"בלי לבחור הכול מחדש"};
+    bus:store.get("busNo",false)?"לא מוצגת":bb?bb.when+" "+bb.times.join(" או "):"אין בימים הקרובים", mv:"בלי לבחור הכול מחדש", job:CU.me?jbSum():""};
   const body={
     who:meSet,
-    ex:meExBody, bus:meBusBody, mv:mvBody,
+    ex:meExBody, bus:meBusBody, mv:mvBody, job:jbBody,
     nt:()=>`${on?`<div class="nt-sec"><h4>התזכורות הקרובות</h4>${up.length?`<ul class="me-up">${up.map(x=>`<li><span class="me-up-t">${meDay(x.at)}, ${x.at.getHours()}:00</span><span class="me-up-e">${esc(x.e.title)}</span><small>${ntDays(x.d)}</small></li>`).join("")}</ul>`:`<p class="nt-hint">אין כרגע אירועים קרובים בנושאים ובשכבות שבחרת.</p>`}</div>`:""}<div id="ntHost"></div>`};
-  const [k,name]=ME_TOPICS.find(t=>t[0]===cur);
+  const [k,name]=meTopics().find(t=>t[0]===cur);
   return `<div class="masthead"><h2>האזור האישי</h2><p>${PUSH_TT?"ההגדרות נשמרות במכשיר הזה, בלי כניסה ובלי סיסמה. רק בחירת ההתראות נשמרת גם אצל בית הספר.":"ההגדרות נשמרות במכשיר הזה בלבד, בלי כניסה ובלי סיסמה."}</p></div>
+  ${CU.first?cuGate():role==="t"||CU.me?`<div class="me-cu">${cuLine()}</div>`:""}
   <div class="me mz">
     <nav class="mz-index" aria-label="נושאים באזור האישי">${meTopics().map(([x,l,ic])=>`<button type="button" class="mz-t" data-me-topic="${x}" ${x===cur?'aria-current="true"':""}>${ic}<span><b>${l}</b><small ${x==="who"?'id="meTtSum"':""}>${sum[x]}</small></span></button>`).join("")}${window.canInstall?`<button type="button" class="mz-t" data-me-install>${ME_IC('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>')}<span><b>התקנה בטלפון</b><small>האתר במסך הבית</small></span></button>`:""}</nav>
     <section class="me-card" aria-labelledby="mzH"><h3 id="mzH">${role==="p"&&k==="ex"?"המבחנים של הילדים":name}</h3>${body[k]()}</section>
@@ -2342,7 +2362,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-me-topic],[data-me-view],[data-me-grade],[data-me-cls],[data-me-name],[data-me-nameedit],[data-me-namedel],[data-me-reset],[data-me-bus],[data-me-kid],[data-me-kidg],[data-me-kidc],[data-me-kidedit],[data-me-kiddel],[data-me-kidadd],[data-me-kidok]"); if(!b) return;
   const d=b.dataset, y=window.scrollY, at=[...b.attributes].find(a=>a.name.startsWith("data-me-")), on=tab();
   if(on==="tt") S.ttOpen=true; if(!("meReset" in d)) S.meReset=false;
-  if(d.meTopic){S.meT=ME_TOPICS.some(t=>t[0]===d.meTopic)?d.meTopic:"who"; if(S.meT!=="mv") S.mvIn=null}
+  if(d.meTopic){S.meT=meTopics().some(t=>t[0]===d.meTopic)?d.meTopic:"who"; if(S.meT!=="mv") S.mvIn=null}
   else if(d.meBus) store.set("busNo",d.meBus==="0");
   else if("meKid" in d){const ks=meKids(); kidSave(ks,+d.meKid); S.grpOpen=undefined; S.ttNew=null}
   else if(d.meKidg){const ks=meKids(), i=+d.kid, k=ks[i]=Object.assign({},ks[i]), c=ttCls(k.cls); k.g=d.meKidg; if(c&&!meTtGrades(k.g).includes(c.grade)) k.cls=null; S.kidE=i; kidSave(ks)}
@@ -2384,6 +2404,105 @@ function meSetView(v){
   } else if(v==="p") kidSave(meKids());
   else {const c=was==="h"?ttCls(cls):null, g=c&&GL[c.grade]?c.grade:null; store.set("ttClass",g?cls:null); store.set("myGrade",g); setGrades(g?[g]:[])}
 }
+/* ---------- אחוז משרה ----------
+   סך השעות השבועיות לכל מספר שעות הוראה פרונטליות. האחוז = סך השעות חלקי הבסיס (המספר האחרון בשורה).
+   אופק חדש, חטיבת ביניים: טבלת הסתדרות המורים, מ-7 שעות ומעלה.
+   עוז לתמורה: נספחים א׳ ו-ג׳ להסכם מ-23.9.2024 (בסיס 38 שעות, מתשפ"ה), משעה אחת ומעלה.
+   הסדר בכל רשימה: עד גיל 50, גיל 50 עד 55, מעל 55 */
+const JB_O={from:7,t:[[12,13,14,15,17,18,20,22,24,25,26,28,29,30,33,34,36],[12,13,14,16,17,19,21,23,24,25,27,28,31,32,34],[11,12,13,15,16,18,19,22,23,24,26,29,30,32]]};
+const JB_Z={from:1,mom:[19,18,16],t:[[1.5,3,4.5,6,7.5,9,10.5,12.75,13.75,15,16.5,18,19.5,21,23,24.5,25.5,27,29.5,30.5,32,33.5,35,36.5,38],
+  [1.5,3,5,6.5,8,9,11,12.5,14,16,17,18.5,20.5,22.5,23.5,25,26.5,28,29.5,31,33,34.5,36],[2,3.5,5,6.5,8,10,11.5,13,14.5,16,17.5,19,21,22.5,24,26.5,27.5,29,31,32.5,34]]};
+const JB_AGES=["עד 50","50 עד 55","מעל 55"];
+const JB_CALC="https://educalc.unq.co.il/#/Calculators";
+/* f שעות פרונטליות -> {p: אחוז, h: שעות בשבוע, est: מתחת לטבלה, זו הערכה} */
+function jbPct(T,f,age){
+  const t=T.t[age], base=t[t.length-1], full=T.from+t.length-1;
+  if(f<=0) return {p:0,h:0};
+  if(f<T.from) return {p:f/full*100,h:null,est:true};
+  const h=f<=full?t[f-T.from]:base+f-full; /* מעל משרה מלאה מתווספות שעות פרונטליות בלבד */
+  return {p:h/base*100,h};
+}
+const jbGet=()=>Object.assign({age:0,mom:false,pray:false,o:0,z:0,name:""},store.get("job",null)||{});
+const jbSet=x=>store.set("job",Object.assign(jbGet(),x));
+const jbWords=s=>ttNorm(s).split(/[\s-]+/).filter(Boolean);
+/* השם בחשבון הוא "פרטי משפחה" ובשחף "משפחה פרטי" */
+function jbFind(){
+  const mine=jbWords(CU.me.name), all=ttTeachers(), key=a=>[...a].sort().join(" "), pick=jbGet().name;
+  const exact=all.filter(t=>key(jbWords(t))===key(mine));
+  if(exact.length===1) return {name:exact[0]};
+  if(all.includes(pick)) return {name:pick,picked:true};
+  const near=all.filter(t=>jbWords(t).some(w=>w.length>1&&mine.includes(w)));
+  return {list:near.length?near:all};
+}
+/* כל משבצת נספרת פעם אחת, גם כשהשיעור רשום לכמה כיתות. משבצת שמשותפת לחטיבה ולתיכון הולכת לצד שבו רוב הכיתות */
+function jbCount(name,pray){
+  ttTeacher("m:"+name); const r={o:0,z:0,pray:0,mix:0,list:{}};
+  for(const [,,items] of TT.regular["m:"+name]||[]){
+    const real=items.filter(x=>ttNorm(x.s)!=="תפילה"), use=real.length?real:items;
+    if(!real.length){r.pray++; if(!pray) continue}
+    const cls=[...new Set(use.flatMap(x=>x.t.split(", ")))], low=cls.filter(c=>/^[זחט]-/.test(c)).length, k=low>cls.length-low?"o":"z";
+    if(low&&low<cls.length) r.mix++;
+    r[k]++;
+    const l=[...new Set(use.map(x=>x.s))].join(" / ")+" · "+(cls.length>3?[...new Set(cls.map(c=>c.split("-")[0]+"׳"))].join(", "):cls.join(", "));
+    r.list[l]=(r.list[l]||0)+1;
+  }
+  return r;
+}
+function jbCalc(){
+  const f=jbFind(); if(!f.name) return {...f};
+  const s=jbGet(), c=jbCount(f.name,s.pray), fo=Math.max(0,c.o+s.o), fz=Math.max(0,c.z+s.z);
+  let O=jbPct(JB_O,fo,s.age), Z=jbPct(JB_Z,fz,s.age), mom="";
+  if(s.mom){
+    if(fo&&fz) mom="התוספת למורה אם לא חושבה, כי היא תלויה באופן ההעסקה בשתי החטיבות. כדאי לבדוק אותה עם המזכירות.";
+    else if(fz){ if(fz>=JB_Z.mom[s.age]){Z={...Z,p:Math.min(Z.p,100)+7+Math.max(0,Z.p-100)}; mom="כולל תוספת 7% למורה אם."} else mom=`התוספת למורה אם ניתנת מ-${JB_Z.mom[s.age]} שעות הוראה.`}
+    else if(fo){ const u=jbPct(JB_O,fo+1,s.age); if(O.p<100&&u.p>=79){O={...O,p:u.p}; mom="כולל הפחתת השעות למורה אם."} else if(O.p<100) mom="ההפחתה למורה אם ניתנת מ-79% משרה."}
+  }
+  return {...f,s,c,fo,fz,O,Z,mom,sum:O.p+Z.p,est:O.est};
+}
+const jbN=p=>`<span class="jb-num">${+p.toFixed(2)}%</span>`;
+function jbSum(){if(!TT) return "טוען…"; const r=jbCalc(); return r.name?`${r.est?"בערך ":""}${jbN(r.sum)}`:"בחירת שם"}
+function jbInner(){
+  const r=jbCalc();
+  if(!r.name) return `<p class="nt-hint">השם בחשבון, ${esc(CU.me.name)}, לא נמצא בדיוק כך במערכת השעות. בוחרים פעם אחת.</p><div class="nt-chips">${r.list.map(t=>`<button type="button" class="chip" data-jb="name" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  const {s,c}=r, n=x=>x===1?"שעת הוראה אחת":x+" שעות הוראה";
+  const row=(k,l,sub,f,R)=>`<div class="jb-row"><span><strong>${l}</strong><small>${sub} · ${n(f)}${R.h?` · ${R.h} שעות בשבוע`:""}</small></span><b>${R.est?"<small>בערך</small> ":""}${jbN(R.p)}</b>
+    <div class="jb-step"><span id="jb-${k}">שעות להוסיף או להוריד</span><button type="button" data-jb="${k}" data-v="-1" aria-label="${l}: פחות שעה">−</button><output aria-labelledby="jb-${k}"><span class="jb-num">${s[k]>0?"+":""}${s[k]}</span></output><button type="button" data-jb="${k}" data-v="1" aria-label="${l}: עוד שעה">+</button></div></div>`;
+  const seg=(k,l,o,v)=>`<div class="ms-row"><h4 id="jbg-${k}">${l}</h4><div class="ms-seg" role="group" aria-labelledby="jbg-${k}">${o.map((x,i)=>`<button type="button" data-jb="${k}" data-v="${i}" aria-pressed="${+v===i}">${x}</button>`).join("")}</div></div>`;
+  return `<div class="jb-tot" role="status"><span>סך הכול · ${esc(r.name)}${r.picked?` <button type="button" class="linkish" data-jb="name" data-v="">החלפת שם</button>`:""}</span><b>${jbN(r.sum)}</b></div>
+    ${row("o","אופק חדש","חטיבת ביניים, ז׳ עד ט׳",r.fo,r.O)}${row("z","עוז לתמורה","תיכון, י׳ עד י״ב",r.fz,r.Z)}
+    <div class="ms">${seg("age","גיל",JB_AGES,s.age)}${seg("mom","אם לילד עד גיל 14",["לא","כן"],s.mom)}${c.pray?seg("pray",`תפילה (${c.pray} בשבוע)`,["לא נספרת","נספרת"],s.pray):""}</div>
+    ${r.mom?`<p class="jb-note">${r.mom}</p>`:""}${r.est?`<p class="jb-note">באופק חדש הטבלה מתחילה מ-7 שעות הוראה. מתחת לזה האחוז הוא הערכה, לפי חלק השעות ממשרה מלאה.</p>`:""}
+    ${c.mix?`<p class="jb-note">${c.mix===1?"שעה אחת משותפת":c.mix+" שעות משותפות"} לכיתות חטיבה ותיכון, ונספרו פעם אחת, בצד שבו רוב הכיתות.</p>`:""}
+    <p class="jb-note">חישוב משוער לפי השיעורים הקבועים בשחף. שעות תפקיד, הכנה לבגרות ושעות שלא מופיעות בשחף מוסיפים בכפתורים. מחנך בתיכון מקבל 3 שעות תפקיד. הנתון הקובע הוא של המזכירות.</p>`;
+}
+function jbList(){
+  const r=jbCalc(); if(!r.name) return "";
+  return `<details class="ms-more"><summary><b>השיעורים שנספרו</b><small>${r.c.o+r.c.z} שעות</small></summary><ul class="jb-list">${Object.entries(r.c.list).map(([l,k])=>`<li><span>${esc(l)}</span><b>${k}</b></li>`).join("")}</ul></details>`;
+}
+function jbHint(){
+  const r=jbCalc(); if(!r.name) return "";
+  return "בשדה אחוז משרה מזינים "+[r.fo?`${jbN(r.O.p)} בלשונית אופק חדש`:"",r.fz?`${jbN(r.Z.p)} בלשונית עוז לתמורה`:""].filter(Boolean).join(", ו-")+".";
+}
+function jbBody(){
+  if(!TT) return `<p class="nt-hint" role="status">${TTerr?"מערכת השעות לא נטענה. בדקו את החיבור לאינטרנט ורעננו.":"טוען…"}</p>`;
+  return `<div class="jb" id="jbBox">${jbInner()}</div><div id="jbList">${jbList()}</div>
+    <details class="ms-more" id="jbCalc"><summary><b>מחשבון שכר</b><small>משרד החינוך</small></summary><p class="nt-hint" id="jbHint">${jbHint()}</p>
+      <iframe class="jb-frame" title="מחשבון שכר לעובדי הוראה" data-src="${JB_CALC}" referrerpolicy="no-referrer"></iframe>
+      <p class="jb-note"><a href="${JB_CALC}" target="_blank" rel="noopener">פתיחת המחשבון בחלון נפרד</a></p></details>`;
+}
+/* המחשבון נטען רק כשפותחים אותו */
+document.addEventListener("toggle",e=>{if(e.target.id!=="jbCalc"||!e.target.open) return; const f=e.target.querySelector("iframe"); if(!f.src) f.src=f.dataset.src},true);
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-jb]"), box=document.getElementById("jbBox"); if(!b||!box||!CU.me) return;
+  const k=b.dataset.jb, v=b.dataset.v, s=jbGet();
+  jbSet(k==="name"?{name:v}:k==="age"?{age:+v}:k==="o"||k==="z"?{[k]:Math.max(-40,Math.min(40,s[k]+ +v))}:{[k]:v==="1"});
+  /* מחליפים רק את החישוב, כדי שמה שהוקלד במחשבון השכר לא יימחק */
+  const op=document.querySelector("#jbList details"), was=op&&op.open;
+  box.innerHTML=jbInner(); document.getElementById("jbList").innerHTML=jbList(); document.getElementById("jbHint").innerHTML=jbHint();
+  const l=document.querySelector("#jbList details"); if(l) l.open=!!was;
+  const t=document.querySelector('.mz-t[data-me-topic="job"] small'); if(t) t.innerHTML=jbSum();
+  const f=box.querySelector(`[data-jb="${k}"][data-v="${CSS.escape(v)}"]`); if(f) f.focus({preventScroll:true});
+});
 document.addEventListener("click",e=>{if(e.target.closest("[data-me-grp]")) S.grpOpen=!e.target.closest("details").open});
 function mountNotify(host){
   if(!host) return;
@@ -2732,9 +2851,9 @@ function cpSave(list){
 }
 /* CU: המורה המחובר/ת. me={name} אחרי שהשרת זיהה, first=חיבור ראשון שמחכה לשם וסיסמה */
 const CU={me:store.get("cpMe",null),mine:store.get("cpMyList",[]),first:null,ready:false,busy:false,err:"",pwWay:false};
-const cpOn=()=>tab()==="computers"||tab()==="staff";
+const cpOn=()=>["computers","staff","me"].includes(tab());
 function cuKeep(j){if(j&&j.me){CU.me=j.me;CU.mine=j.mine||[];CU.first=null;store.set("cpMe",CU.me);store.set("cpMyList",CU.mine);store.set("cpWho",j.me.name)}}
-function cuClear(){CU.me=null;CU.mine=[];CU.first=null;store.set("cpMe",null);store.set("cpMyList",[])}
+function cuClear(){CU.me=null;CU.mine=[];CU.first=null;store.set("cpMe",null);store.set("cpMyList",[]);store.set("job",null)}
 async function cuToken(){const a=await loadAuth();return a.currentUser?a.currentUser.getIdToken():""}
 function cuStart(){
   if(CU.ready) return; CU.ready=true;
@@ -2757,6 +2876,7 @@ async function cuLogin(){
     const u=(await a.signInWithPopup(g)).user;
     if(!/@hityash\.org\.il$/i.test(u.email||"")){await a.signOut();CU.err="צריך לבחור את חשבון ההתיישבותי, ולא חשבון פרטי.";return render()}
     CU.busy=true; render(); await cuMe();
+    if(CU.me&&tab()==="me") S.meT="job";
   }catch(e){
     const c=String(e&&e.code||"");
     CU.err=/popup-closed|cancelled-popup/.test(c)?"":/popup-blocked/.test(c)?"הדפדפן חסם את החלון של Google. צריך לאשר חלונות קופצים לאתר ולנסות שוב.":"הכניסה לא הצליחה. אפשר לנסות שוב.";
@@ -2790,7 +2910,7 @@ document.addEventListener("input",ev=>{if(CU.first){if(ev.target.id==="cuName")C
 document.addEventListener("submit",async ev=>{
   if(ev.target.id!=="cuForm") return; ev.preventDefault(); ev.stopImmediatePropagation(); if(CU.busy) return;
   const f=CU.first; CU.busy=true; CU.err=""; render();
-  try{const j=await cpPost({action:"register",name:String(f.name||"").trim(),pw:String(f.pw||"").trim()}); if(!j.ok) CU.err=j.badPw?"סיסמת הצוות שגויה.":(j.error||"החיבור לא הצליח")}
+  try{const j=await cpPost({action:"register",name:String(f.name||"").trim(),pw:String(f.pw||"").trim()}); if(!j.ok) CU.err=j.badPw?"סיסמת הצוות שגויה.":(j.error||"החיבור לא הצליח"); else if(tab()==="me") S.meT="job"}
   catch(e){CU.err="אין חיבור. אפשר לנסות שוב."}
   CU.busy=false; render();
 },true);
@@ -3134,7 +3254,8 @@ function ttFresh(){
   const h=document.getElementById("ttHome"); if(h&&!(S.paEdit&&h.contains(document.activeElement))) h.innerHTML=paHome(); const sd=document.getElementById("paSide"); if(sd) sd.innerHTML=paSide();
   paLabel(); fsDraw();
   const u=document.getElementById("meTtSum"); if(u) u.innerHTML=meTtSum();
-  if(tab()==="me"&&["who","mv"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
+  const jt=document.querySelector('.mz-t[data-me-topic="job"] small'); if(jt) jt.innerHTML=jbSum();
+  if(tab()==="me"&&["who","mv","job"].includes(S.meT||"who")&&!(document.activeElement&&document.activeElement.id==="kidName")) render();
   const n=document.getElementById("ntHost"); if(n&&PUSH_TT) mountNotify(n);
 }
 const ttNorm=s=>String(s||"").replace(/["'״׳`]/g,"").replace(/\s+/g," ").trim();
