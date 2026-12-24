@@ -1478,6 +1478,9 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
 .slide figcaption{font-weight:600}
 .slide figcaption small{color:#d5dde2}
 /* שאר העמודים */
+.install-pop{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--lift)}
+.install-pop button{color:var(--ink);border-color:var(--line)}
+.install-pop button.go{background:var(--palm);color:var(--surface);border-color:var(--palm)}
 .lcard::before{display:none}
 .lcard{box-shadow:none}
 .ct-office::before{display:none}
@@ -3160,7 +3163,7 @@ function ttSheet(id,me){
   const c=ttCls(id), W=2339, A4=1654, M=70, HW=170, at={};
   for(const [d,h,items] of TT.regular[id]||[]){const v=ttCell(items,me,id,d,h).filter(x=>x.s&&!x.k); if(v.length) at[d+"_"+h]=v}
   const days=[0,1,2,3,4,5].filter(d=>Object.keys(at).some(k=>k.startsWith(d+"_"))), hs=ttHours().filter(h=>days.some(d=>at[d+"_"+h]));
-  const cv=document.createElement("canvas"), g=cv.getContext("2d"), CW=(W-2*M-HW)/days.length, F='"Assistant",system-ui,sans-serif';
+  const cv=document.createElement("canvas"), g=cv.getContext("2d"), CW=(W-2*M-HW)/days.length, F='"Noto Sans Hebrew",system-ui,sans-serif';
   const font=(px,w)=>{g.font=`${w} ${Math.round(px)}px ${F}`};
   const wrap=(t,w)=>{const out=[]; let l=""; for(const x of String(t).split(/\s+/)){const n=l?l+" "+x:x; if(l&&g.measureText(n).width>w){out.push(l);l=x} else l=n} if(l) out.push(l); return out};
   const lay=k=>{ /* שורות הטקסט בכל תא, בגודל k */
