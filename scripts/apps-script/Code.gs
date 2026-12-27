@@ -104,6 +104,9 @@ function doGet(e) {
       try { body = buildComputers_(); }
       catch (err) { body = JSON.stringify({ ok: false, error: String(err && err.message || err) }); }
     }
+  } else if (what === "timetable") {
+    try { body = ttServe_(e.parameter); }
+    catch (err) { body = JSON.stringify({ ok: false, error: String(err && err.message || err) }); }
   } else {
     body = readCache_();
     if (!body) {
@@ -761,7 +764,7 @@ function timetableAlerts(noSend) {
     const stamp = (unesc_(first).match(/מעודכן ל:\s*([\d.]+),\s*שעה:\s*([\d:]+)/) || []).slice(1).join(" ");
     if (!stamp) throw new Error("עמוד השינויים של שחף השתנה");
     const key = stamp + "|" + todayS;
-    if (!quiet && props.getProperty("TT_STAMP") === key) return "אין ייצוא חדש";
+    if (!quiet && props.getProperty("TT_STAMP") === key) return ttFullTry_(key) || "אין ייצוא חדש";
     const classes = ttClasses_(first);
     if (classes.length < 10) throw new Error("רשימת הכיתות לא נמצאה בשחף");
 
@@ -785,6 +788,7 @@ function timetableAlerts(noSend) {
     const sent = quiet || !list.length ? 0 : ttSend_(list, todayS);
     const out = classes.length + " כיתות, " + list.length + " שינויים חדשים, " + sent + " התראות" + (failed ? ", " + failed + " כיתות לא נקראו" : "");
     Logger.log(out);
+    Logger.log("המערכת לאתר: " + (ttFullTry_(key) || "כבר מעודכנת"));       // אחרי ההתראות
     return out;
   } finally { lock.releaseLock(); }
 }
@@ -949,4 +953,154 @@ function readCache_() {
   const got = c.getAll(keys);
   if (keys.some(k => got[k] == null)) return null;
   return keys.map(k => got[k]).join("");
+}
+
+/* ---------- המערכת לאתר ----------
+   GitHub מריץ את scripts/sync_shahaf.py רק כמה פעמים ביום, ולכן הסקריפט בונה את אותם נתונים בעצמו מיד אחרי ייצוא חדש משחף,
+   והאתר לוקח אותם מ-?what=timetable כשהם חדשים מהקובץ שלו. התוצאה זהה ל-data/timetable.json: שינוי כאן צריך גם שם.
+   הנתונים (הפתוחים בשחף) נשמרים דחוסים בלשונית "מערכת לאתר", בחלקים, כי תא מוגבל ל-50,000 תווים. */
+const TW_TAB = "מערכת לאתר", TW_CACHE = "tw:";
+
+/** אם שחף לא עונה, האתר ממשיך עם מה שיש ומנסים שוב בעוד 10 דקות */
+function ttFullTry_(key) {
+  try { return ttFull_(key); }
+  catch (err) { Logger.log("המערכת לאתר לא נבנתה: " + err); return "לא נבנתה, ננסה שוב"; }
+}
+
+function ttFull_(key) {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty("TW_KEY") === key) return "";
+  const d = twBuild_(key.split("|")[0], key.split("|")[1]);
+  const z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(d), "application/json")).getBytes());
+  const parts = []; for (let i = 0; i < z.length; i += 45000) parts.push([z.slice(i, i + 45000)]);
+  const ss = pushSheet_().getParent(), sh = ss.getSheetByName(TW_TAB) || ss.insertSheet(TW_TAB, ss.getSheets().length);
+  sh.clearContents();
+  sh.getRange(1, 1, parts.length + 1, 1).setValues([[key]].concat(parts));
+  SpreadsheetApp.flush();
+  props.setProperty("TW_KEY", key);
+  return d.classes.length + " כיתות נשמרו (" + Math.round(z.length / 1024) + "KB)";
+}
+
+/** have, day = מה שכבר יש לאתר. אם אין חדש מחזירים תשובה קצרה */
+function ttServe_(q) {
+  const key = PropertiesService.getScriptProperties().getProperty("TW_KEY");
+  if (!key) return JSON.stringify({ ok: false });
+  const [stamp, day] = key.split("|");
+  if (q.have === stamp && String(q.day || "") >= day) return JSON.stringify({ ok: true, same: true });
+  const c = CacheService.getScriptCache(), k = TW_CACHE + key;
+  let z = c.get(k);
+  if (!z) {
+    const rows = pushSheet_().getParent().getSheetByName(TW_TAB).getDataRange().getValues().map(r => String(r[0]));
+    if (rows[0] !== key) return JSON.stringify({ ok: false });      // נשמר ממש עכשיו
+    z = rows.slice(1).join("");
+    if (z.length < 95000) c.put(k, z, 21600);
+  }
+  return Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(z), "application/x-gzip")).getDataAsString("UTF-8");
+}
+
+function twBuild_(stamp, todayS) {
+  const page = list => {                       // כמה עמודים יחד, עם ניסיון חוזר אחד
+    let out = [];
+    for (let i = 0; i < list.length; i += 10) {
+      const reqs = list.slice(i, i + 10).map(u => ({ url: SHAHAF + "?" + u, muteHttpExceptions: true }));
+      let got = UrlFetchApp.fetchAll(reqs);
+      if (got.some(r => r.getResponseCode() !== 200)) { Utilities.sleep(3000); got = UrlFetchApp.fetchAll(reqs); }
+      got.forEach((r, j) => { if (r.getResponseCode() !== 200) throw new Error("שחף לא ענה: " + list[i + j]); });
+      out = out.concat(got.map(r => r.getContentText()));
+    }
+    return out;
+  };
+  const classes = twClasses_(page(["cls=1&tab=timetable"])[0]);
+  if (classes.length < 10) throw new Error("רשימת הכיתות לא נמצאה בשחף");
+  const out = { source: SHAHAF, shahafUpdated: stamp, classes: classes, hours: {}, regular: {}, weeks: {}, exams: {} }, hours = {};
+  const tabs = ["tab=timetable", "tab=changestable", "tab=changestable&week=1", "tab=exams"], urls = [];
+  classes.forEach(c => tabs.forEach(t => urls.push("cls=" + c.id + "&" + t)));
+  const pages = page(urls);
+  classes.forEach((c, i) => {
+    const p = pages.slice(i * 4, i * 4 + 4), reg = twTable_(p[0]), ws = [twTable_(p[1]), twTable_(p[2])];
+    if (!reg) throw new Error("אין מערכת ל-" + c.name);
+    [reg].concat(ws).forEach(t => { if (t) Object.assign(hours, t.hours); });
+    out.regular[c.id] = reg.cells;
+    out.weeks[c.id] = ws.filter(Boolean).map(w => ({ days: twDates_(w.days, todayS), cells: w.cells }));
+    out.exams[c.id] = twExams_(p[3]);
+  });
+  Object.keys(hours).map(Number).sort((a, b) => a - b).forEach(h => { out.hours[h] = hours[h]; });
+  out.syncedAt = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  return out;
+}
+
+const twAll_ = (re, s) => { const out = []; let m; re.lastIndex = 0; while ((m = re.exec(s))) out.push(m); return out; };
+const twSp_ = s => s.replace(/\s+/g, " ").trim();
+function twClean_(s) {
+  return unesc_(String(s).replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "")).replace(/\u00a0/g, " ").split("\n").map(twSp_).join("\n").trim();
+}
+function twClasses_(page) {
+  const sel = page.match(/<select[^>]*>([\s\S]*?)<\/select>/), out = [];
+  twAll_(/<option[^>]*value="(\d+)"[^>]*>([^<]*)/g, sel ? sel[1] : page).forEach(o => {
+    const m = twSp_(unesc_(o[2])).match(/^([א-ת]+)-(\d+)\s*(.*)/);
+    if (m) out.push({ id: Number(o[1]), grade: m[1], num: Number(m[2]), name: m[1] + "-" + Number(m[2]), teacher: m[3].trim() });
+  });
+  return out;
+}
+function twLesson_(div) {                      // <b>מקצוע</b>&nbsp;&nbsp;(חדר)<br/>מורה
+  const m = div.match(/^\s*<b>([\s\S]*?)<\/b>([\s\S]*?)<br\s*\/?>([\s\S]*)/);
+  if (!m) return { s: twClean_(div) };
+  let room = twClean_(m[2]);
+  if (/^\([\s\S]*\)$/.test(room)) room = room.slice(1, -1).trim();
+  const o = { s: twClean_(m[1]) }, t = twClean_(m[3]);
+  if (room) o.r = room;
+  if (t) o.t = t;
+  return o;
+}
+function twChange_(kind, div) {
+  const txt = twClean_(div), cut = (s, x) => { const i = s.indexOf(x); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + x.length)]; };
+  if (kind === "Fill") { const p = cut(txt, "<-"); return { k: "fill", t: p[0].trim(), x: p[1].trim() }; }
+  const h = cut(txt, "\n"), head = h[0], tail = h[1].trim();
+  if (kind === "Free") {
+    const i = head.lastIndexOf(", ");
+    return { k: "free", s: (i < 0 ? "" : head.slice(0, i)).trim() || head, t: (i < 0 ? head : head.slice(i + 2)).trim(), x: tail };
+  }
+  const o = { k: kind === "Exam" ? "exam" : "event", x: head }, g = tail.match(/^לקבוצה של (.*)/);
+  if (g) o.t = g[1].trim(); else if (tail) o.x += " · " + tail;
+  return o;
+}
+function twTable_(page) {
+  const t = page.match(/<table class="TTTable"[\s\S]*?<\/table>/);
+  if (!t) return null;
+  const rows = twAll_(/<tr>([\s\S]*?)<\/tr>/g, t[0]).map(m => m[1]), hours = {}, cells = [];
+  const days = twAll_(/<td class="CTitle" data-day="(\d)">([\s\S]*?)<\/td>/g, rows[0]).map(m => {
+    const dm = m[2].match(/(\d{1,2})\.(\d{1,2})/), hol = m[2].match(/class="Holiday">([\s\S]*?)<\/span>/);
+    return { day: Number(m[1]), dm: dm ? [Number(dm[1]), Number(dm[2])] : null, h: hol ? twClean_(hol[1]) : "" };
+  });
+  rows.slice(1).forEach(r => {
+    const h = r.match(/class="CName"><b>(\d+)<br\/>([\s\S]*?)<\/b>/);
+    if (!h) return;
+    const n = Number(h[1]), tm = h[2].match(/\d{1,2}:\d{2}/g) || [];
+    if (tm.length >= 2) hours[n] = tm.slice(0, 2);
+    twAll_(/<td class="TTCell" data-day="(\d)">([\s\S]*?)<\/td>/g, r).forEach(c => {
+      const items = twAll_(/<div class="(TTLesson|TTChange Table(\w+)Change)">([\s\S]*?)<\/div>/g, c[2]).map(x => x[1] === "TTLesson" ? twLesson_(x[3]) : twChange_(x[2], x[3]));
+      if (items.length) cells.push([Number(c[1]), n, items]);
+    });
+  });
+  return { days: days, hours: hours, cells: cells };
+}
+function twDates_(days, todayS) {              // בשחף יש רק יום וחודש. השנה לפי היום
+  const y0 = Number(todayS.slice(0, 4)), m0 = Number(todayS.slice(5, 7)), p = n => ("0" + n).slice(-2);
+  return days.map(d => ({ day: d.day, h: d.h, d: d.dm ? (y0 + (d.dm[1] < m0 - 6 ? 1 : d.dm[1] > m0 + 6 ? -1 : 0)) + "-" + p(d.dm[1]) + "-" + p(d.dm[0]) : null }));
+}
+function twExams_(page) {
+  const out = [], cn = x => (x.trim().match(/^[א-ת]+-\d+/) || [])[0];
+  twAll_(/<li class="ChangesInfo">([\s\S]*?)<\/li>/g, page).forEach(li => {
+    const m = li[1].match(/^\s*(\d{1,2})\.(\d{1,2})\.(\d{4}),\s*<b>([\s\S]*?)<\/b>([\s\S]*)/);
+    if (!m) return;
+    const rest = twClean_(m[5]), o = { d: m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2), x: twClean_(m[4]) };
+    const hh = rest.match(/משיעור (\d+) עד שיעור (\d+)/), h1 = rest.match(/שיעור (\d+)/);
+    if (hh) o.h = [Number(hh[1]), Number(hh[2])]; else if (h1) o.h = [Number(h1[1]), Number(h1[1])];
+    const g = rest.match(/בקבוצה של (.*?)(?:, חדר:|$)/), rm = rest.match(/חדר: (.*)$/), cl = rest.match(/לכיתות: (.*?)(?: בקבוצה של|, חדר:|$)/);
+    if (g) o.t = g[1].trim();
+    if (rm) o.r = rm[1].trim();
+    if (cl) o.c = cl[1].split(",").map(cn).filter(Boolean);
+    out.push(o);
+  });
+  return out;
 }

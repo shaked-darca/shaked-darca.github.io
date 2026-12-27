@@ -3326,7 +3326,20 @@ function ttLoad(){
   {const t=ttTwo(); if(meRole()==="t"&&t.name&&t.cls!=null) store.set("ttClass",t.name)} /* בשני כובעים: קודם המערכת האישית */
   fetch("data/timetable.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()})
     .then(d=>{TT=ttRooms(d);TTerr=false;ttFresh();ttSubSync()})
-    .catch(()=>{TTerr=true;ttFresh()});
+    .catch(()=>{TTerr=true;ttFresh()}).then(()=>ttLive());
+}
+/* הקובץ באתר מתעדכן רק כמה פעמים ביום. הסקריפט של בית הספר בודק את שחף כל 10 דקות, ואם יש אצלו חדש יותר לוקחים ממנו.
+   אם הוא לא עונה נשארים עם הקובץ */
+let ttLiveAt=0;
+function ttLive(){
+  if(!CAL_URL||Date.now()-ttLiveAt<120000) return; ttLiveAt=Date.now();
+  fetch(CAL_URL+"?what=timetable&have="+encodeURIComponent(TT&&TT.shahafUpdated||"")+"&day="+(TT&&TT.syncedAt||"").slice(0,10),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||d.same||!Array.isArray(d.classes)||!d.classes.length||!d.regular||!d.weeks) return;
+    if(TT&&(d.syncedAt||"")<=(TT.syncedAt||"")) return;
+    const put=()=>{ if(document.activeElement&&document.activeElement.tagName==="INPUT") return setTimeout(put,5000); /* לא מוחקים למי שמקליד */
+      TT=ttRooms(d); TTerr=false; ttFresh(); ttSubSync()};
+    put();
+  }).catch(()=>{ttLiveAt=0});
 }
 /* בשחף "מורה -> חדר: X" הוא שינוי חדר, לא היעדרות */
 function ttRooms(d){
@@ -4221,7 +4234,7 @@ function loadCal(){
   }).catch(()=>{});
 }
 loadCal();
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ loadCal(); if(tab()==="computers"||tab()==="staff"){CP.at=0;loadComp()} } });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ loadCal(); ttLive(); if(tab()==="computers"||tab()==="staff"){CP.at=0;loadComp()} } });
 
 /* ===================================================================
    תוספות שכבת העיצוב (design/pro.js): לוח היום בעמוד הבית, סרגל תחתון
