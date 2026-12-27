@@ -222,7 +222,7 @@ details.myweek.tt-fold{display:block;padding:0}
 :root{
   --bg:#f3f6f5; --surface:#ffffff; --sunk:#e8eeec; --ink:#16201e; --muted:#58686a; --line:#d6dfdc;
   --water:#1f6f96; --water-soft:#dcecf4; --palm:#36703f; --palm-soft:#e0eee1;
-  --exam:#b03a32; --exam-soft:#f8e3e0; --holiday:#9a6a12; --holiday-soft:#f6ecd6;
+  --exam:#b03a32; --exam-soft:#f8e3e0; --holiday:#7f560c; --holiday-soft:#f6ecd6;
   --f-display:"Secular One","Assistant",system-ui,sans-serif;
   --f-body:"Assistant",system-ui,"Segoe UI",Arial,sans-serif;
   --f-hand:"Amatic SC","Assistant",cursive;
@@ -1659,6 +1659,15 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
   #root>.foot{margin-top:0}
 }
 @media print{.daily{display:block}}
+/* 13. סרגל תחתון לתלמיד, חץ אחד לכל הכותרות הנפתחות */
+.dock [data-dock="links"],.dock.stu [data-dock="staff"],.dock.stu [data-dock="parents"]{display:none}
+.dock.stu [data-dock="links"]{display:grid}
+@media (max-width:640px){.dock.stu{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.guide .chev{font-size:0;flex:none;width:8px;height:8px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-inline-end:4px}
+.guide[open] .chev{transform:translateY(3px) rotate(225deg)}
+.bagrut summary::before{content:none}
+.bagrut summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-inline:10px 4px}
+.bagrut[open] summary::after{transform:translateY(3px) rotate(225deg)}
 /* 12. טלפון צר וטקסט גדול: שכבות בשורה אחת, שם בית הספר לא מכוסה, חיפוש מעל הרשימה */
 .sig-top{margin:0}
 .pa-day summary small strong{white-space:nowrap}
@@ -1709,11 +1718,11 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
   <div class="navbar"><div class="wrap">
     <nav class="tabs" aria-label="ניווט ראשי">
       <a href="#home" data-area="home">בית</a>
-      <a href="#students" data-area="students">אירועים שכבתיים</a>
+      <a href="#students" data-area="students">לוח שנה</a>
       <a href="#tt" data-area="tt">מערכת שעות</a>
       <a href="#staff" data-area="staff">צוות</a>
       <a href="#links" data-area="links">קישורים ומדריכים</a>
-      <a href="#parents" data-area="parents">להורים</a>
+      <a href="#parents" data-area="parents">הורים</a>
       <a href="#contacts" data-area="contacts">צור קשר</a>
     </nav>
     <button class="edit-link" id="editToggle" hidden>מצב עריכה</button>
@@ -1729,7 +1738,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
       <div class="foot-id"><img src="icons/logo-shaked.webp" width="234" height="216" alt=""><div class="foot-brand"><b>שקד דרכא</b><span>עמק המעיינות</span><span>״בכל דרכיך דעהו״</span></div></div>
       <img class="darca" src="icons/logo-darca.webp" width="239" height="150" alt="רשת דרכא">
     </div>
-    <nav class="foot-col foot-nav" aria-label="עמודים"><h2>עמודים</h2><a href="#tt">מערכת שעות</a><a href="#students">אירועים שכבתיים</a><a href="#guides">קישורים ומדריכים</a><a href="#parents">להורים</a></nav>
+    <nav class="foot-col foot-nav" aria-label="עמודים"><h2>עמודים</h2><a href="#tt">מערכת שעות</a><a href="#students">לוח שנה</a><a href="#guides">קישורים ומדריכים</a><a href="#parents">הורים</a></nav>
     <div class="foot-col"><h2>יצירת קשר</h2><div id="contact"></div></div>
     <div class="foot-col foot-app"><h2>אפליקציה</h2><p>לוח השנה, המערכת והעדכונים בלחיצה אחת.</p><button type="button" class="btn" id="installBtn" hidden>התקנת האפליקציה</button></div>
   </div>
@@ -1739,6 +1748,7 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
   <a href="#home" data-dock="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>בית</a>
   <a href="#tt" data-dock="tt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14.5h18"/></svg>מערכת</a>
   <a href="#students" data-dock="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>לוח שנה</a>
+  <a href="#links" data-dock="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>קישורים</a>
   <a href="#staff" data-dock="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>צוות</a>
   <a href="#parents" data-dock="parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 15.5a4.5 4.5 0 0 1 6 4.5"/></svg>הורים</a>
   <button type="button" data-dock="more" data-pro-open="more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>עוד</button>
@@ -1817,7 +1827,7 @@ const VIEWS = {
   staff:{area:"staff",label:"הזמנת מחשבים"}, computers:{area:"staff",label:"הזמנת מחשבים"},
   links:{area:"links",label:"קישורים ומדריכים"}, me:{area:"me",label:"האזור האישי"},
   guides:{area:"links",label:"קישורים ומדריכים"}, /* old #guides links open the joined page */
-  parents:{area:"parents",label:"מידע להורים"},
+  parents:{area:"parents",label:"הורים"},
   tt:{area:"tt",label:"מערכת שעות"}, subjects:{area:"tt",label:"מקצועות"},
   contacts:{area:"contacts",label:"צור קשר"}
 };
@@ -1826,8 +1836,9 @@ const SUB = {home:[], students:["students","placements"], staff:[], links:[], gu
 const SUBJECTS_ON=false;
 const tab = ()=>{let h=location.hash.slice(1).split("/")[0];if(h==="subjects"&&!SUBJECTS_ON)h="tt";return VIEWS[h]?h:"home"};
 window.addEventListener("hashchange",()=>{S.openForm=null;render()});
-/* dropdown menus under the אירועים שכבתיים / צוות tabs */
-const AREA_NAME={students:"אירועים שכבתיים",staff:"צוות"};
+/* dropdown menus under the לוח שנה / צוות tabs */
+const SITE_TITLE=document.title; /* בכל עמוד השם שלו קודם, למשל "מערכת שעות · שקד דרכא…" */
+const AREA_NAME={students:"לוח שנה",staff:"צוות"};
 const menu=document.createElement("div"); menu.className="dropmenu"; menu.id="tabMenu"; menu.setAttribute("role","menu"); menu.hidden=true;
 document.querySelector(".navbar").appendChild(menu);
 let menuFor=null;
@@ -2927,7 +2938,7 @@ function allPhotos(){
 }
 function galleryView(){
   const ph = allPhotos();
-  let h = `<div class="masthead"><h2>מה קורה בשקד</h2><p>תמונות מהשבועות האחרונים</p></div>`;
+  let h = `<div class="masthead"><h2>תמונות</h2><p>מהשבועות האחרונים</p></div>`;
   if(S.editing) h += S.cap.assets?`<form class="adder" id="photoForm"><b>הוספת תמונות</b>
     <div class="two"><div class="field"><label for="phFile">תמונות</label><input id="phFile" type="file" accept="image/*" multiple required></div>
     <div class="field"><label for="phCap">כיתוב</label><input id="phCap" placeholder="למשל: יום ספורט, שכבת ט׳"></div>
@@ -3254,7 +3265,7 @@ function homeView(){
   if(ph.length>2&&matchMedia("(min-width:1080px)").matches) ph.push(ph.shift());
   let left=``+
     (post?issueCard(post,"home"):`<div class="empty-box">עוד לא פורסם עדכון שוקדים.</div>`);
-  let right=`<div class="sec-h"><h2>עדכונים</h2>${ph.length?`<a href="#gallery">לכל התמונות</a>`:""}</div>`;
+  let right=`<div class="sec-h"><h2>תמונות</h2>${ph.length?`<a href="#gallery">הכול</a>`:""}</div>`;
   if(ph.length) right+=slideshow(ph);
   if(S.editing) right+=`<form class="adder" id="newsForm"><div class="field"><label for="nText">עדכון קצר</label><textarea id="nText" required style="min-height:70px"></textarea></div><div><button class="btn">פרסום עדכון</button></div></form>`;
   right+=news.length?`<div class="news">${news.map(n=>`<div class="news-item"><span class="meta">${fmt(n.date)}</span><span>${esc(n.text)}</span>${S.editing?`<div><button class="btn danger" data-del-news="${n.id}">מחיקה</button></div>`:""}</div>`).join("")}</div>`:(ph.length?"":`<p class="empty">אין עדכונים חדשים.</p>`);
@@ -4007,7 +4018,7 @@ function parentsView(){
       <div><small>${today?"הסעות הביתה היום":"הסעות הביתה ביום ראשון"}</small><b>${next[1]} <span>או</span> ${next[2]}</b></div>
     </div>`:"";
   const MAIL="imribacrmel10@gmail.com", TEL="0509359870";
-  return (`<div class="masthead"><h2>מידע להורים</h2><p>${SHOW_BUS?"הסעות וקפיטריה":"קפיטריה"}</p></div><div class="par">
+  return (`<div class="masthead"><h2>הורים</h2><p>${SHOW_BUS?"הסעות וקפיטריה":"קפיטריה"}</p></div><div class="par">
   <details class="guide solo" id="buses"${parOpen("buses")}><summary><span class="gi" aria-hidden="true">🚌</span><span class="gt">הסעות</span><span class="chev" aria-hidden="true">▾</span></summary><div class="gbody par-in bus-body">
     ${busPick(my)}
     ${mine}
@@ -4037,6 +4048,7 @@ function render(){
   const t=tab(), area=VIEWS[t].area;
   document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.area===area?"page":"false"));
   const note = DATA.sample?`<div class="sample-note"><b>תוכן לדוגמה.</b> השוקדים והעדכונים כאן להמחשה עד שיוזן התוכן האמיתי. האירועים בלוח השנה אמיתיים.</div>`:"";
+  document.title=(t==="home"?"":VIEWS[t].label+" · ")+SITE_TITLE;
   closeMenu();
   const sub = SUB[area].length?`<p class="crumb">${AREA_NAME[area]} · <b>${t==="students"?(S.type==="staff"?"צוות · כל האירועים":gAll()?"לוח כללי":esc(gradesLabel())):VIEWS[t].label}</b></p>`:"";
   const body = sub + {home:homeView,shokdim:shokdimView,gallery:galleryView,students:calendarView,staff:computersView,placements:placementsView,forms:formsView,computers:computersView,links:linksView,guides:linksView,parents:parentsView,contacts:contactsView,me:meView,tt:ttView,subjects:subjectsView}[t]();
@@ -4229,7 +4241,7 @@ async function uploadPhotos(){
 function buildDoc(){
   const json=JSON.stringify(DATA).replace(/</g,"\\u003c");
   return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'+
-    '<title>'+document.title+'</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+
+    '<title>'+SITE_TITLE+'</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+
     '\n'+
     '<style id="st">'+document.getElementById("st").textContent+'</style>\n'+
     '<template id="shell">'+document.getElementById("shell").innerHTML+'</template>\n<div id="root" dir="rtl" lang="he"></div>\n'+
@@ -4329,13 +4341,17 @@ const ICO={
   contacts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 };
 const MORE=[["links","קישורים ומדריכים"],["me","האזור האישי"],["shokdim","שוקדים"],["gallery","תמונות"],["contacts","צור קשר"]];
+/* תלמיד: בסרגל התחתון "קישורים" במקום "צוות" ו"הורים", והם עוברים ל"עוד" */
+const isStu=()=>meV()==="s";
+const moreList=()=>isStu()?MORE.filter(([k])=>k!=="links").concat([["parents","הורים"],["staff","צוות"]]):MORE;
+const ICO_M={parents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 15.5a4.5 4.5 0 0 1 6 4.5"/></svg>',staff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'};
 let sheet=null;
 function sheetHtml(){
   const seg=(key,opts,cur)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-pro-${key}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</span>`;
   const more=sheet.dataset.mode==="more";
   return `<div class="sheet-in">
     <div class="sheet-head"><h2>${more?"עוד":"תצוגה ונגישות"}</h2><button type="button" class="sheet-x" data-pro-close aria-label="סגירה">×</button></div>
-    <ul class="sheet-links">${MORE.map(([k,l])=>`<li><a href="#${k}" data-pro-go>${ICO[k]}<span>${l}</span></a></li>`).join("")}${SHOW_BUS?`<li><a href="#parents" data-pro-go data-bus-go>${ICO.parents}<span>הסעות</span></a></li>`:""}</ul>
+    <ul class="sheet-links">${moreList().map(([k,l])=>`<li><a href="#${k}" data-pro-go>${ICO_M[k]||ICO[k]}<span>${l}</span></a></li>`).join("")}${SHOW_BUS?`<li><a href="#parents" data-pro-go data-bus-go>${ICO.parents}<span>הסעות</span></a></li>`:""}</ul>
     <div class="sheet-set">
       ${more?`<h3>תצוגה ונגישות</h3>`:""}
       <div class="set-row"><span>מראה</span>${seg("theme",[["auto","אוטומטי"],["light","בהיר"],["dark","כהה"]],PRO.theme)}</div>
@@ -4366,7 +4382,8 @@ document.addEventListener("click",e=>{
 let proLast=null;
 function proSync(t){
   document.body.dataset.tab=t;
-  const area=VIEWS[t].area, inMore=MORE.some(([k])=>k===t);
+  const area=VIEWS[t].area, inMore=moreList().some(([k])=>k===area||k===t);
+  document.querySelector(".dock").classList.toggle("stu",isStu());
   document.querySelectorAll(".dock [data-dock]").forEach(a=>a.setAttribute("aria-current",(a.dataset.dock==="more"?inMore:(!inMore&&a.dataset.dock===area))?"page":"false"));
   if(proLast!==null&&proLast!==t) window.scrollTo(0,0);
   proLast=t;
