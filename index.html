@@ -1659,6 +1659,31 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
   #root>.foot{margin-top:0}
 }
 @media print{.daily{display:block}}
+/* 12. טלפון צר וטקסט גדול: שכבות בשורה אחת, שם בית הספר לא מכוסה, חיפוש מעל הרשימה */
+.sig-top{margin:0}
+.pa-day summary small strong{white-space:nowrap}
+.ms-more{scroll-margin-top:72px}
+.tt-grp .tt-link{display:inline;min-height:0;padding:0}
+@media (max-width:640px){
+  .sig-top .sig-head h3{display:none}
+  .sig-top .sig-head input{max-width:none;min-height:42px}
+  .dock a,.dock button{white-space:nowrap}
+}
+@media (max-width:410px){
+  .controls .row[aria-label="בחירת שכבה"]{gap:4px}
+  .controls .row[aria-label="בחירת שכבה"] .chip{flex:1 1 auto;padding:3px 4px;min-height:34px}
+  .ms .nt-chips{gap:5px}
+  .ms .nt-chips .chip{padding-inline:7px;font-size:.8rem;min-height:34px}
+  html[data-fs="1"] .navbar [data-pro-open],html[data-fs="2"] .navbar [data-pro-open]{display:none}
+  html[data-fs="2"] .top .motto{display:none}
+  html[data-fs="2"] .pa-btn{max-width:176px}
+  html[data-fs="2"] .controls .row[aria-label="בחירת שכבה"] .chip{flex:0 1 auto}
+}
+@media (max-width:350px){
+  .navbar [data-pro-open]{display:none}
+  .controls .row[aria-label="בחירת שכבה"]{gap:3px}
+  .controls .row[aria-label="בחירת שכבה"] .chip{padding:3px 2px;font-size:.74rem}
+}
 </style>
 <template id="shell">
 <a class="skip" href="#view">דילוג לתוכן</a>
@@ -1980,7 +2005,10 @@ function calendarView(){
     ${S.type==="events"?`<div class="subtags" role="group" aria-label="סוג אירוע חברתי">${[["all","הכל"]].concat(socList()).map(([k,l])=>`<button class="chip" data-soc="${k}" aria-pressed="${S.soc===k}">${l}</button>`).join("")}</div>`:""}
   </div>
 ${S.type==="staff"?`<p class="legend staff-legend"><span class="sw"></span>תצוגת מורים: כל האירועים של כל השכבות, ואירועי הצוות (ישיבות מחנכים, ימי עיון) מסומנים בסגול</p>`:(gAll()?`<p class="legend">הלוח הכללי של שק״ד דרכא. לבחינות ולאירועים של שכבה, בחרו שכבה.</p>`:"")}`;
-    h += S.mode==="list" ? listView(evs) : monthView(evs);
+  /* ברשימה (ברירת המחדל בטלפון) החיפוש למעלה. בלוח החודשי הוא מתחת ללוח */
+  const find=VIEWS[tab()].area!=="students"?"":`<section class="sig"><div class="sig-head"><h3>חיפוש בלוח</h3><input id="sigQ" type="search" placeholder="חיפוש אירוע, למשל: טיול, בגרות, חנוכה" value="${esc(S.sigQ||"")}" aria-label="חיפוש אירועים"></div><div id="sigRes"></div></section>`;
+  if(S.mode==="list") h += find.replace('class="sig"','class="sig sig-top"');
+  h += S.mode==="list" ? listView(evs) : monthView(evs);
   h += bagrutList() + armySigList();
   if(S.type==="exam") h += `<section class="focus"><h2>מבחנים קרובים${gAll()?"":" · "+esc(gradesLabel())}</h2>
     ${exams.length?`<div class="focus-list">${exams.map(e=>{const d=pd(e.date);return `<div class="exam-card ${canPlan(e)?"plannable":""}" ${canPlan(e)?`data-plan="${e.id}" role="button" tabindex="0" title="תכנון למידה למבחן"`:""}><span class="d">יום ${WD[d.getDay()]}, ${fmt(e.date)}</span><span class="t">${esc(e.title)}</span><span class="g">${e.grades.map(x=>GL[x]).join(", ")}</span></div>`}).join("")}</div>`:`<p class="empty">אין מבחנים בשבועיים הקרובים${gAll()?"":S.grades.length>1?" לשכבות האלה":" לשכבה הזו"}.</p>`}
@@ -1989,7 +2017,7 @@ ${S.type==="staff"?`<p class="legend staff-legend"><span class="sw"></span>תצ�
     h += `<section class="focus soc"><h2>${S.soc==="all"?"אירועים חברתיים קרובים":"קרובים · "+esc(SOC_L[S.soc])}${gAll()?"":" · "+esc(gradesLabel())}</h2>
     ${up.length?`<div class="focus-list">${up.map(e=>{const d=pd(e.date);return `<div class="exam-card soc-card"><span class="d">יום ${WD[d.getDay()]}, ${fmt(e.date)}${e.end?" – "+fmt(e.end):""}</span><span class="t">${esc(e.title)}</span><span class="g">${S.soc==="all"?esc(tagLabel(e))+" · ":""}${e.grades.map(x=>GL[x]).join(", ")}</span></div>`}).join("")}</div>`:`<p class="empty">אין אירועים קרובים מהסוג הזה${gAll()?"":S.grades.length>1?" לשכבות האלה":" לשכבה הזו"}.</p>`}
   </section>`; }
-  if(VIEWS[tab()].area==="students") h += `<section class="sig"><div class="sig-head"><h3>חיפוש בלוח</h3><input id="sigQ" type="search" placeholder="חיפוש אירוע, למשל: טיול, בגרות, חנוכה" value="${esc(S.sigQ||"")}" aria-label="חיפוש אירועים"></div><div id="sigRes"></div></section>`;
+  if(S.mode!=="list") h += find;
   return h;
 }
 /* yearly bagrut + matkonet list for יא / יב, under the calendar */
@@ -3553,6 +3581,8 @@ function paSide(){
   const rows=[x?row("ex","המבחן הקרוב",`${esc(x.title)} · ${inDays(x.date)}${x.who?" · "+esc(x.who):""}`):"", m?row("bus","איסוף בבוקר",`${m.when} ${m.t}`):"", b?row("bus","הסעה הביתה",`${b.when} ${b.times.join(" או ")}`):""].join("");
   return rows?`<ul class="pa-rows">${rows}</ul>`:"";
 }
+/* מי שבחר כיתה בלי קבוצות: כפתור שמוביל ישר לבחירת המגמה והקבוצות */
+const ttGrpBtn=`<button type="button" class="tt-link" data-me-open="who" data-grp>בחירת מגמה וקבוצות</button>`;
 function ttToday(){
   const id=store.get("ttClass",null); if(!id||(!TT&&TTerr)) return "";
   const wrap=(sum,body)=>`<details class="tt-fold pa-day" ${store.get("ttHomeOpen",false)?"open":""}><summary data-tt-home><span class="tt-ft"><h2>מערכת יומית</h2><small>${sum}</small></span></summary><div class="tt-fb">${body}</div></details>`;
@@ -3574,11 +3604,11 @@ function ttToday(){
   const dn=(day.n===0?"היום, ":day.n===1?"מחר, ":"")+`יום ${WD[wd]} ${day.dt.getDate()}.${day.dt.getMonth()+1}`;
   const ch=hs.filter(h=>at[h].some(x=>["fill","free","room","sub","away"].includes(x.k))).length;
   const chg=ttChanges(id,me), nk=ttNewKeys(id), nn=chg.filter(z=>z.keys.some(k=>nk.has(k))).length;
-  const bits=[dn,me.whole||me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים", all.some(x=>x.k==="exam")?"יש מבחן":"", (me.filter||me.whole)&&ch?`<strong>${ch===1?"שינוי אחד":ch+" שינויים"}</strong>`:"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
+  const bits=[dn,me.whole||me.teacher?esc(c.name):"",study.length?`${TT.hours[study[0]][0]} עד ${TT.hours[study[study.length-1]][1]}`:"אין שיעורים", all.some(x=>x.k==="exam")?"יש מבחן":"", ch?`<strong>${ch===1?"שינוי אחד":ch+" שינויים"}${me.filter||me.whole?"":" בכיתה"}</strong>`:"", nn?`<strong>${ttNewText(nn)}</strong>`:"",D&&D.h?esc(D.h):""].filter(Boolean);
   if(meRole()==="p"&&meKids().length>1) bits.unshift(esc(kidName(meKids()[kidAt()],kidAt())));
   return wrap(bits.join(" · "),`<div class="day-ctl">${ttSwitch()}<button type="button" class="tt-link" data-me-open="who">שינוי</button></div>
+    ${me.filter||me.whole?"":`<p class="nt-hint tt-grp">מוצגים כל שיעורי ${esc(c.name)}. ${ttGrpBtn}</p>`}
     ${hs.length?`<ol class="tt-list">${hs.map(h=>`<li${isNow(h)?' class="now" aria-current="time"':""}><div class="tt-rh"><b>${h===10?"מוקדם":h}</b><small dir="ltr">${TT.hours[h][0]}–${TT.hours[h][1]}</small></div><div class="tt-rc">${at[h].map(x=>ttItem(x,id,wd,h)).join("")}</div></li>`).join("")}</ol>`:""}
-    ${me.filter||me.whole?"":`<p class="nt-hint">מוצגים כל שיעורי ${esc(c.name)}. אחרי בחירת קבוצות יופיעו כאן רק השיעורים שלך.</p>`}
     <a class="tt-link" href="#tt">${me.filter||me.whole?"למערכת השבועית":"לבחירת קבוצות"}</a>
     ${chg.length?`<a class="tt-link" href="#tt" data-tt-gonews>לכל השינויים הקרובים (${chg.length})</a>`:""}`);
 }
@@ -3625,7 +3655,7 @@ function ttView(){
   if(!TT) return head+(TTerr?`<div class="empty-box">המערכת לא נטענה. בדקו את החיבור לאינטרנט ורעננו, או פתחו את <a href="${TT_SRC}" target="_blank" rel="noopener">המערכת בשחף</a>.</div>`:`<div class="empty-box" role="status">טוען את המערכת…</div>`);
   const id=store.get("ttClass",null), c=ttCls(id);
   if(!c) return head+`<div class="tt">${ttSetup(null,null)}</div>`;
-  const me=ttMine(id), who=ttSwitch()+ttSetup(c,me)+(me.filter||me.whole?"":`<p class="tt-note">מוצגים כל שיעורי הכיתה. אחרי בחירת קבוצות יופיעו רק השיעורים שלך.</p>`);
+  const me=ttMine(id), who=ttSwitch()+ttSetup(c,me)+(me.filter||me.whole?"":`<p class="tt-note tt-grp">מוצגים כל שיעורי הכיתה. ${ttGrpBtn}</p>`);
   const weeks=TT.weeks[id]||[], wk0=ttWeekNow(weeks), wk=S.ttWeek??wk0, W=weeks[wk], regular=wk===2||!W;
   const cells=regular?(TT.regular[id]||[]):W.cells, at={};
   for(const [d,h,items] of cells) at[d+"_"+h]=ttCell(items,me,id,d,h);
@@ -4073,7 +4103,8 @@ document.addEventListener("click",async ev=>{
   else if(d.editPost){S.editPost=d.editPost;render()}
   else if("cancelEdit" in d){S.editPost=null;render()}
   else if(d.myGrade){store.set("myGrade",d.myGrade);if(meRole()==="p"&&d.myGrade!=="staff"){const ks=meKids();ks[0]=Object.assign({},ks[0],{g:d.myGrade});kidSave(ks,0);return render()} store.set("meRole",d.myGrade==="staff"?"t":"s");if(d.myGrade!=="staff"){setGrades([d.myGrade])}render()}
-  else if("meOpen" in d){S.meT=d.meOpen;location.hash="me";window.scrollTo(0,0)}
+  else if("meOpen" in d){S.meT=d.meOpen;if("grp" in d)S.grpOpen=true;location.hash="me";window.scrollTo(0,0);
+    if("grp" in d)setTimeout(()=>{const g=document.querySelector(".ms-more");if(g)g.scrollIntoView({block:"start"})},80)}
   else if("myChange" in d){store.set("myGrade",null);render()}
   else if("goCal" in d){const g=store.get("myGrade",null);if(g==="staff"){S.grades=[];S.type="staff"}else if(g){S.grades=evGrades().length?evGrades():[g];if(S.type==="staff")S.type="all"}saveGrades();store.set("type",S.type);location.hash="students"}
   else if(d.issue){openViewer(d.issue,Number(d.page))}
@@ -4373,6 +4404,25 @@ function issueCard(p,mode){
     <div class="row">${home&&rest>0?`<a class="btn" href="#shokdim">עוד ${rest} כתבות בגיליון</a>`:""}${p.pages&&p.pages.length?`<button class="btn ghost" data-issue="${p.id}" data-page="0">הגיליון המקורי</button>`:""}${p.pdf&&S.cap.downloads?`<button class="btn ghost" data-pdf="${p.id}">הורדת PDF</button>`:""}<span class="msg" id="pdfMsg-${p.id}" role="status"></span>${home&&rest<=0?`<a class="btn ghost" href="#shokdim">גיליונות קודמים</a>`:""}${S.editing?`<button class="btn" data-edit-post="${p.id}">עריכת הגיליון</button><button class="btn danger" data-del-post="${p.id}">מחיקה</button>`:""}</div>
   </article>`);
 }
+/* "חזרה" בדפדפן סוגרת קודם את החלון הפתוח (כתבה, גיליון, "עוד"), ורק אחר כך עוברת עמוד */
+let layer=null; const inLayer=()=>!!(history.state&&history.state.layer);
+function layerOn(el,close){layer={el,close}; if(!inLayer()) history.pushState({layer:1},"")}
+function layerOff(el){if(!layer||layer.el!==el) return; layer=null; setTimeout(()=>{if(!layer&&inLayer()) history.back()},60)}
+window.addEventListener("popstate",()=>{if(layer&&!inLayer()){const c=layer.close; layer=null; c()}});
+document.addEventListener("click",e=>{ /* קישור מתוך חלון פתוח מחליף את הרשומה שלו בהיסטוריה */
+  const a=layer&&inLayer()&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.target.closest('a[href^="#"]');
+  if(a&&layer.el.contains(a)){e.preventDefault(); location.replace(a.getAttribute("href"))}
+},true);
+if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
+  const sm=HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal=function(){sm.call(this); this.addEventListener("close",()=>layerOff(this),{once:true}); layerOn(this,()=>this.close())};
+}
+/* הגיליון המקורי והתמונות נפתחים בשכבה שאינה dialog */
+const viewerLayer=()=>{const v=document.getElementById("viewer"); if(!v) return;
+  if(v.hidden) layerOff(v); else if(!layer||layer.el!==v) layerOn(v,()=>{v.hidden=true})};
+const viewerFind=new MutationObserver(()=>{const v=document.getElementById("viewer"); if(!v) return;
+  viewerFind.disconnect(); new MutationObserver(viewerLayer).observe(v,{attributes:true,attributeFilter:["hidden"]}); viewerLayer()});
+viewerFind.observe(document.body,{childList:true});
 let reader=null;
 function openStory(pid,i){
   const p=DATA.posts.find(x=>x.id===pid); if(!p) return;
